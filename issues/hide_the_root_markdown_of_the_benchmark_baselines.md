@@ -59,6 +59,9 @@ not a general rule nor a pipeline switch (product code for a benchmark need). Th
    `retrodoc benchmark-table` and the `reference_evidence` check on the reports. (autonomous)
 3. [x] Finding: `docs/findings.md` (gap with and without the docs, per figure, against the spread of the
    baselines; which conclusions of §§ 10 to 12 change), the skill's reading notes; verified by `skill:update-docs`. (autonomous)
+4. [x] Fixes of the `high` review of the issue: generic pairs left out, a job's pairs rejected, §16 re-scored and its
+   claims bounded to one run a side, §12 and the skill aligned; verified by the re-score of the four runs and
+   `cardinal run project-check`. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -126,4 +129,24 @@ done: `docs/findings.md` §16 (the four runs, what moved, what stays valid), §1
 red: none (docs)
 Code review: no findings
 not verified: why the README halves the domains (the two briefs were not compared; §16 says so)
+decisions needed: none
+
+## Summary of deliverable 4
+done: the 9 findings of the `high` review fixed. `matches.yaml`: three linkding pairs keyed on generic names and the
+Lobsters `Site statistics -> Moderation` pair moved to the left-out notes, the `Inactive user content disowning`
+pairs rejected (a site job); the four runs re-scored (linkding without: features judged 88% / 91%; Lobsters without:
+95% / 86%; Lobsters with: strict domains 86% / 89%). §16 rewritten with them: the domains doubling and the narratives
+fall stated as one run a side, not findings; the pre-audit range 85% to 92%; the unjudged cell labelled. §12 lists
+the files per application; the skill no longer contradicts §16.
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes |
+| scoring | the four runs re-score with the corrected `matches.yaml` |
+| docs | findings §12, §16, skill `quality-benchmark`, ledger |
+| code review | below |
+
+red: none (docs and benchmark data)
+Code review: no findings
+not verified: none
 decisions needed: none

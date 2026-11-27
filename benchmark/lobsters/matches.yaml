@@ -10,6 +10,7 @@
 #     routing, as Site operations at dafea18; only one reference feature (View site statistics) fits a part of them
 #   Browse comments and threads, Browsing story listings -> Follow the site in a feed reader (audit of 2026-11-27):
 #     right in the audited runs, where the description names RSS feeds, but too generic to key on the name
+#   Site statistics (domain, 2026-11-27) -> Moderation: as Site operations and statistics above
 domains:
   - generated: Stories and Comments
     reference: Stories
@@ -110,9 +111,6 @@ domains:
     reference: Votes and ranking
   - generated: Email participation
     reference: Discussion
-  # statistics only, a part of the reference's moderation in the open (View site statistics)
-  - generated: Site statistics
-    reference: Moderation
 features:
   - generated: Sign-in and role-based access
     reference: Sign in
@@ -484,10 +482,6 @@ features:
     reference: Manage tags and categories
   - generated: Ban notifications
     reference: Ban members and take away invitations
-  - generated: Inactive user content disowning
-    reference: Edit and delete my story
-  - generated: Inactive user content disowning
-    reference: Edit and delete my comment
   - generated: Story submission and preview
     reference: Submit a story
   - generated: Story editing and deletion
@@ -549,6 +543,11 @@ rejected:
     - generated: Site Operations and Statistics
       reference: Syndication
   features:
+    # a site job reassigning inactive members' content, not a member editing their own (audit of 2026-11-27)
+    - generated: Inactive user content disowning
+      reference: Edit and delete my story
+    - generated: Inactive user content disowning
+      reference: Edit and delete my comment
     # reading one story by its id, not the ranked lists
     - generated: Story lookup and access
       reference: Browse the front page

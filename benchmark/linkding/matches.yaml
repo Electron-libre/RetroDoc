@@ -10,6 +10,8 @@
 #   Feeds (domain, 2026-11-04): no feature in its run, it is not published (spec featureless-domains)
 #   Bookmark Management (feature, 2026-11-27) -> Bulk edit bookmarks, Automatic website metadata: each right in one of
 #     the audited runs only (bulk in one, metadata refresh in the other); keyed on the name it would be wrong in the other
+#   Bookmark Management (feature, 2026-11-27) -> Archive a bookmark, Share bookmarks; User profile settings -> Tag
+#     automatically: right in the audited runs, but features of earlier runs with the same name lack them
 domains:
   - generated: Core Bookmarking Service
     reference: Bookmark management
@@ -411,10 +413,6 @@ features:
   - generated: Asset API
     reference: Attach files to a bookmark
   # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786593 and clones-1795786780
-  - generated: Bookmark Management
-    reference: Archive a bookmark
-  - generated: Bookmark Management
-    reference: Share bookmarks
   - generated: Bookmark Metadata, Favicons and Previews
     reference: Automatic website metadata
   - generated: Asset viewing and reader mode
@@ -451,8 +449,6 @@ features:
     reference: Sign in
   - generated: Password change
     reference: Sign in
-  - generated: User profile settings
-    reference: Tag automatically
   - generated: Web app manifest
     reference: Install as an app
   - generated: Bookmark admin actions

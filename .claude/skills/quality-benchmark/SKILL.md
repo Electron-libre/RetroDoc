@@ -87,9 +87,9 @@ benchmark of the same repository.
 says (README, CHANGELOG, AGENTS.md...), and the walker sees the other Markdown files. A `hidden.txt` (one path per
 line, files or folders, `#` comments) lists the repo's intent to take out of the `hidden` clones (root Markdown
 files, specs, ADRs, issues); a path the clone lacks fails the run (a stale list). Each of the three applications has
-one (linkding and Lobsters since 2026-11-27): their `hidden` figures measured before read their root Markdown files
-and docs, so compare a `hidden` figure only with one measured with the same list: with them hidden, the domains
-were about twice as many, the features recall did not move (`docs/findings.md` §16).
+one (linkding and Lobsters since 2026-11-27): their `hidden` runs measured before read their root Markdown files
+and docs. One run a side moved no features figure beyond the spread; the domains count and the narratives rating
+moved more, from one run (`docs/findings.md` §16): compare those only with runs of the same list.
 
 ## Reading the table
 
