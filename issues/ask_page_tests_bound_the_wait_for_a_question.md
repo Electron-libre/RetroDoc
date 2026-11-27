@@ -22,3 +22,29 @@ which question did not end.
 # Resources
 * `crates/retrodoc-web/tests/ask_page.rs` (`await_ended`, `ask`, the tests that already use `tokio::time::timeout`).
 * `docs/dev/conventions.md` (test patterns).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-27
+
+## Understanding
+Bound the wait of `await_ended` (the `GET /ask/questions/<n>` and the read of its body) to 5 s, failing with the
+question number. Test code only: no spec change, no change of behaviour of the web crate.
+
+## Plan
+1. [x] Bound the wait of `await_ended`: wrap its request and body read in `tokio::time::timeout(5 s)` with an
+   `expect` naming the question; verified by the ask page tests passing, and by a throwaway run where a hanging fake
+   (`FakeLlm::hanging_after(0, ..)`) makes a test fail with that message within 5 s instead of hanging. (autonomous)
+
+## Decisions
+- Mode: autonomous
+- Base commit: 682204b645a171e7519a361292dbddf72d1b2df1
+
+## Summary of deliverable 1
+- done: `await_ended` fails after 5 s with `question <n> did not end within 5 seconds` instead of hanging.
+- red: none (test harness change, no requirement traced); a throwaway test asking through a hanging fake hung until
+  killed at 60 s before the change, and failed in 5.01 s with `question 1 did not end within 5 seconds` after it.
+- checks: project-check passes; deliverable size 21 lines; docs n/a (doc comment only, no doc names `await_ended`).
+- Code review: no findings
+- not verified: nothing.
+- decisions needed: none.

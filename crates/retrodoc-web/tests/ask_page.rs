@@ -128,16 +128,21 @@ async fn ask(router: &Router, question: &str, cookie: Option<&str>) -> (String, 
 }
 
 /// Waits for the question of the `running` exchange to end in the session of `cookie`, and
-/// gives the exchange answered, asked by the fallback of the running exchange.
+/// gives the exchange answered, asked by the fallback of the running exchange. Fails when the
+/// question has not ended within 5 seconds.
 async fn await_ended(router: &Router, running: &str, cookie: &str) -> String {
     let number = question_number(running);
-    let ended = send(
-        router,
-        get_request(&format!("/ask/questions/{number}"), Some(cookie)),
-    )
-    .await;
-    assert_eq!(ended.status(), StatusCode::OK);
-    body(ended).await
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        let ended = send(
+            router,
+            get_request(&format!("/ask/questions/{number}"), Some(cookie)),
+        )
+        .await;
+        assert_eq!(ended.status(), StatusCode::OK);
+        body(ended).await
+    })
+    .await
+    .unwrap_or_else(|_| panic!("question {number} did not end within 5 seconds"))
 }
 
 /// Sends `question` with htmx in the session of `cookie`, and gives the session cookie and the
