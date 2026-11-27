@@ -11,7 +11,7 @@ The ask page tests wait for a question to end (`await_ended` in `crates/retrodoc
 which question did not end.
 
 # Findings
-* 2026-11-27, `high` review of `issues/ask_page_session_test_awaits_its_first_question.md`: the `GET
+* 2026-11-27, `high` review of `issues/done/ask_page_session_test_awaits_its_first_question.md`: the `GET
   /ask/questions/<n>` of `await_ended` waits on the watch channel of the exchange with no time limit.
 * Other waiting tests of the same file already bound their wait with `tokio::time::timeout(Duration::from_secs(5), ...)`.
 

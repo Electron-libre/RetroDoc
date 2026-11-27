@@ -104,7 +104,7 @@ on the text. The spec is `accepted` again.
 
 red: STL-5, STL-18: `left: Some([]) right: Some(["propose_verdict"])` (last request offered no tool); the prompt held
 no "You have 3 rounds of tool calls"
-Follow-up: `issues/ask_page_session_test_awaits_its_first_question.md`, a flaky test of the ask page met on the way
+Follow-up: `issues/done/ask_page_session_test_awaits_its_first_question.md`, a flaky test of the ask page met on the way
 (2 runs of 15), unrelated to this change.
 Code review: 1 finding
 - `lib.rs`: a proposal refused in the last request, its message text blank, ended on an empty answer: fixed, the
