@@ -34,6 +34,8 @@ the next questions, so no round of it can be the last request recorded. Test-onl
 1. [x] Await the question `Hi`: the test reads its number from the running exchange and `GET /ask/questions/<n>` with
    its cookie before asking the others; verified by 30 runs of the test file in a row, all green; makes true WAK-18,
    WAK-19 on every run. (autonomous)
+2. [x] Fixes of the `high` review: the wait shared with `ask` in an `await_ended` helper, the session id read from
+   the cookie split once; verified by 30 runs of the test file in a row, all green. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -55,6 +57,28 @@ done: the test awaits the end of the question `Hi` (`GET /ask/questions/<n>` wit
 red: WAK-18, WAK-19: 3 runs of 30 of the test file failed at `last_roles(&llm)`: left `[System, User, Assistant, Tool]`, right `[System, User]`.
 
 Code review: no findings
+
+not verified: nothing.
+
+decisions needed: none.
+
+### Deliverable 2
+done: the fixes of the `high` review: `await_ended` shared by `ask` and the test, the cookie split once.
+
+| check | result |
+|---|---|
+| tests | `ask_page` file: 30 runs in a row green |
+| lint | clean |
+| specs | unchanged, check-specs green |
+| docs | none to change (test-only) |
+| code review | low, see below |
+
+red: none (refactor of the test under green tests).
+
+Code review: no findings
+
+The `high` review gave 3 nits: the copied wait and the double split, fixed here; the wait with no time limit, also in
+`ask` before this issue, left out (follow-up proposed to the user).
 
 not verified: nothing.
 

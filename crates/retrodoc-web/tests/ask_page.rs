@@ -123,14 +123,21 @@ fn session_cookie(response: &Response<Body>) -> Option<String> {
 // spec: WAK-33
 async fn ask(router: &Router, question: &str, cookie: Option<&str>) -> (String, String) {
     let (cookie, running) = send_question(router, question, cookie).await;
-    let number = question_number(&running);
+    let ended = await_ended(router, &running, &cookie).await;
+    (cookie, ended)
+}
+
+/// Waits for the question of the `running` exchange to end in the session of `cookie`, and
+/// gives the exchange answered, asked by the fallback of the running exchange.
+async fn await_ended(router: &Router, running: &str, cookie: &str) -> String {
+    let number = question_number(running);
     let ended = send(
         router,
-        get_request(&format!("/ask/questions/{number}"), Some(&cookie)),
+        get_request(&format!("/ask/questions/{number}"), Some(cookie)),
     )
     .await;
     assert_eq!(ended.status(), StatusCode::OK);
-    (cookie, body(ended).await)
+    body(ended).await
 }
 
 /// Sends `question` with htmx in the session of `cookie`, and gives the session cookie and the
@@ -693,24 +700,13 @@ async fn each_browser_session_keeps_its_own_conversation() {
         .to_str()
         .unwrap()
         .to_string();
-    // The rounds of `Hi` end before the next questions, so the last request recorded is theirs.
-    let number = question_number(&body(response).await);
     let cookie = set.split(';').next().unwrap();
-    let ended = send(
-        &router,
-        get_request(&format!("/ask/questions/{number}"), Some(cookie)),
-    )
-    .await;
-    assert_eq!(ended.status(), StatusCode::OK);
+    // The rounds of `Hi` end before the next questions, so the last request recorded is theirs.
+    await_ended(&router, &body(response).await, cookie).await;
     let (first, _) = ask(&router, "How are the orders listed?", None).await;
     let (other, _) = ask(&router, "By whom?", Some("retrodoc_ask=0123")).await;
 
-    let id = set
-        .split(';')
-        .next()
-        .unwrap()
-        .strip_prefix("retrodoc_ask=")
-        .unwrap();
+    let id = cookie.strip_prefix("retrodoc_ask=").unwrap();
     assert_eq!(id.len(), 32, "{set}");
     assert!(id.chars().all(|c| c.is_ascii_hexdigit()), "{set}");
     for attribute in ["HttpOnly", "SameSite=Strict", "Path=/"] {
