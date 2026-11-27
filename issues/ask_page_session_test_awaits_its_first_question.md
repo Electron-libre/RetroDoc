@@ -21,3 +21,41 @@ now and then, which turns `cardinal run project-check` red for no change of beha
 # Resources
 * `crates/retrodoc-web/tests/ask_page.rs` (`each_browser_session_keeps_its_own_conversation`, `ask`, `last_roles`).
 * `specs/web-ask.md` (WAK-18, WAK-19).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-27
+
+## Understanding
+Make `each_browser_session_keeps_its_own_conversation` deterministic by awaiting the question `Hi` (approach 1) before
+the next questions, so no round of it can be the last request recorded. Test-only: no spec, no product change.
+
+## Plan
+1. [x] Await the question `Hi`: the test reads its number from the running exchange and `GET /ask/questions/<n>` with
+   its cookie before asking the others; verified by 30 runs of the test file in a row, all green; makes true WAK-18,
+   WAK-19 on every run. (autonomous)
+
+## Decisions
+- Mode: autonomous
+- Base commit: 39e4db498b8054f4ec3916c5bfa22729c80ef386
+
+## Summaries
+
+### Deliverable 1
+done: the test awaits the end of the question `Hi` (`GET /ask/questions/<n>` with its cookie) before asking the others.
+
+| check | result |
+|---|---|
+| tests | `ask_page` file: 30 runs in a row green (3 of 30 red before) |
+| lint | clean |
+| specs | unchanged, check-specs green |
+| docs | none to change (test-only) |
+| code review | low, see below |
+
+red: WAK-18, WAK-19: 3 runs of 30 of the test file failed at `last_roles(&llm)`: left `[System, User, Assistant, Tool]`, right `[System, User]`.
+
+Code review: no findings
+
+not verified: nothing.
+
+decisions needed: none.

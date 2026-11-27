@@ -693,6 +693,15 @@ async fn each_browser_session_keeps_its_own_conversation() {
         .to_str()
         .unwrap()
         .to_string();
+    // The rounds of `Hi` end before the next questions, so the last request recorded is theirs.
+    let number = question_number(&body(response).await);
+    let cookie = set.split(';').next().unwrap();
+    let ended = send(
+        &router,
+        get_request(&format!("/ask/questions/{number}"), Some(cookie)),
+    )
+    .await;
+    assert_eq!(ended.status(), StatusCode::OK);
     let (first, _) = ask(&router, "How are the orders listed?", None).await;
     let (other, _) = ask(&router, "By whom?", Some("retrodoc_ask=0123")).await;
 
