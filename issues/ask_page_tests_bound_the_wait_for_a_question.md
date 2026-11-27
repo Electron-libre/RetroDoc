@@ -35,6 +35,9 @@ question number. Test code only: no spec change, no change of behaviour of the w
 1. [x] Bound the wait of `await_ended`: wrap its request and body read in `tokio::time::timeout(5 s)` with an
    `expect` naming the question; verified by the ask page tests passing, and by a throwaway run where a hanging fake
    (`FakeLlm::hanging_after(0, ..)`) makes a test fail with that message within 5 s instead of hanging. (autonomous)
+2. [x] Fix of the `high` review: bound to 5 s the non-htmx `POST /ask` of
+   `a_question_posted_without_htmx_is_redirected_to_the_page_that_shows_it`, the other unbounded wait for a question
+   to end; verified by the same throwaway hanging fake. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -45,6 +48,18 @@ question number. Test code only: no spec change, no change of behaviour of the w
 - red: none (test harness change, no requirement traced); a throwaway test asking through a hanging fake hung until
   killed at 60 s before the change, and failed in 5.01 s with `question 1 did not end within 5 seconds` after it.
 - checks: project-check passes; deliverable size 21 lines; docs n/a (doc comment only, no doc names `await_ended`).
+- Code review: no findings
+- not verified: nothing.
+- decisions needed: none.
+
+## Summary of deliverable 2
+- done: the non-htmx `POST /ask` of `a_question_posted_without_htmx_is_redirected_to_the_page_that_shows_it` fails
+  after 5 s instead of hanging (finding 1 of the `high` review, pre-existing).
+- red: none (test harness change); with a hanging fake the test hung until killed at 60 s before the change, and
+  failed in 5.01 s with `the question posted without htmx did not end within 5 seconds` after it.
+- `high` review nit not fixed: the 5 s limit in real time could flake on a loaded runner; kept, as the issue chose
+  5 s, the limit the other waits of the file already use.
+- checks: project-check passes; docs n/a (test code only).
 - Code review: no findings
 - not verified: nothing.
 - decisions needed: none.

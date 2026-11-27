@@ -653,11 +653,15 @@ async fn a_question_posted_without_htmx_is_redirected_to_the_page_that_shows_it(
     let dir = generated_repo();
     let router = router(dir.path(), Some(navigating()));
 
-    let response = send(
-        &router,
-        post_request("/ask", "question=How+are+the+orders+listed%3F", None, false),
+    let response = tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        send(
+            &router,
+            post_request("/ask", "question=How+are+the+orders+listed%3F", None, false),
+        ),
     )
-    .await;
+    .await
+    .expect("the question posted without htmx did not end within 5 seconds");
 
     assert_eq!(response.status(), StatusCode::SEE_OTHER);
     assert_eq!(response.headers()[header::LOCATION], "/ask");
