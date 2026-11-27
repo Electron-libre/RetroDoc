@@ -57,8 +57,8 @@ not a general rule nor a pipeline switch (product code for a benchmark need). Th
    repository without the list then one with it, so the code drift since the dafea18/f95ada6 baselines does not mix
    in; audit the judge's pairs of the runs with the list into `matches.yaml`; ledger line; verified by
    `retrodoc benchmark-table` and the `reference_evidence` check on the reports. (autonomous)
-3. [ ] Finding: `docs/findings.md` (gap with and without the docs, per figure, against the spread of the
-   baselines; which conclusions of §§ 10 to 12 change), the skill's reading notes; verified by `skill:update-docs`.
+3. [x] Finding: `docs/findings.md` (gap with and without the docs, per figure, against the spread of the
+   baselines; which conclusions of §§ 10 to 12 change), the skill's reading notes; verified by `skill:update-docs`. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -111,4 +111,19 @@ red: none (a measure)
 Code review: no findings
 not verified: the Lobsters run with the list has no judged domains (the judge proposed no pair, twice, also when
 re-run): follow-up `issues/judge_no_pair_with_one_reference_left.md`
+decisions needed: none
+
+## Summary of deliverable 3
+done: `docs/findings.md` §16 (the four runs, what moved, what stays valid), §12 points to it; the skill
+`quality-benchmark` says what the lists changed.
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes |
+| docs | findings §16 and §12, skill `quality-benchmark` |
+| code review | below |
+
+red: none (docs)
+Code review: no findings
+not verified: why the README halves the domains (the two briefs were not compared; §16 says so)
 decisions needed: none

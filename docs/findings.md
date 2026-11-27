@@ -871,9 +871,9 @@ rejected, 2 added):
   Markdown file of the root (`signals::root_markdown`) and the walker seeing the others: on Vingilot, 368 Markdown
   files, and the README, product document, roadmap, changelog, `CLAUDE.md` and `AGENTS.md` feed the brief. The
   linkding and Lobsters `hidden` baselines read their README (and CHANGELOG, `CLAUDE.md`, `AGENTS.md`,
-  `CONTRIBUTING.md` for Lobsters). Vingilot's `hidden.txt` removes them; its history (284 `docs:` subjects, 280
-  naming an issue), its 1,507 `// spec:` traces and 1,055 `//!` lines stay, so its figures are optimistic for an
-  inherited project.
+  `CONTRIBUTING.md` for Lobsters; hidden since §16). Vingilot's `hidden.txt` removes them; its history (284
+  `docs:` subjects, 280 naming an issue), its 1,507 `// spec:` traces and 1,055 `//!` lines stay, so its figures
+  are optimistic for an inherited project.
 - **One judge rating of the narratives was 60 points off.** The first rating of the hidden run gave 30% (22 of 73);
   three ratings of the same narratives gave 86% to 93%, the self-rated business score is 98%, and the density of
   technical words is close in both series (3.4 and 2.7 per 100 words). The run's log shows the server refusing the
@@ -974,3 +974,37 @@ store, its own Node runtime, telemetry on by default) indexed the checkouts of t
 - **The estimate printed before the run counted 0 calls**: it does not know a review `wrong` asks its unit again.
   Since `issues/done/estimate_counts_the_units_a_wrong_review_asks.md` it counts those units and their rules and
   confidence, not the cascade of a domains call (EST-12, EST-13).
+
+## 16. The linkding and Lobsters `hidden` series with their docs hidden (2026-11-27)
+
+The `hidden` baselines of linkding and Lobsters read their root Markdown files (README, CHANGELOG, `AGENTS.md`,
+`CLAUDE.md`...: §12); `benchmark/<repo>/hidden.txt` now removes them and the docs folders
+(`issues/hide_the_root_markdown_of_the_benchmark_baselines.md`). One `hidden` run per application with the same
+binary, without then with the list, deepseek-chat, `--no-confidence`; the judge's pairs of the four runs audited into
+`matches.yaml`, then re-scored:
+
+| Figure, after the audit | linkding without | linkding with | Lobsters without | Lobsters with |
+|---|---|---|---|---|
+| Domains generated | 5 | 10 | 5 | 9 |
+| Domains recall / precision (judged) | 83% / 100% | 100% / 90% | 86% / 80% | 86% / 100% (strict) |
+| Features generated | 33 | 37 | 51 | 68 |
+| Features recall / precision (judged) | 92% / 91% | 92% / 89% | 95% / 88% | 97% / 81% |
+| Narratives in business language (judge, one rating) | 92% | 88% | 94% | 84% |
+| Use cases fully in business language (score 1) | 56% | 83% | 81% | 82% |
+
+- **Hiding the docs did not lower the coverage.** Features recall is unchanged (92% and 92%, 95% and 97%), as on
+  Vingilot, where showing them did not raise it (§12). Features precision falls 2 and 7 points, within the spread of up to
+  14 points of the earlier baselines. The hidden figures measured before 2026-11-27 stay valid as absolute figures for
+  the features and the narratives; a single run separates no more than that.
+- **The README makes the domains coarser.** Without the list both applications got 5 domains, with it 10 and 9
+  (the earlier baselines: linkding 6 to 8, Lobsters 9). The brief, which reads the README, is the likely path; the
+  two briefs were not compared. A domain count from a `hidden` run measured before is not comparable with one
+  measured after.
+- **The narrative figures move within the earlier spread.** The judge's rating falls 4 and 10 points. It stays
+  inside the range of the five ratings of the 2026-11-03 runs (81% to 90%, 78% to 83%). The score-1 share of
+  linkding rises from 56% to 83%, also from one run.
+- **The judge still needs its audit.** 6 of 20, 3 of 25, 5 of 27 and 5 of 37 of its new feature pairs were wrong
+  (12% to 30%). Without the audit the judged features precision of these runs read 86% to 92%; after it, 81% to 91%.
+- **On Lobsters with the list, the judge proposed no domain pair**, twice, and again when run once more: the hand
+  pairs covered 6 of the 7 reference domains, and the uncovered one (Syndication) had no right match. The run has
+  no judged domain figures (`issues/judge_no_pair_with_one_reference_left.md`).
