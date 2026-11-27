@@ -54,7 +54,7 @@ in `matches.yaml` and in the saved `judge.yaml` (keep a `.orig`), that fail the 
 
 Two applications decide whether a setting wins: `linkding` (Python/Django) and `lobsters` (Rails). Compare a
 setting on both: a gain on one only is not yet a gain. `vingilot` (Rust) has the one reference its author
-checked item by item, and a `hidden.txt` that hides all its written intent: read it as a check of the absolute
+checked item by item, and the most written intent to hide (`hidden.txt`): read it as a check of the absolute
 level (`docs/findings.md` §12), not yet as a third vote between settings. `delivery_router` (9 files) is a **smoke repository
 only**: its figures saturate (100% recall), it separates no two settings.
 
@@ -86,8 +86,9 @@ benchmark of the same repository.
 `existing_docs_paths` does not hide everything: the brief reads every Markdown file of the repo's root whatever it
 says (README, CHANGELOG, AGENTS.md...), and the walker sees the other Markdown files. A `hidden.txt` (one path per
 line, files or folders, `#` comments) lists the repo's intent to take out of the `hidden` clones (root Markdown
-files, specs, ADRs, issues); a path the clone lacks fails the run (a stale list). linkding and Lobsters have none:
-their `hidden` baselines read their root Markdown files.
+files, specs, ADRs, issues); a path the clone lacks fails the run (a stale list). Each of the three applications has
+one (linkding and Lobsters since 2026-11-27): their `hidden` figures measured before read their root Markdown files
+and docs, so compare a `hidden` figure only with one measured with the same list.
 
 ## Reading the table
 

@@ -1,0 +1,12 @@
+# The written intent of Lobsters, removed from the clones of the `hidden` series: the root Markdown files (read by
+# the brief whatever `existing_docs_paths` says), the setup docs and the GitHub templates. The about page
+# (`app/views/about/about.html.erb`) is a view, not a doc: it stays. The commit history stays.
+README.md
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+SECURITY.md
+sister_sites.md
+docs
+.github/ISSUE_TEMPLATE
+.github/pull_request_template.md

@@ -1,0 +1,7 @@
+# The written intent of linkding, removed from the clones of the `hidden` series: the root Markdown files (read by
+# the brief whatever `existing_docs_paths` says) and the docs site. The commit history and the code's own comments
+# stay. The references' `doc` evidence is checked against the cached source, not the clone.
+README.md
+CHANGELOG.md
+SECURITY.md
+docs

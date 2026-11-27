@@ -15,5 +15,6 @@ Read by `skill:update-docs`. Owned by the project: one row per kind of change, w
 | New or changed convention (lint, tests, language) | `docs/dev/conventions.md` |
 | Look of the web interface (component, form, state of a form) | `docs/dev/web-ui.md` (components, states of the forms), `docs/crates/render-mcp-cli.md` (the page that holds it) |
 | Product-level scope change (new connector, doc type) | `PRODUCT.md` ("Capabilities", "Scope of v1") |
+| Benchmark inputs (`benchmark/<repo>/`: reference, pairs, `hidden.txt`) | `.claude/skills/quality-benchmark/SKILL.md` (what each repository has and how to read its figures), `docs/findings.md` when a measured figure moves |
 | Public Rust API added or changed | doc comments: `# Errors` section on `pub fn` returning `Result`, `#[must_use]` on pure getters (clippy pedantic) |
 | Release process (version, `CHANGELOG.md`, tag) | `docs/dev/commands.md` (release note) |
