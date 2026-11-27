@@ -53,10 +53,10 @@ not a general rule nor a pipeline switch (product code for a benchmark need). Th
    docs, .github/ISSUE_TEMPLATE, .github/pull_request_template.md); the skill `quality-benchmark` no longer says they
    have none; verified by `benchmark.rs hide-intent` on a clone of each cached source at its pinned commit (no stale
    path, every root Markdown file gone). (autonomous)
-2. [ ] Measure (paid, after the go): at HEAD, deepseek-chat, `--series hidden --no-confidence`, one run per
+2. [x] Measure (paid, after the go): at HEAD, deepseek-chat, `--series hidden --no-confidence`, one run per
    repository without the list then one with it, so the code drift since the dafea18/f95ada6 baselines does not mix
    in; audit the judge's pairs of the runs with the list into `matches.yaml`; ledger line; verified by
-   `retrodoc benchmark-table` and the `reference_evidence` check on the reports.
+   `retrodoc benchmark-table` and the `reference_evidence` check on the reports. (autonomous)
 3. [ ] Finding: `docs/findings.md` (gap with and without the docs, per figure, against the spread of the
    baselines; which conclusions of §§ 10 to 12 change), the skill's reading notes; verified by `skill:update-docs`.
 
@@ -82,4 +82,33 @@ applications have one.
 red: none (data files and docs; the check of `hide-intent` stands in)
 Code review: no findings
 not verified: none
+decisions needed: none
+
+## Summary of deliverable 2
+done: one `hidden` run per repository at the same binary, without then with the list (deepseek-chat,
+`--no-confidence`, ~$0.9 est.); the four judges audited into `matches.yaml` and re-scored (`--saved-judge
+--second-call`); ledger line of 2026-11-27.
+
+| figure, after audit | linkding without | linkding with | Lobsters without | Lobsters with |
+|---|---|---|---|---|
+| domains generated | 5 | 10 | 5 | 9 |
+| domains recall / precision (judged) | 83% / 100% | 100% / 90% | 86% / 80% | 86% / 100% (strict: unjudged) |
+| features generated | 33 | 37 | 51 | 68 |
+| features recall / precision (judged) | 92% / 91% | 92% / 89% | 95% / 88% | 97% / 81% |
+| same, disputed features left out | 91% / 82% | 91% / 81% | 100% / 78% | 100% / 68% |
+| narratives in business language (judge, 1 rating) | 92% | 88% | 94% | 84% |
+| use cases fully in business language | 56% | 83% | 81% | 82% |
+| judge's false feature pairs | 6 of 20 | 3 of 25 | 5 of 27 | 5 of 37 |
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes |
+| scoring | the four runs re-score with the audited `matches.yaml`; `reference_evidence` passes |
+| docs | ledger; the finding is deliverable 3 |
+| code review | below |
+
+red: none (a measure)
+Code review: no findings
+not verified: the Lobsters run with the list has no judged domains (the judge proposed no pair, twice, also when
+re-run): follow-up `issues/judge_no_pair_with_one_reference_left.md`
 decisions needed: none

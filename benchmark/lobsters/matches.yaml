@@ -8,6 +8,8 @@
 #     to key on the name)
 #   Site operations and statistics, Email delivery (domains, 2026-11-04): site pages, statistics graphs, jobs and mail
 #     routing, as Site operations at dafea18; only one reference feature (View site statistics) fits a part of them
+#   Browse comments and threads, Browsing story listings -> Follow the site in a feed reader (audit of 2026-11-27):
+#     right in the audited runs, where the description names RSS feeds, but too generic to key on the name
 domains:
   - generated: Stories and Comments
     reference: Stories
@@ -98,6 +100,19 @@ domains:
     reference: Discussion
   - generated: Messaging
     reference: Discussion
+  # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786613 and clones-1795786780
+  # B has no judge pair (it proposed none, twice): its domains checked by hand; Syndication stays uncovered there.
+  - generated: Stories and Discussion
+    reference: Stories
+  - generated: Stories and Discussion
+    reference: Discussion
+  - generated: Stories and Discussion
+    reference: Votes and ranking
+  - generated: Email participation
+    reference: Discussion
+  # statistics only, a part of the reference's moderation in the open (View site statistics)
+  - generated: Site statistics
+    reference: Moderation
 features:
   - generated: Sign-in and role-based access
     reference: Sign in
@@ -422,6 +437,105 @@ features:
     reference: Read the moderation log
   - generated: Signup with invitation
     reference: Sign up with an invitation
+  # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786613 and clones-1795786780
+  - generated: Suggest titles and tags
+    reference: Suggest a better title or tags
+  - generated: Discuss stories with comments
+    reference: Comment on a story
+  - generated: Discuss stories with comments
+    reference: Edit and delete my comment
+  - generated: Comment notifications
+    reference: Follow replies and mentions
+  - generated: Mailing list activity emails
+    reference: Take part by e-mail
+  - generated: Personal tag filters
+    reference: Filter out tags
+  - generated: Hat requests
+    reference: Wear hats
+  - generated: Hat management
+    reference: Wear hats
+  - generated: Browse hats
+    reference: Wear hats
+  - generated: User profiles and member listings
+    reference: View member profiles
+  - generated: User moderation standing
+    reference: Check my standing
+  - generated: Domain and origin bans
+    reference: Ban domains and origins
+  - generated: Moderation review
+    reference: Review flagged content
+  - generated: Moderation log and activity
+    reference: Review flagged content
+  - generated: Moderation log and activity
+    reference: Read the moderation log
+  - generated: Linked external accounts
+    reference: Manage my account
+  - generated: External account links
+    reference: Manage my account
+  - generated: Two-factor authentication management
+    reference: Manage my account
+  - generated: User settings
+    reference: Manage my account
+  - generated: Avatars
+    reference: Manage my account
+  - generated: Pushover notification sounds
+    reference: Manage my account
+  - generated: Category administration
+    reference: Manage tags and categories
+  - generated: Ban notifications
+    reference: Ban members and take away invitations
+  - generated: Inactive user content disowning
+    reference: Edit and delete my story
+  - generated: Inactive user content disowning
+    reference: Edit and delete my comment
+  - generated: Story submission and preview
+    reference: Submit a story
+  - generated: Story editing and deletion
+    reference: Edit and delete my story
+  - generated: Suggesting story changes
+    reference: Suggest a better title or tags
+  - generated: Hiding stories
+    reference: Hide stories
+  - generated: Saving stories for later
+    reference: Save stories
+  - generated: Story reading
+    reference: Read a story and its discussion
+  - generated: Browsing story listings
+    reference: Browse the front page
+  - generated: Browsing stories by category
+    reference: Browse by tag, domain or origin
+  - generated: Browsing stories by tag
+    reference: Browse by tag, domain or origin
+  - generated: Browsing stories by domain or origin
+    reference: Browse by tag, domain or origin
+  - generated: Filtering stories by tag
+    reference: Filter out tags
+  - generated: Searching stories and comments
+    reference: Search stories and comments
+  - generated: Account creation
+    reference: Sign up with an invitation
+  - generated: Posting stories to Mastodon
+    reference: Post stories to Mastodon
+  - generated: Story webmentions
+    reference: Send webmentions
+  - generated: Story moderation
+    reference: Review flagged content
+  - generated: Moderation activity dashboard
+    reference: Review flagged content
+  - generated: Story voting and flagging
+    reference: Upvote stories and comments
+  - generated: Story voting and flagging
+    reference: Flag stories and comments
+  - generated: Delete and disown comments
+    reference: Edit and delete my comment
+  - generated: Message notifications
+    reference: Send private messages
+  - generated: Mod mail notifications
+    reference: Talk with the moderators
+  - generated: Email participation
+    reference: Take part by e-mail
+  - generated: Banned IP listing
+    reference: Read the moderation log
 rejected:
   domains:
     # it holds the listings only (audit of 2026-11-03)
@@ -429,6 +543,10 @@ rejected:
       reference: Votes and ranking
     # submission, listing and search only, no posting outside the site (audit of 2026-11-04)
     - generated: Story publishing
+      reference: Syndication
+    # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786613 and clones-1795786780
+    # site pages, statistics, caching and maintenance; no posting outside the site
+    - generated: Site Operations and Statistics
       reference: Syndication
   features:
     # reading one story by its id, not the ranked lists
@@ -446,3 +564,34 @@ rejected:
     # a tag administration screen, not the browsing (audit of 2026-11-03, f95ada6)
     - generated: Category administration
       reference: Browse by tag, domain or origin
+    # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786613 and clones-1795786780
+    # edit, delete and undelete with a reason, no merging
+    - generated: Moderate stories
+      reference: Merge stories
+    # the list of moderators is read with the moderation log (reference check of 2026-11-03)
+    - generated: Moderator listing
+      reference: View member profiles
+    # the social card images of a story, not a display setting of the member
+    - generated: Story preview cards
+      reference: Manage my account
+    # guards on moderator-only actions, no capability
+    - generated: Moderator access control
+      reference: Moderate stories
+    # guards on moderator-only actions, no capability
+    - generated: Moderator access control
+      reference: Moderate comments
+    # submitting a story, no review of flags
+    - generated: Story submission and preview
+      reference: Review flagged content
+    # reading comments and threads, not writing one
+    - generated: Read comments and threads
+      reference: Comment on a story
+    # the sending of all notification mail with a blocklist, not the mailing list mode
+    - generated: Outbound email delivery
+      reference: Take part by e-mail
+    # turning two-factor on and off in the settings (Manage my account); its challenge at sign-in is in Login and sessions
+    - generated: Two-factor authentication management
+      reference: Sign in
+    # a job of the site's Mastodon account (list, follow requests), not a member's settings
+    - generated: Mastodon list sync
+      reference: Manage my account

@@ -8,6 +8,8 @@
 #     catch-all name already paired with Bookmark management by its equal name: keyed on the name it would cover half
 #     the reference)
 #   Feeds (domain, 2026-11-04): no feature in its run, it is not published (spec featureless-domains)
+#   Bookmark Management (feature, 2026-11-27) -> Bulk edit bookmarks, Automatic website metadata: each right in one of
+#     the audited runs only (bulk in one, metadata refresh in the other); keyed on the name it would be wrong in the other
 domains:
   - generated: Core Bookmarking Service
     reference: Bookmark management
@@ -60,6 +62,20 @@ domains:
     reference: Integrations
   - generated: Import and Export
     reference: Bookmark management
+  # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786593 and clones-1795786780
+  - generated: Bookmark Archiving
+    reference: Page archiving
+  - generated: Authentication and sessions
+    reference: Accounts and administration
+  - generated: User settings
+    reference: Accounts and administration
+  - generated: Administration and operations
+    reference: Accounts and administration
+  - generated: Web integration
+    reference: Integrations
+  # judge missed: its only feature is the feeds, a feature of Sharing in the reference
+  - generated: Bookmark feeds
+    reference: Sharing
 features:
   - generated: Core Bookmark Management
     reference: Save a bookmark
@@ -394,6 +410,86 @@ features:
     reference: Attach files to a bookmark
   - generated: Asset API
     reference: Attach files to a bookmark
+  # Audited 2026-11-27 (hide_the_root_markdown_of_the_benchmark_baselines): hidden-1 of clones-1795786593 and clones-1795786780
+  - generated: Bookmark Management
+    reference: Archive a bookmark
+  - generated: Bookmark Management
+    reference: Share bookmarks
+  - generated: Bookmark Metadata, Favicons and Previews
+    reference: Automatic website metadata
+  - generated: Asset viewing and reader mode
+    reference: Read a saved page
+  - generated: Sign in and sign out
+    reference: Sign in
+  - generated: User administration
+    reference: Manage users
+  - generated: Progressive web app installation
+    reference: Install as an app
+  - generated: Bookmark asset upload and removal
+    reference: Attach files to a bookmark
+  - generated: Admin asset management
+    reference: Administer data
+  - generated: Custom CSS theming
+    reference: Configure a profile
+  - generated: Admin interface
+    reference: Administer data
+  - generated: REST API
+    reference: Use the REST API
+  - generated: Integration settings
+    reference: Configure a profile
+  - generated: Integration settings
+    reference: Follow bookmarks in a feed reader
+  - generated: Page metadata and favicons
+    reference: Automatic website metadata
+  - generated: HTML snapshots
+    reference: Archive a page as an HTML snapshot
+  - generated: Page snapshot capture
+    reference: Archive a page as an HTML snapshot
+  - generated: View and read assets
+    reference: Read a saved page
+  - generated: User login and logout
+    reference: Sign in
+  - generated: Password change
+    reference: Sign in
+  - generated: User profile settings
+    reference: Tag automatically
+  - generated: Web app manifest
+    reference: Install as an app
+  - generated: Bookmark admin actions
+    reference: Administer data
+  - generated: Manage bookmark assets
+    reference: Attach files to a bookmark
+  - generated: Unused tag cleanup
+    reference: Administer data
+  - generated: User profile API
+    reference: Use the REST API
+  - generated: Custom CSS
+    reference: Configure a profile
+  - generated: Settings hub
+    reference: Configure a profile
+  - generated: Settings hub
+    reference: Import and export bookmarks
+  - generated: Integrations settings
+    reference: Follow bookmarks in a feed reader
+  - generated: Integrations settings
+    reference: Configure a profile
+  - generated: Background tasks admin
+    reference: Administer data
+  # the judge paired these with another reference feature, or not at all; read again, these are the right ones
+  - generated: Bookmark Search and Browsing
+    reference: Search bookmarks
+  - generated: OpenSearch Integration
+    reference: Search bookmarks
+  - generated: Admin tag and bundle management
+    reference: Administer data
+  - generated: Password management
+    reference: Sign in
+  - generated: Manage bookmark assets
+    reference: Archive a page as an HTML snapshot
+  - generated: HTML snapshot capture
+    reference: Archive a page as an HTML snapshot
+  - generated: OpenSearch description
+    reference: Search bookmarks
 rejected:
   domains:
     # it is the project's own docs site
@@ -425,6 +521,11 @@ rejected:
     - generated: Import and Export
       reference: Integrations
     - generated: API Serialization
+      reference: Integrations
+    # feeds are in Sharing; API tokens of a profile are not the integrations (audit of 2026-11-27)
+    - generated: Bookmark feeds
+      reference: Integrations
+    - generated: User Accounts and Access
       reference: Integrations
   features:
     # feeds are not sharing nor the API
@@ -459,3 +560,24 @@ rejected:
     # internal helpers, not a feature
     - generated: Bundle services
       reference: Group bookmarks in bundles
+    # audit of 2026-11-27: the search lists, no bundle nor read-later flag; OpenSearch is part of Search bookmarks;
+    # the admin app, not the tags page; password change is in Sign in; local snapshots and file uploads, not the
+    # Wayback Machine; admin bulk actions, not the user's bulk edit
+    - generated: Bookmark Search and Browsing
+      reference: Group bookmarks in bundles
+    - generated: Bookmark Search and Browsing
+      reference: Read it later
+    - generated: OpenSearch Integration
+      reference: Configure a profile
+    - generated: Admin tag and bundle management
+      reference: Tag bookmarks
+    - generated: Admin tag and bundle management
+      reference: Merge and rename tags
+    - generated: Unused tag cleanup
+      reference: Tag bookmarks
+    - generated: Password management
+      reference: Configure a profile
+    - generated: Manage bookmark assets
+      reference: Snapshot on the Internet Archive
+    - generated: Bookmark admin actions
+      reference: Bulk edit bookmarks
