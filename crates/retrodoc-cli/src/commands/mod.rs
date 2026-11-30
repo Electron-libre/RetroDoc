@@ -8,6 +8,7 @@ pub mod chat;
 pub mod contexts;
 pub mod docs;
 pub mod entry_points;
+pub mod feedback;
 pub mod generate;
 pub mod glossary;
 pub mod history;

@@ -49,9 +49,9 @@ the last `generate`; comments opt-in (`--comments`). Out of scope: sending it, p
 1. [x] Feedback model: `retrodoc-docs::feedback` builds the anonymous `Feedback` from the docs, the reviews, the edits,
    `source-hashes.json` and `usage.json`; verified by unit tests on a fixture with known names; makes true FBK-3 to
    FBK-8, FBK-12, FBK-13, FBK-16. (autonomous)
-2. [ ] Command: `retrodoc feedback [--output] [--comments]` writes the file aside then renames it, prints it, warns of
+2. [x] Command: `retrodoc feedback [--output] [--comments]` writes the file aside then renames it, prints it, warns of
    the comments, fails with no docs or an unreadable `reviews.json`, plus docs (README, `docs/crates/`); verified by
-   CLI tests through the binary with the fake LLM; makes true FBK-1, FBK-2, FBK-9, FBK-10, FBK-11, FBK-14, FBK-15, FBK-H1, FBK-H2.
+   CLI tests through the binary with the fake LLM; makes true FBK-1, FBK-2, FBK-9, FBK-10, FBK-11, FBK-14, FBK-15, FBK-H1, FBK-H2. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -72,6 +72,25 @@ extracted and shared.
 
 red: FBK-3, FBK-4, FBK-5, FBK-6, FBK-7, FBK-8, FBK-13, FBK-16: `not yet implemented: red` (stub of `feedback`); the
 sort test (FBK-12) passed on the stub, `row_order` being written before.
+
+Code review: no findings
+
+not verified: none.
+decisions needed: none.
+
+## Summary of deliverable 2
+done: `retrodoc feedback [--output] [--comments]` writes the feedback aside then renames it, prints it, warns of the
+comments; README, `ARCHITECTURE.md` §3 and §7, `docs/crates/render-mcp-cli.md`, `CLAUDE.md`; spec `accepted`.
+
+| check | result |
+|---|---|
+| tests | `feedback_export`: 5 passed; `project-check` passes |
+| lint | clippy pedantic clean |
+| specs | `check-specs` clean, FBK accepted, every requirement traced |
+| docs | README, ARCHITECTURE, render-mcp-cli, CLAUDE.md |
+| code review | `/code-review low`: no findings |
+
+red: FBK-H1, FBK-H2, FBK-1, FBK-2, FBK-8, FBK-9, FBK-10, FBK-11, FBK-14, FBK-15: `error: unrecognized subcommand 'feedback'`
 
 Code review: no findings
 

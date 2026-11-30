@@ -178,6 +178,22 @@ enum Command {
         #[arg(long, default_value_t = retrodoc_docs::search::SEARCH_LIMIT, value_parser = clap::builder::RangedU64ValueParser::<usize>::new().range(1..))]
         limit: usize,
     },
+    /// Writes the human reviews of the docs as anonymous feedback for the
+    /// authors of `retrodoc` (`.retrodoc/feedback.json`, printed): the verdicts
+    /// per kind of section against their scores, the size of the application
+    /// and the tokens of the last `generate`, with no name, text or path of the
+    /// application. No LLM call, nothing sent.
+    Feedback {
+        #[arg(long, default_value = ".")]
+        path: PathBuf,
+        /// Where to write the file, instead of `.retrodoc/feedback.json`.
+        #[arg(long)]
+        output: Option<PathBuf>,
+        /// Also write the comment of each review, which can name the
+        /// application.
+        #[arg(long)]
+        comments: bool,
+    },
     /// Serves the generated documentation to LLM agents (Claude Code, Cursor…)
     /// as an MCP server over stdin/stdout. Read-only, no LLM call, needs a
     /// `generate` run. Configure the agent to launch `retrodoc mcp --path
@@ -397,6 +413,11 @@ async fn main() -> anyhow::Result<()> {
         Command::BenchmarkTable { dir, previous } => {
             commands::benchmark::table(&dir, previous.as_deref())
         }
+        Command::Feedback {
+            path,
+            output,
+            comments,
+        } => commands::feedback::run(&path, output.as_deref(), comments),
         Command::Mcp { path } => commands::mcp::run(&path).await,
         Command::Ui {
             path,

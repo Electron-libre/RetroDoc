@@ -85,4 +85,4 @@ of the crate you are about to touch. High-level view: `docs/ARCHITECTURE.md`. De
   → `docs/crates/render-mcp-cli.md`
 - **retrodoc-cli**: `clap` subcommands (`init`, `scan`, `generate`, `render`, `report`, `roles`, `brief`, `glossary`,
   `entry-points`, `business-read`, `business-files`, `contexts`, `actors`, `surface`, `benchmark`, `benchmark-table`, `ask`, `chat`, `search`,
-  `mcp`, `ui`); logs go to stdout (stderr for `mcp`). → `docs/crates/render-mcp-cli.md`
+  `feedback`, `mcp`, `ui`); logs go to stdout (stderr for `mcp`). → `docs/crates/render-mcp-cli.md`
