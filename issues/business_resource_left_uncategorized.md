@@ -41,3 +41,47 @@ A public beta
 # Hints
 * The domains pass is cheap (2 calls, 7.6k tokens in on Miniflux): replays cost cents; the features and use cases
   after it are what the bucket costs.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+A resource the domains clustering leaves out must reach a named domain instead of `uncategorized`, whose features
+are paid for and never documented. Means: a second short call placing only the left-out resources among the named
+domains (approach 2b); synonym folding (2a) and skipping bucket features (2c, the bucket's entry points are its own,
+not held elsewhere) are out. Not a `max_tokens` cut: the Miniflux answer stopped at 3,426 chars with no
+`finish_reason=length` warning, under the 8,192 cap.
+
+## Plan
+1. [x] Domains replay without a reference: `pass_replay domains` takes `-` as benchmark dir and its table counts the
+   resources left in `uncategorized` and the domains calls; Miniflux inputs frozen from the saved run, baseline of 5
+   replays (cents); verified by a unit test of the table and the measure in the ledger. (autonomous)
+2. [ ] Placement of the left-out resources: a second call in `domains/` (own module `placement.rs`), its request in
+   the domains print; verified by internal tests with a fake LLM; makes true LOR-1 to LOR-9.
+3. [ ] Measure after: 5 replays on the frozen Miniflux inputs (and 3 on frozen linkding, no regression), finding
+   in `docs/findings.md` §17 follow-up; verified by the figures in the ledger.
+
+## Decisions
+- Mode: autonomous
+- Base commit: 287c1c6572ba0fb9d8d8eede9a38d4610fd4079f
+- Paid replays approved: about 8 Miniflux domains replays and 3 linkding ones (cents).
+- Deliverable 1 done with no code change: `pass_replay` run with a throwaway reference in the session's scratch
+  directory (its scores meaningless), the bucket counted from the domains kept by `RETRODOC_KEEP_FEATURES`.
+- Left-out entities stay in `uncategorized`: only the resources go through the placement call.
+
+## Summaries
+
+### Deliverable 1
+done: Miniflux inputs frozen (`~/retrodoc-runs/frozen/miniflux`), 5 domains replays at 287c1c6.
+
+| check | result |
+|---|---|
+| tests, lint, specs | not run: no code changed |
+| measure | 5 runs, 1 call each, no answer cut; resources bucketed 1, 0, 0, 1, 0 of 106 (`category (label)`, `optional request field`) |
+
+red: none
+Code review: no findings (no code changed)
+not verified: why the answer of the generate run was cut at 3,426 characters with no `finish_reason=length`; not reproduced in 5 runs.
+decisions needed: none. The 11 resources of the run came from the retry of a cut answer; outside a cut, 0 to 1 a run, a
+business object among them once: the placement call still covers both.
