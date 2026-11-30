@@ -57,9 +57,9 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
    variable when set, a refused `sk-or-` key names `provider = "openrouter"`, the key never printed; verified by tests
    against a local fake server and the binary with no key; makes true FRE-1, FRE-2, FRE-3, FRE-5, FRE-6, FRE-7, FRE-9
    (~350 lines). (autonomous)
-2. [ ] The passes that go on without an answer (sources, business files, roles of the unmatched files,
+2. [x] The passes that go on without an answer (sources, business files, roles of the unmatched files,
    reconciliation) stop on a refused key or no credit; verified by `generate` through the binary on a fake server
-   answering 401 then 402 mid-run, the rerun resuming; makes true FRE-10 (~200 lines).
+   answering 401 then 402 mid-run, the rerun resuming; makes true FRE-10 (~200 lines). (autonomous)
 3. [ ] Not a Git repository: `init`, `scan`, `generate` refuse a directory that is not the root of a repository, name
    the root when it is inside one, `init` writes nothing; verified by tests through the binary; makes true FRE-4,
    FRE-8, FRE-11, spec FRE `accepted` (~150 lines).
@@ -83,4 +83,14 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
   through the binary, `"export OPENROUTER_API_KEY=" missing from` the message of a missing key.
 - not verified: a real 402 of OpenRouter or DeepSeek (no empty account); the shape of their 402 body is taken from
   their docs (`error.message`), and any other body is quoted as is.
+- Code review: no findings.
+
+## Deliverable 2: a refused key or no credit stops the run
+- done: the sources of the brief, the business files, the roles of the unmatched files and the reconciliation return
+  a refused key or no credit (`PipelineError::refuses_every_call`) instead of a warning; the reconciliation saves the
+  verdicts given first.
+- checks: `cardinal run project-check` green; `docs/crates/pipeline.md` updated.
+- red: FRE-H2, FRE-2, FRE-3, FRE-10: `sources: the run went on` with a 401 on the sources pass; `the run went on`
+  with a 402 on the business files.
+- not verified: nothing beyond deliverable 1.
 - Code review: no findings.

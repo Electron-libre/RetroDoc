@@ -36,3 +36,12 @@ pub enum PipelineError {
         source: std::io::Error,
     },
 }
+
+impl PipelineError {
+    /// The key or the credit of the account refuses every call: a pass that goes on without an
+    /// answer would leave every pass after it to the same refusal, so it stops instead (FRE-10).
+    #[must_use]
+    pub fn refuses_every_call(&self) -> bool {
+        matches!(self, Self::Llm(error) if error.refuses_every_call())
+    }
+}

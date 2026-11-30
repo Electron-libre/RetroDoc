@@ -215,6 +215,7 @@ pub async fn infer_business_files(
         match complete_json::<Response>(llm, SYSTEM_PROMPT, &prompt, "business files").await {
             Ok(Some(answer)) => answer,
             Ok(None) => return Ok(fallback()),
+            Err(error) if error.refuses_every_call() => return Err(error),
             Err(error) => {
                 tracing::warn!("could not locate the business files ({error})");
                 return Ok(fallback());

@@ -145,6 +145,7 @@ pub async fn infer_sources(
     let rules = match ask(repo_root, ingest, llm, &sniffed).await {
         Ok(Some(rules)) => rules,
         Ok(None) => return Ok(sniffed),
+        Err(error) if error.refuses_every_call() => return Err(error),
         Err(error) => {
             tracing::warn!("could not infer where the schema and the translations are ({error}), using a guess from the file content");
             return Ok(sniffed);

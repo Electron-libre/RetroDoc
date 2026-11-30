@@ -343,7 +343,7 @@ pub async fn identify_roles(
 ) -> Result<RoleRules, PipelineError> {
     if !force {
         if let Some(mut rules) = RoleRules::load(repo_root) {
-            unmatched::classify_unmatched(repo_root, &ingest.files, llm, &mut rules).await;
+            unmatched::classify_unmatched(repo_root, &ingest.files, llm, &mut rules).await?;
             return Ok(rules);
         }
     }
@@ -375,7 +375,7 @@ pub async fn identify_roles(
     rules.save(repo_root)?;
     // New rules leave the files they did not match before: what the call gave on the old ones is dropped.
     rules.unmatched.save(repo_root)?;
-    unmatched::classify_unmatched(repo_root, &ingest.files, llm, &mut rules).await;
+    unmatched::classify_unmatched(repo_root, &ingest.files, llm, &mut rules).await?;
     Ok(rules)
 }
 

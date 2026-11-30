@@ -424,6 +424,11 @@ pub async fn judge(
             .await;
         let answer = match asked {
             Ok(answer) => answer,
+            Err(err) if err.refuses_every_call() => {
+                // What was judged is kept: the same command, once the key or the credit is fixed, asks the rest.
+                kept.save(repo_root)?;
+                return Err(err);
+            }
             Err(err) => {
                 // The pass only feeds the report: the items left stay matched, asked next run.
                 tracing::warn!(

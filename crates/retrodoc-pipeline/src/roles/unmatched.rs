@@ -92,15 +92,19 @@ impl RoleRules {
 /// unclassified, then saves `roles-unmatched.yaml`. Best effort: a failed call
 /// or an unusable answer is warned of and changes nothing, so the next run asks
 /// again. Warns of the files left unclassified.
+///
+/// # Errors
+///
+/// Returns the error of a call refused for its key or its credit (FRE-10).
 pub(super) async fn classify_unmatched(
     repo_root: &Path,
     files: &[FileEntry],
     llm: &dyn LlmProvider,
     rules: &mut RoleRules,
-) {
+) -> Result<(), PipelineError> {
     let mut sent = rules.unmatched_to_ask(files);
     if sent.is_empty() {
-        return;
+        return Ok(());
     }
     let not_sent = sent.len().saturating_sub(MAX_UNMATCHED_PATHS);
     sent.truncate(MAX_UNMATCHED_PATHS);
@@ -122,10 +126,11 @@ pub(super) async fn classify_unmatched(
     .await
     {
         Ok(Some(response)) => response,
-        Ok(None) => return,
+        Ok(None) => return Ok(()),
+        Err(err) if err.refuses_every_call() => return Err(err),
         Err(err) => {
             tracing::warn!(error = %err, "the roles of the unmatched files could not be asked, they stay unclassified");
-            return;
+            return Ok(());
         }
     };
 
@@ -158,4 +163,5 @@ pub(super) async fn classify_unmatched(
             "files no role rule matches left unclassified"
         );
     }
+    Ok(())
 }
