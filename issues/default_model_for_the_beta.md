@@ -48,6 +48,10 @@ default `anthropic/claude-sonnet-4.5` was never measured. Out of scope: a model 
 2. [x] Figures and docs: README (config block, cost of a typical run per provider from the ledger's tokens and the
    prices of 2026-11-30), `PRODUCT.md` (the hosted default no longer an open question), `docs/findings.md`;
    verified by reading; makes true the Goal's "with its figures and typical token volume in the README". (autonomous)
+3. [x] Fixes of the `high` review: the missing or refused key names the three lines of the other provider; a blank
+   or missing model falls back on the recommended one everywhere; a pass on a local `base_url` keeps the model of
+   `[llm]`; SET-2 reads per provider; verified by the FRE-5, FRE-6 and SET-12 tests; makes true FRE-5, FRE-6,
+   SET-2, SET-12 as amended. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -104,5 +108,39 @@ Code review: no findings
 
 not verified:
 - the OpenRouter cost range: computed, no run through OpenRouter (question 3 b).
+
+decisions needed: none.
+
+## Summary of deliverable 3
+
+done: fixes of the `high` review of the whole issue (8 findings), commit b4b7d344.
+
+| check | result |
+|---|---|
+| tests | pass (FRE-5, FRE-6, SET-12 tests made stricter) |
+| lint | pass |
+| specs | FRE-5, FRE-6 (`first-run-errors.md`), SET-2, SET-12 (`pipeline-settings.md`) amended, both accepted |
+| docs | README (pass comment) |
+| code review | no findings |
+
+red: FRE-5, FRE-6, SET-12: the hint named only `provider = "openrouter"`; `left: " " right: "deepseek/deepseek-v4.1-flash"`
+for a blank model; an `LlmConfig` with no model asked `""`.
+
+Code review: no findings
+
+High review findings:
+1. important, fixed: the hint of a missing or refused key named only `provider`; it now names `provider`,
+   `api_key_env` and `model` of the other provider (`provider_settings`).
+2. fixed: an `LlmConfig` with no model (the bench replays) asks the recommended model (`from_config`).
+3. fixed: a blank `model` of a pass reads as none.
+4. fixed: a pass that switches provider but still asks a `base_url` keeps the model of `[llm]`.
+5. pre-existing, not fixed: a pass that names the same provider as `[llm]` resets a custom `api_key_env`; follow-up issue.
+6. not fixed (user's decision 2 a): `deepseek-chat` is an alias the API no longer lists; follow-up issue for the
+   measured switch to `deepseek-flash`.
+7. fixed: SET-2 reads "the default settings of its provider".
+8. fixed in code (`OPENROUTER_MODEL` points to `docs/findings.md` section 19); `PRODUCT.md` and the findings keep the
+   issue path, which `close-issue` rewrites.
+
+not verified: none beyond deliverable 1.
 
 decisions needed: none.
