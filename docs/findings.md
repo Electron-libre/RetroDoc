@@ -1118,7 +1118,7 @@ reconciliation.
 ## 18. A first run on a machine that never saw the repository (2026-11-30)
 
 Every run before was made on the author's machine, with the `.env` of the repository and its caches. A newcomer's path
-(`issues/first_run_without_the_repo.md`): a release build of `95ab97a` run in an empty environment (`env -i`, an empty
+(`issues/done/first_run_without_the_repo.md`): a release build of `95ab97a` run in an empty environment (`env -i`, an empty
 `HOME`, outside the repository so no `.env` is found), on a fresh clone of linkding, with fake keys only (a 401 costs
 nothing). Not covered: the released binary and `install.sh` (no release was published yet, the raw URL of `install.sh`
 answered 404), a 402 (no empty account; both providers document one), macOS (no machine).
