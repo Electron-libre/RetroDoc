@@ -374,11 +374,13 @@ fn read_answer(
 /// Judges the matched items of `candidates` not judged yet with the same texts and model, and saves
 /// the verdicts of every candidate (the others are dropped). Nothing when `[pipeline] reconcile` is off.
 ///
-/// An LLM call that fails ends the pass with a warning, the verdicts got before saved.
+/// An LLM call that fails ends the pass with a warning, the verdicts got before saved; a key
+/// refused or no credit left ends it with that error (FRE-10).
 ///
 /// # Errors
 ///
-/// Returns an error if the verdicts can't be saved.
+/// Returns an error if the verdicts can't be saved, or the error of a call refused for its key
+/// or its credit.
 pub async fn judge(
     repo_root: &Path,
     llm: &dyn LlmProvider,
@@ -424,11 +426,8 @@ pub async fn judge(
             .await;
         let answer = match asked {
             Ok(answer) => answer,
-            Err(err) if err.refuses_every_call() => {
-                // What was judged is kept: the same command, once the key or the credit is fixed, asks the rest.
-                kept.save(repo_root)?;
-                return Err(err);
-            }
+            // Each batch judged is already saved: the same command, once fixed, asks the rest.
+            Err(err) if err.refuses_every_call() => return Err(err),
             Err(err) => {
                 // The pass only feeds the report: the items left stay matched, asked next run.
                 tracing::warn!(

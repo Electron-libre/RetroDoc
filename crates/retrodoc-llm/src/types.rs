@@ -174,7 +174,7 @@ pub enum LlmError {
     #[error(
         "environment variable {key_env} is not set: it holds the LLM API key (`export {key_env}=<key>`, \
          or a line `{key_env}=<key>` in a `.env` file of the current directory or a parent); \
-         `api_key_env` of `retrodoc.toml` names the variable{}",
+         `api_key_env` in `[llm]` of `retrodoc.toml` names another variable{}",
         other_key(other.as_ref())
     )]
     MissingApiKey {
@@ -196,7 +196,7 @@ pub enum LlmError {
     /// The account of the key has no credit left (HTTP 402, FRE-3).
     #[error(
         "the account of the API key in {key_env} has no credit left at {account} (HTTP 402: {server}): \
-         add credit, then run the same command again: it resumes where it stopped"
+         add credit, then run the same command again (`generate` resumes where it stopped)"
     )]
     NoCredit {
         account: String,

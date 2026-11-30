@@ -54,6 +54,10 @@ on a raw HTTP or Git error.
   the run stops with the message of FRE-3; once credit is added, the same command resumes from the passes not done.
 - (FRE-5) Given `provider = "deepseek"`, `DEEPSEEK_API_KEY` unset and `OPENROUTER_API_KEY` set, then the message names
   `OPENROUTER_API_KEY` and `provider = "openrouter"`.
+- (FRE-1) Given the variable of the key set to an empty value (`OPENROUTER_API_KEY=` in a `.env`), then it is a
+  missing key, not a key sent and refused.
+- (FRE-5) Given `provider = "openrouter"`, a custom `api_key_env` unset and `OPENROUTER_API_KEY` set, then the message
+  names no `provider` value: the provider is already the one that reads it.
 - (FRE-6) Given `provider = "deepseek"` and a key that starts with `sk-or-`, when DeepSeek answers 401, then the
   message says the key looks like an OpenRouter key and names `provider = "openrouter"`.
 - (FRE-6) Given a `base_url` (a local server) answering 401, then the message of FRE-2 holds no guess on the provider.
@@ -63,6 +67,9 @@ on a raw HTTP or Git error.
   refused key.
 - (FRE-4, FRE-8) Given `--path` on the `app/` folder of a repository, then the message names the root of the
   repository as the path to give.
+- (FRE-4, FRE-8) Given `--path` on the `.git` directory of a repository, then it is refused with the root named.
+- (FRE-4) Given a repository libgit2 refuses to open for another reason (owned by another user, corrupt), then the
+  error is libgit2's, not "not the root of a Git repository".
 - (FRE-4, FRE-11) Given `init` on a directory with no `.git`, then it stops and writes no `retrodoc.toml`.
 - (FRE-4) Given `--path` on a directory that does not exist, then the message says the path was not found.
 

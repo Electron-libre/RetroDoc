@@ -173,7 +173,8 @@ impl BusinessMap {
 ///
 /// # Errors
 ///
-/// Returns an error only if the inferred entries can't be saved.
+/// Returns an error if the inferred entries can't be saved, or the error of a call refused for
+/// its key or its credit (FRE-10).
 pub async fn infer_business_files(
     repo_root: &Path,
     ingest: &IngestResult,

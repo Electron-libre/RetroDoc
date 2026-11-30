@@ -111,7 +111,8 @@ pub fn saved_or_sniffed(repo_root: &Path, files: &[retrodoc_ingest::FileEntry]) 
 ///
 /// # Errors
 ///
-/// Returns an error only if the inferred rules can't be saved.
+/// Returns an error if the inferred rules can't be saved, or the error of a call refused for its
+/// key or its credit (FRE-10).
 pub async fn infer_sources(
     repo_root: &Path,
     ingest: &IngestResult,

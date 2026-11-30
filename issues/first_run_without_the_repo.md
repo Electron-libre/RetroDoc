@@ -67,6 +67,8 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
    tutorial (the messages and what to do), the known limit on macOS kept; verified by `update-docs` and a reread
    (~100 lines). (autonomous)
 
+5. [x] Fixes of the `high` review of the issue; verified by tests through the binary (FRE-1, FRE-4, FRE-5, FRE-8). (autonomous)
+
 ## Decisions
 - Mode: autonomous
 - Base commit: 95ab97a42dbbb781681384b1008f58f2d6281ed9
@@ -117,3 +119,25 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
 - follow-up noted in §18: a pipeline error of the LLM prints the provider's message twice (its line and its cause),
   as before this issue.
 - Code review: no findings.
+
+## Deliverable 5: fixes of the high review
+- `high` review of the issue: 8 findings, all fixed:
+  - a repository libgit2 refuses for another reason (owner check, corrupt) gave "not a repository": only `NotFound`
+    is, the rest is libgit2's error;
+  - a custom `api_key_env` unset with the configured provider's own default set suggested that same provider: the
+    configured provider is never suggested;
+  - an empty key variable was sent and refused: it is a missing key;
+  - the reconciliation saved its kept verdicts on a refusal, which could drop verdicts of another model: no save,
+    each batch judged is already saved;
+  - a `.git` directory or a bare repository passed the check: the working tree must be the directory;
+  - the 402 message said "it resumes" in `ask`/`chat`: "(`generate` resumes where it stopped)";
+  - the missing-key message said `api_key_env` names the variable, false for DeepSeek's default: "names another
+    variable";
+  - the `# Errors` of `infer_sources`, `infer_business_files` and `judge` name the refusal.
+- checks: `cardinal run project-check` green; spec FRE scenarios added (no new requirement); `docs/crates/llm.md`,
+  `docs/crates/core-ingest.md` updated.
+- red: FRE-1, FRE-4, FRE-5, FRE-8: `["init"] did not fail` on `.git`; an empty key and a custom unset key reached the
+  estimate and a call instead of the missing-key message.
+- not verified: the owner check of libgit2 (needs a repository owned by another user); no test for it.
+- Code review: 1 finding: the reconciliation would lose the verdicts judged before a refusal without its save; not
+  changed: the loop saves `kept` after each batch (`judge.rs`, end of the loop body), so nothing judged is lost.

@@ -248,3 +248,46 @@ fn a_path_that_does_not_exist_is_said_not_found() {
         text(&output)
     );
 }
+
+// spec: FRE-1
+#[test]
+fn an_empty_key_is_a_missing_key() {
+    let dir = repo_with_config(FILES, "[llm]\nprovider = \"openrouter\"\nmodel = \"m\"\n");
+
+    let output = generate_with_keys(dir.path(), &[("OPENROUTER_API_KEY", "")]);
+
+    assert!(!output.status.success());
+    let message = text(&output);
+    assert!(
+        message.contains("OPENROUTER_API_KEY is not set"),
+        "{message}"
+    );
+}
+
+// spec: FRE-5
+#[test]
+fn a_missing_custom_key_never_suggests_the_provider_already_set() {
+    let dir = repo_with_config(
+        FILES,
+        "[llm]\nprovider = \"openrouter\"\napi_key_env = \"RETRODOC_TEST_UNSET_KEY\"\nmodel = \"m\"\n",
+    );
+
+    let output = generate_with_keys(dir.path(), &[("OPENROUTER_API_KEY", "sk-or-v1-x")]);
+
+    assert!(!output.status.success());
+    let message = text(&output);
+    assert!(message.contains("RETRODOC_TEST_UNSET_KEY"), "{message}");
+    assert!(!message.contains(r#"provider = "openrouter""#), "{message}");
+}
+
+// spec: FRE-4, FRE-8
+#[test]
+fn the_git_directory_itself_is_refused_with_the_root_named() {
+    let repo = repo_with_config(FILES, "[llm]\nmodel = \"m\"\n");
+    let root = repo.path().canonicalize().unwrap();
+
+    let all = refused_on(&repo.path().join(".git"), &["init"]);
+
+    assert!(all.contains(&format!("--path {}", root.display())), "{all}");
+    assert!(!repo.path().join(".git/retrodoc.toml").exists());
+}

@@ -272,7 +272,11 @@ impl OpenRouterProvider {
             "deepseek" => (DEEPSEEK_ENDPOINT, config.api_key_env.as_str()),
             other => return Err(LlmError::UnsupportedProvider(other.to_string())),
         };
-        let api_key = std::env::var(key_env).map_err(|_| missing_key(key_env))?;
+        // An empty value (`KEY=` in a `.env`) is no key either.
+        let api_key = std::env::var(key_env)
+            .ok()
+            .filter(|key| !key.trim().is_empty())
+            .ok_or_else(|| missing_key(key_env, &config.provider))?;
         let account = Account::new(config, key_env, &api_key);
         let endpoint = config
             .base_url
@@ -440,15 +444,19 @@ impl Account {
     }
 }
 
-/// The error of an unset `key_env`, naming the default variable of the other provider when it is
-/// set (FRE-5).
-fn missing_key(key_env: &str) -> LlmError {
+/// The error of an unset `key_env`, naming the default variable of the other provider than
+/// `provider` when it is set (FRE-5).
+fn missing_key(key_env: &str, provider: &str) -> LlmError {
     let other = [
         (OPENROUTER_KEY_ENV, "openrouter"),
         (DEEPSEEK_KEY_ENV, "deepseek"),
     ]
     .into_iter()
-    .find(|(variable, _)| *variable != key_env && std::env::var_os(variable).is_some())
+    .find(|(variable, other)| {
+        *other != provider
+            && *variable != key_env
+            && std::env::var(variable).is_ok_and(|key| !key.trim().is_empty())
+    })
     .map(|(variable, provider)| (variable.to_string(), provider.to_string()));
     LlmError::MissingApiKey {
         key_env: key_env.to_string(),

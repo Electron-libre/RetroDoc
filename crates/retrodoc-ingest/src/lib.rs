@@ -47,12 +47,25 @@ impl IngestResult {
 /// # Errors
 ///
 /// [`IngestError::NotARepository`], naming the root of the repository `dir` is inside, if any.
+/// A repository libgit2 refuses to open for another reason (owned by another user, corrupt) is
+/// that error, not "not a repository".
 pub fn check_repository(dir: &Path) -> Result<(), IngestError> {
-    if git2::Repository::open(dir).is_ok() {
+    let same = |a: &Path| a.canonicalize().ok() == dir.canonicalize().ok();
+    // `open` also takes a `.git` directory or a bare repository: the root is the working tree.
+    let opened = match git2::Repository::open(dir) {
+        Ok(repo) => Some(repo),
+        Err(error) if error.code() == git2::ErrorCode::NotFound => None,
+        Err(error) => return Err(error.into()),
+    };
+    if opened
+        .as_ref()
+        .and_then(git2::Repository::workdir)
+        .is_some_and(same)
+    {
         return Ok(());
     }
-    let root = git2::Repository::discover(dir)
-        .ok()
+    let root = opened
+        .or_else(|| git2::Repository::discover(dir).ok())
         .and_then(|repo| repo.workdir().map(Path::to_path_buf))
         .map(|root| root.canonicalize().unwrap_or(root));
     Err(IngestError::NotARepository {
