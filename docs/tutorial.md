@@ -49,6 +49,9 @@ Then give the key, in the environment or in a `.env` file of the directory you r
 export DEEPSEEK_API_KEY=sk-...
 ```
 
+Without it, or with a key the provider refuses or an account with no credit left, `generate` stops at once and says
+what to do (the [README](../README.md#quick-start) lists the messages); once fixed, the same command resumes.
+
 With a local server, set `base_url` instead, for example
 `base_url = "http://localhost:11434/v1/chat/completions"`. A local model is free but much slower: count hours on a
 medium application.

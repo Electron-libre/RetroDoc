@@ -63,9 +63,9 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
 3. [x] Not a Git repository: `init`, `scan`, `generate` refuse a directory that is not the root of a repository, name
    the root when it is inside one, `init` writes nothing; verified by tests through the binary; makes true FRE-4,
    FRE-8, FRE-11, spec FRE `accepted` (~150 lines). (autonomous)
-4. [ ] Docs: the dated measure in `docs/findings.md`, a "When the first run fails" section in the README and the
+4. [x] Docs: the dated measure in `docs/findings.md`, a "When the first run fails" section in the README and the
    tutorial (the messages and what to do), the known limit on macOS kept; verified by `update-docs` and a reread
-   (~100 lines).
+   (~100 lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -105,4 +105,15 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
 - red: FRE-4, FRE-8, FRE-11: `["init"] did not fail` on a directory with no `.git` and on `app/` of a repository;
   `scan` printed libgit2's `class=Repository` error.
 - not verified: a bare repository, or `--path` on the `.git` directory itself (not a first-run case).
+- Code review: no findings.
+
+## Deliverable 4: docs
+- done: `docs/findings.md` §18 (the measure, before and after), a table "When the first run stops" in the README's
+  Quick start, a note in tutorial §2; the known limit on macOS kept as it is.
+- checks: `cardinal run project-check` green; the messages quoted re-measured with the new binary in the clean
+  environment (fake keys, no paid call).
+- red: none (docs).
+- not verified: the released binary, `install.sh` and macOS, as decided.
+- follow-up noted in §18: a pipeline error of the LLM prints the provider's message twice (its line and its cause),
+  as before this issue.
 - Code review: no findings.

@@ -95,6 +95,15 @@ retrodoc report   --path <target-repo>   # documentation debt report, no LLM
 
 During development, replace `retrodoc` with `cargo run -p retrodoc-cli --`.
 
+**When the first run stops**, the message says what to do:
+
+| Message | What to do |
+|---|---|
+| `environment variable … is not set` | export the key, or put it in a `.env` file of the directory you run `retrodoc` from; with `provider = "deepseek"`, the variable is `DEEPSEEK_API_KEY` |
+| `… refused the API key in …` | check the key, and that `provider` matches it: an OpenRouter key starts with `sk-or-` |
+| `… has no credit left …` | add credit, then run the same command again: it resumes where it stopped |
+| `… is not the root of a Git repository` | give `--path` the root of a clone (the message names it when the path is inside one) |
+
 New to RetroDoc? The [tutorial](./docs/tutorial.md) walks through a first run, reading the docs and the debt
 report, reviewing them in the web interface, questioning them and keeping them up to date. The
 [review walkthrough](./docs/review-walkthrough.md) shows, capture by capture, a reader reviewing the generated docs

@@ -1114,3 +1114,23 @@ calls and the tokens in of the whole run within its range on all three, the toke
 under its low end; per pass it was low on several passes, most on the entry points of the Go and the TypeScript
 applications (56 and 52 calls against 20 and 37 at its high end), then the actors, the roles and the
 reconciliation.
+
+## 18. A first run on a machine that never saw the repository (2026-11-30)
+
+Every run before was made on the author's machine, with the `.env` of the repository and its caches. A newcomer's path
+(`issues/first_run_without_the_repo.md`): a release build of `95ab97a` run in an empty environment (`env -i`, an empty
+`HOME`, outside the repository so no `.env` is found), on a fresh clone of linkding, with fake keys only (a 401 costs
+nothing). Not covered: the released binary and `install.sh` (no release was published yet, the raw URL of `install.sh`
+answered 404), a 402 (no empty account; both providers document one), macOS (no machine).
+
+| Mistake | Before | Now (spec FRE) |
+|---|---|---|
+| No key | the estimate, then `environment variable OPENROUTER_API_KEY is not set`, under `could not initialize the LLM provider (missing API key?)` | how to set it (`export`, a `.env` line) and `api_key_env` named; the other provider's variable named when it is set |
+| A key refused | a warning that the sources pass goes on with a guess, then `failed to write the product brief` and the raw JSON of the 401, three times | the provider, the variable and the provider's own message; the run stops at the first refusal |
+| An OpenRouter key on DeepSeek | the same, with DeepSeek's raw JSON | the same as a refused key, plus that `sk-or-` is an OpenRouter key and `provider = "openrouter"` |
+| No credit (402) | the raw JSON | no credit left, and the same command resumes once credit is added |
+| No `.git` | `init` wrote `retrodoc.toml`; `scan` and `generate` failed on libgit2's `class=Repository (6); code=NotFound (-3)` | refused by `init`, `scan` and `generate`: RetroDoc reads the history of a Git repository; a folder inside one gets the root to give as `--path` |
+| `report` or `ui` before `generate` | already clear (`run retrodoc generate first`) | unchanged |
+
+The key is never printed; DeepSeek masks it in its own message (`****0000`). Still printed twice: a pipeline error of
+the LLM shows the provider's message once in its own line and once as its cause, as every LLM error did before.
