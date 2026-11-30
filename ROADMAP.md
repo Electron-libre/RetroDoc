@@ -44,3 +44,20 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [settling_proposes_within_its_first_question](issues/done/settling_proposes_within_its_first_question.md)
   - [what_a_review_status_means_once_corrected](issues/done/what_a_review_status_means_once_corrected.md)
   - [settling_proposal_refusals](issues/done/settling_proposal_refusals.md)
+
+## A public beta
+
+- Goal: RetroDoc tried by a wide public with their own LLM key: installed without Rust, its cost known and capped
+  before a run, the stacks it supports stated, and the reviews of the testers coming back as anonymous feedback.
+- Why: only the author has run and read RetroDoc; the feedback of users outside the project is the next evidence the
+  claims of `PRODUCT.md` need, and the testers pay their own LLM calls.
+- State: in issues
+- Issues:
+  - [beta_on_other_stacks](issues/beta_on_other_stacks.md)
+  - [price_in_the_estimate](issues/price_in_the_estimate.md)
+  - [spending_cap](issues/spending_cap.md)
+  - [default_model_for_the_beta](issues/default_model_for_the_beta.md)
+  - [prebuilt_binaries](issues/prebuilt_binaries.md)
+  - [first_run_without_the_repo](issues/first_run_without_the_repo.md)
+  - [export_the_reviews_as_feedback](issues/export_the_reviews_as_feedback.md)
+  - [beta_readme_and_feedback_channel](issues/beta_readme_and_feedback_channel.md)
