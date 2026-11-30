@@ -84,9 +84,9 @@ sends nothing; you choose to attach it.
 ## Quick start
 
 ```sh
-export OPENROUTER_API_KEY=...     # or DEEPSEEK_API_KEY with provider = "deepseek"; a .env file works too
+export OPENROUTER_API_KEY=...     # or DEEPSEEK_API_KEY with --provider deepseek below; a .env file works too
 
-retrodoc init     --path <target-repo>   # creates retrodoc.toml
+retrodoc init     --path <target-repo>   # creates retrodoc.toml (--provider deepseek for a DeepSeek key)
 retrodoc scan     --path <target-repo>   # files + history + existing docs, no LLM, nothing written
 retrodoc generate --path <target-repo> --dry-run   # run the pipeline, preview the diff
 retrodoc generate --path <target-repo>             # write the docs
@@ -115,7 +115,7 @@ in `retrodoc ui`: from the debt to a section validated, marked wrong, corrected 
 
 | Command | Purpose |
 |---|---|
-| `init` | Create a default `retrodoc.toml` |
+| `init` | Create a default `retrodoc.toml`, set for the provider of your key (`--provider openrouter`, the default, or `deepseek`) and its recommended model |
 | `scan` | Summarize the repo (files, history, docs) without writing; the languages a saved `roles.yaml` names count as source |
 | `generate` | Run the whole pipeline and write the docs (`--dry-run`, `--estimate`, `--force`, `--no-confidence`, `--confidence-sample N`, `--max-files N`, `--token-cap N`) |
 | `render` | Write the docs from the cached artifacts of the last run, no LLM call; a section a human edited in `retrodoc ui` shows the edited text, marked with its author and date |
@@ -210,16 +210,17 @@ application. To send it:
 
 ## Configuration
 
-`retrodoc init` writes a `retrodoc.toml` at the root of the analyzed repo:
+`retrodoc init` writes a `retrodoc.toml` at the root of the analyzed repo, set for the provider of your key:
+`--provider openrouter` (the default) or `--provider deepseek`, each with its recommended model (below):
 
 ```toml
 # [project]
 # name = "Shop"                     # the name the web interface shows; unset: the name of the repository's directory
 
 [llm]
-provider = "openrouter"             # or "deepseek" (model "deepseek-chat", key in DEEPSEEK_API_KEY)
-api_key_env = "OPENROUTER_API_KEY"   # name of the variable, never the key itself
-model = "anthropic/claude-sonnet-4.5"
+provider = "openrouter"             # or "deepseek" (init --provider deepseek)
+api_key_env = "OPENROUTER_API_KEY"   # name of the variable, never the key itself (DEEPSEEK_API_KEY for deepseek)
+model = "deepseek/deepseek-v4.1-flash"   # "deepseek-chat" for deepseek; unset: the recommended model of the provider
 # base_url = "http://localhost:11434/v1/chat/completions"   # any OpenAI-compatible server
 # reasoning_effort = "none"   # skip "thinking" on models that support it
 # temperature = 0             # sampling temperature; unset: 0 for every pass but the benchmark judge (the server's default there); a server that refuses it is asked again without
@@ -232,7 +233,7 @@ model = "anthropic/claude-sonnet-4.5"
 # `[llm]` for the rest. Names: sources, brief, roles, business-files, contexts, glossary, entry-points, actors,
 # domains, features, use-cases, rules, confidence, reconcile, benchmark judge, ask.
 # [llm.passes.domains]
-# model = "anthropic/claude-sonnet-4.5"
+# model = "anthropic/claude-sonnet-4.5"   # a pass that sets only another provider takes that provider's recommended model
 # base_url = ""               # empty: the provider's own endpoint instead of [llm]'s base_url
 
 [ingest]

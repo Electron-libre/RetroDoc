@@ -8,15 +8,27 @@ adrs: [0019, 0020, 0021, 0027, 0028, 0034, 0035]
 
 ## Intent
 
-The `[pipeline]` and `[brief]` sections of `retrodoc.toml` turn passes and readings on or off. The user who runs `init` then
-`generate` must get the settings the measures settled, and a setting kept as an option must do what its key says.
+The `[llm]`, `[pipeline]` and `[brief]` sections of `retrodoc.toml` choose the model and turn passes and readings on
+or off. The user who runs `init` then `generate` must get the settings the measures settled, for the key they hold,
+and a setting kept as an option must do what its key says.
 
 ## Requirements
 
-- **SET-1** (deterministic) A `retrodoc.toml` with no `rules` key in `[pipeline]` must read the rules pass as on;
-  `rules = false` must read it as off.
+### Behaviour
+
+- **SET-10** (deterministic) `init` must write the recommended model of the provider the user names with
+  `--provider` (`openrouter`, the default, or `deepseek`; table below), with the provider and the variable of its key,
+  and print the name of that variable.
 - **SET-2** (deterministic) The `retrodoc.toml` that `init` writes must read back as the default settings, the
   rules pass on.
+- **SET-7** (deterministic) A `generate` on the `surface` path must warn when its surface holds no entity and no
+  entry point while the repository has source files: the run documents no domain and lists its files as
+  technical support.
+
+### Contract
+
+- **SET-1** (deterministic) A `retrodoc.toml` with no `rules` key in `[pipeline]` must read the rules pass as on;
+  `rules = false` must read it as off.
 - **SET-3** (deterministic) A `retrodoc.toml` with no `business_read` key must read the joint reading of the
   business files as on; `business_read = false` must read it as off.
 - **SET-4** (deterministic) A `retrodoc.toml` that still names a removed key (`[pipeline] body_lines`) must fail to
@@ -25,9 +37,6 @@ The `[pipeline]` and `[brief]` sections of `retrodoc.toml` turn passes and readi
   signals closest to each feature and use case as on; `evidence = false` must read them as off.
 - **SET-6** (deterministic) A `retrodoc.toml` with no `domains_from` key in `[pipeline]` must read the domains
   and features as built from the surface (`surface`); `domains_from = "contexts"` must read as that path.
-- **SET-7** (deterministic) A `generate` on the `surface` path must warn when its surface holds no entity and no
-  entry point while the repository has source files: the run documents no domain and lists its files as
-  technical support.
 - **SET-8** (deterministic) A `retrodoc.toml` must fail to load when it still names a setting of the removed
   `files` path (`domains_from = "files"` in `[pipeline]`, `batch_chars` in `[llm]`, a `[llm.passes.repo-map]`
   section), with no run of another path, and an error that names the setting, says it was removed (ADR 0035)
@@ -36,9 +45,24 @@ The `[pipeline]` and `[brief]` sections of `retrodoc.toml` turn passes and readi
   takes (`[pipeline] domains_from`) minus those the run turns off (`[pipeline] rules = false`, `--no-confidence`,
   `[pipeline] reconcile = false` or no project docs to reconcile with): settings of a pass it doesn't call that
   can't be opened (an API key missing) must not stop it.
+- **SET-11** (deterministic) `init --provider` must refuse a provider other than `openrouter` and `deepseek`,
+  naming both, and write no `retrodoc.toml`.
+- **SET-12** (deterministic) A `retrodoc.toml` with no `model` key in `[llm]` must read the recommended model of
+  its `provider` (table below), and a `[llm.passes.<name>]` that sets only another `provider` the recommended model
+  of that provider.
+
+  | provider | model written by `init` | key variable |
+  |---|---|---|
+  | `openrouter` | `deepseek/deepseek-v4.1-flash` | `OPENROUTER_API_KEY` |
+  | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
 
 ## Scenarios
 
+- **SET-H1** (happy; SET-10, SET-2) Given a tester holding a DeepSeek key, when they run `init --provider deepseek` then `generate` with
+  `DEEPSEEK_API_KEY` set, then the run calls the DeepSeek API with its recommended model, no line of `retrodoc.toml`
+  edited.
+- **SET-H2** (happy; SET-10, SET-2) Given a tester holding an OpenRouter key, when they run `init` then `generate` with `OPENROUTER_API_KEY`
+  set, then the run calls OpenRouter with its recommended model.
 - (SET-1) Given a `retrodoc.toml` written before this change with `rules = false` in it, when it is read, then
   the rules pass stays off.
 - (SET-4) Given `body_lines = 5` under `[pipeline]`, when any command loads the config, then it stops with
@@ -64,8 +88,18 @@ The `[pipeline]` and `[brief]` sections of `retrodoc.toml` turn passes and readi
   repository with no project docs, or with `reconcile = false` under `[pipeline]`, then it goes through its passes;
   on a repository with project docs and the pass on, it stops before any call, naming the `reconcile` pass.
 
+- (SET-11) Given `init --provider anthropic`, then it stops naming `openrouter` and `deepseek` and writes no file.
+- (SET-12) Given a `retrodoc.toml` with `provider = "deepseek"` and no `model` line, when it is read, then the model
+  is the recommended DeepSeek one, not an OpenRouter id the DeepSeek API would refuse.
+- (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "anthropic/claude-sonnet-4.5"`
+  in it, when it is read, then that model stays: the change only reaches new configs and configs with no `model`.
+
 ## Non-goals
 
+- Choosing the provider from the API keys found in the environment: `init` writes what `--provider` names.
+- A model per pass in the written `retrodoc.toml`: one model for every pass until a split is measured
+  (`issues/done/measure_model_split_per_pass.md` was abandoned).
+- Other providers than OpenRouter and DeepSeek (v1 scope, `PRODUCT.md`); a local server stays a `base_url` set by hand.
 - `contexts` as the default: it needs the `contexts` map first and documents a slice per run, an opt-in for large applications (ADR 0034).
 - Building the domains from the file summaries when the surface is empty: rejected by ADR 0035.
 - The quality benchmark does not judge the rules: it always turns the rules pass off (`pass_replay rules` measures them).

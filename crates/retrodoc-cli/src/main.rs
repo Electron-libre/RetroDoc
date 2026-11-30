@@ -29,14 +29,7 @@ struct TokenCap {
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Creates a default `retrodoc.toml` at the repo root.
-    Init {
-        /// Root of the repo to document (default: current directory).
-        #[arg(long, default_value = ".")]
-        path: PathBuf,
-        /// Overwrite an existing `retrodoc.toml`.
-        #[arg(long)]
-        force: bool,
-    },
+    Init(commands::init::InitArgs),
     /// Walks the repo (files + git history + existing Markdown docs) and
     /// prints a summary, without writing anything to disk.
     Scan {
@@ -391,7 +384,7 @@ async fn main() -> anyhow::Result<()> {
     let tracker = cli.command.tracker();
     let mut ending = Ending::of(&cli.command);
     let result = match cli.command {
-        Command::Init { path, force } => commands::init::run(&path, force),
+        Command::Init(args) => commands::init::run(&args),
         Command::Scan { path } => commands::scan::run(&path),
         Command::Generate {
             path,

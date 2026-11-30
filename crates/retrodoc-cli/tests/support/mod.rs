@@ -28,6 +28,8 @@ pub struct Call {
     pub tool_results: Vec<String>,
     /// The role and content of each of its messages, in order.
     pub messages: Vec<(String, String)>,
+    /// The model the request named.
+    pub model: String,
 }
 
 /// One answer of a server scripted by [`FakeLlm::turns`].
@@ -269,6 +271,7 @@ fn call_of(body: &Value) -> Call {
         tools,
         tool_results,
         messages,
+        model: body["model"].as_str().unwrap_or_default().to_string(),
     }
 }
 

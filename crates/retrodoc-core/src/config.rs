@@ -30,8 +30,36 @@ const REMOVED_KEYS: &[(&str, &str, &str)] = &[
 const FILES_PATH_REMOVED: &str =
     "the domains are built from the surface only, the file summaries are gone (ADR 0035)";
 
-/// Default model proposed at init. Can be changed in `retrodoc.toml`.
-pub const DEFAULT_MODEL: &str = "anthropic/claude-sonnet-4.5";
+/// The providers `init --provider` writes the settings of: `OpenRouter` (the default) and the `DeepSeek` API.
+pub const PROVIDERS: &[&str] = &["openrouter", "deepseek"];
+
+/// The model recommended on `OpenRouter`: the `OpenRouter` id of the model every measure ran on
+/// (`issues/default_model_for_the_beta.md`).
+pub const OPENROUTER_MODEL: &str = "deepseek/deepseek-v4.1-flash";
+
+/// The model recommended on the `DeepSeek` API: the name every measure ran under.
+pub const DEEPSEEK_MODEL: &str = "deepseek-chat";
+
+/// The model recommended on `provider`, written by `init` and read when `retrodoc.toml` names none: the
+/// `DeepSeek` one for `deepseek`, the `OpenRouter` one for any other.
+#[must_use]
+pub fn recommended_model(provider: &str) -> &'static str {
+    if provider == "deepseek" {
+        DEEPSEEK_MODEL
+    } else {
+        OPENROUTER_MODEL
+    }
+}
+
+/// The variable `init` writes as the key of `provider`.
+#[must_use]
+pub fn key_variable(provider: &str) -> &'static str {
+    if provider == "deepseek" {
+        "DEEPSEEK_API_KEY"
+    } else {
+        "OPENROUTER_API_KEY"
+    }
+}
 
 /// The passes that can have their own `[llm.passes.<name>]` section: the
 /// names `UsageTracker` counts them under.
@@ -79,7 +107,7 @@ pub const ZERO_TEMPERATURE_PASSES: &[&str] = &[
 pub struct Config {
     #[serde(default, skip_serializing_if = "ProjectConfig::is_empty")]
     pub project: ProjectConfig,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "LlmConfig::deserialize_with_model")]
     pub llm: LlmConfig,
     #[serde(default)]
     pub ingest: IngestConfig,
@@ -222,8 +250,9 @@ pub struct LlmConfig {
     /// itself: this file is versioned alongside the analyzed repo).
     #[serde(default = "LlmConfig::default_api_key_env")]
     pub api_key_env: String,
-    /// `OpenRouter` model to use (e.g. "anthropic/claude-sonnet-4.5").
-    #[serde(default = "LlmConfig::default_model")]
+    /// The model to ask, in the names of `provider`. Unset (or empty): the
+    /// [`recommended_model`] of `provider`.
+    #[serde(default)]
     pub model: String,
     /// Overrides the chat-completions endpoint `OpenRouterProvider` calls.
     /// Unset: `OpenRouter`'s own endpoint. Set: any server speaking the
@@ -315,6 +344,9 @@ impl LlmConfig {
             return config;
         };
         if let Some(provider) = &pass.provider {
+            if pass.model.is_none() && *provider != self.provider {
+                config.model = recommended_model(provider).to_string();
+            }
             config.provider.clone_from(provider);
             if pass.api_key_env.is_none() {
                 config.api_key_env = Self::default_api_key_env();
@@ -358,8 +390,27 @@ impl LlmConfig {
     fn default_api_key_env() -> String {
         "OPENROUTER_API_KEY".to_string()
     }
-    fn default_model() -> String {
-        DEFAULT_MODEL.to_string()
+
+    /// The settings of `provider` that `init` writes: its recommended model and its key variable.
+    #[must_use]
+    pub fn for_provider(provider: &str) -> Self {
+        Self {
+            provider: provider.to_string(),
+            api_key_env: key_variable(provider).to_string(),
+            model: recommended_model(provider).to_string(),
+            ..Self::default()
+        }
+    }
+
+    /// `[llm]` as written, a missing or empty `model` read as the recommended model of its provider.
+    fn deserialize_with_model<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        let mut config = Self::deserialize(deserializer)?;
+        if config.model.trim().is_empty() {
+            config.model = recommended_model(&config.provider).to_string();
+        }
+        Ok(config)
     }
 }
 
@@ -368,7 +419,7 @@ impl Default for LlmConfig {
         Self {
             provider: Self::default_provider(),
             api_key_env: Self::default_api_key_env(),
-            model: Self::default_model(),
+            model: OPENROUTER_MODEL.to_string(),
             base_url: None,
             reasoning_effort: None,
             temperature: None,
@@ -678,6 +729,21 @@ impl Config {
     /// Returns an error if the file already exists without `force`, or if
     /// writing to disk fails.
     pub fn write_default(repo_root: &Path, force: bool) -> Result<Self, ConfigError> {
+        Self::write_for_provider(repo_root, "openrouter", force)
+    }
+
+    /// Writes the default config to `<repo_root>/retrodoc.toml`, its `[llm]` the settings of `provider`
+    /// ([`LlmConfig::for_provider`]).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the file already exists without `force`, or if
+    /// writing to disk fails.
+    pub fn write_for_provider(
+        repo_root: &Path,
+        provider: &str,
+        force: bool,
+    ) -> Result<Self, ConfigError> {
         let path = repo_root.join(CONFIG_FILE_NAME);
         if path.exists() && !force {
             return Err(ConfigError::Write {
@@ -688,7 +754,10 @@ impl Config {
                 ),
             });
         }
-        let config = Config::default();
+        let config = Config {
+            llm: LlmConfig::for_provider(provider),
+            ..Config::default()
+        };
         let raw = with_language_example(&toml::to_string_pretty(&config)?);
         fs::write(&path, raw).map_err(|source| ConfigError::Write {
             path: path.display().to_string(),
@@ -826,6 +895,35 @@ mod tests {
         let read = Config::load(dir.path()).unwrap();
         assert_eq!(read.pipeline, PipelineConfig::default());
         assert!(read.pipeline.rules);
+    }
+
+    // spec: SET-12 (internal: the parsed settings are a library value no command prints)
+    #[test]
+    fn no_model_key_reads_the_recommended_model_of_the_provider() {
+        let read = |raw: &str| toml::from_str::<Config>(raw).unwrap().llm;
+        assert_eq!(read("").model, "deepseek/deepseek-v4.1-flash");
+        assert_eq!(
+            read("[llm]\nprovider = \"openrouter\"\n").model,
+            "deepseek/deepseek-v4.1-flash"
+        );
+        assert_eq!(
+            read("[llm]\nprovider = \"deepseek\"\n").model,
+            "deepseek-chat"
+        );
+        let kept = "[llm]\nprovider = \"openrouter\"\nmodel = \"anthropic/claude-sonnet-4.5\"\n";
+        assert_eq!(read(kept).model, "anthropic/claude-sonnet-4.5");
+        assert_eq!(Config::default().llm.model, "deepseek/deepseek-v4.1-flash");
+
+        let passes = read(
+            "[llm]\nmodel = \"x/strong\"\n\
+             [llm.passes.brief]\nprovider = \"deepseek\"\n\
+             [llm.passes.domains]\nprovider = \"openrouter\"\n\
+             [llm.passes.roles]\nprovider = \"deepseek\"\nmodel = \"deepseek-flash\"\n",
+        );
+        assert_eq!(passes.for_pass("brief").model, "deepseek-chat");
+        assert_eq!(passes.for_pass("domains").model, "x/strong");
+        assert_eq!(passes.for_pass("roles").model, "deepseek-flash");
+        assert_eq!(passes.for_pass("glossary").model, "x/strong");
     }
 
     // spec: DLG-1 (internal: the absence of a key is read before any pass runs)

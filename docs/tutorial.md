@@ -31,16 +31,17 @@ tutorial, `~/src/linkding` is the repository to document.
 ## 2. Create the configuration
 
 ```sh
-retrodoc init --path ~/src/linkding
+retrodoc init --path ~/src/linkding --provider deepseek   # or openrouter (default) for an OpenRouter key
 ```
 
-This writes `retrodoc.toml` at the root of the repository, every option commented. Pick the provider:
+This writes `retrodoc.toml` at the root of the repository, every option commented, set for the provider of your key
+and its recommended model:
 
 ```toml
 [llm]
-provider = "deepseek"            # or "openrouter" (default)
-model = "deepseek-chat"
+provider = "deepseek"            # "openrouter" with --provider openrouter
 api_key_env = "DEEPSEEK_API_KEY" # the name of the variable, never the key itself
+model = "deepseek-chat"          # "deepseek/deepseek-v4.1-flash" on OpenRouter
 ```
 
 Then give the key, in the environment or in a `.env` file of the directory you run `retrodoc` from (or a parent):

@@ -53,7 +53,7 @@ dependency not already in `~/.cargo/registry/cache`.
 
 Manual CLI smoke test (no real OpenRouter call needed to check the error path):
 ```sh
-cargo run -p retrodoc-cli -- init --path <target-repo>
+cargo run -p retrodoc-cli -- init --path <target-repo>   # --provider deepseek for a DeepSeek key
 cargo run -p retrodoc-cli -- scan --path <target-repo>
 cargo run -p retrodoc-cli -- generate --path <target-repo> --estimate   # calls and tokens expected, no LLM call
 OPENROUTER_API_KEY=... cargo run -p retrodoc-cli -- generate --path <target-repo>
