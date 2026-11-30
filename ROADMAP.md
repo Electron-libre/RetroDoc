@@ -56,7 +56,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 - State: in issues
 - Issues:
   - [beta_on_other_stacks](issues/done/beta_on_other_stacks.md)
-  - [token_cap](issues/token_cap.md)
+  - [token_cap](issues/done/token_cap.md)
   - [default_model_for_the_beta](issues/default_model_for_the_beta.md)
   - [prebuilt_binaries](issues/done/prebuilt_binaries.md)
   - [first_run_without_the_repo](issues/done/first_run_without_the_repo.md)
