@@ -247,7 +247,10 @@ impl LlmError {
 /// The end of the message of a missing key that names the key of the other provider.
 fn other_key(other: Option<&(String, String)>) -> String {
     other.map_or_else(String::new, |(variable, provider)| {
-        format!("; {variable} is set: for that key, set `provider = \"{provider}\"` in `[llm]`")
+        format!(
+            "; {variable} is set: for that key, set {} in `[llm]`",
+            retrodoc_core::config::provider_settings(provider)
+        )
     })
 }
 

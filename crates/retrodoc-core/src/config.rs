@@ -34,7 +34,7 @@ const FILES_PATH_REMOVED: &str =
 pub const PROVIDERS: &[&str] = &["openrouter", "deepseek"];
 
 /// The model recommended on `OpenRouter`: the `OpenRouter` id of the model every measure ran on
-/// (`issues/default_model_for_the_beta.md`).
+/// (`docs/findings.md`, section 19).
 pub const OPENROUTER_MODEL: &str = "deepseek/deepseek-v4.1-flash";
 
 /// The model recommended on the `DeepSeek` API: the name every measure ran under.
@@ -49,6 +49,17 @@ pub fn recommended_model(provider: &str) -> &'static str {
     } else {
         OPENROUTER_MODEL
     }
+}
+
+/// The three lines of `[llm]` that `init --provider <provider>` writes, as the errors that point a key to its
+/// provider name them: `provider = "…"`, `api_key_env = "…"` and `model = "…"`.
+#[must_use]
+pub fn provider_settings(provider: &str) -> String {
+    format!(
+        "`provider = \"{provider}\"`, `api_key_env = \"{}\"` and `model = \"{}\"`",
+        key_variable(provider),
+        recommended_model(provider)
+    )
 }
 
 /// The variable `init` writes as the key of `provider`.
@@ -343,10 +354,15 @@ impl LlmConfig {
         let Some(pass) = self.passes.get(name) else {
             return config;
         };
+        let pass_model = pass
+            .model
+            .as_deref()
+            .filter(|model| !model.trim().is_empty());
+        let other_provider = pass
+            .provider
+            .as_ref()
+            .filter(|provider| **provider != self.provider);
         if let Some(provider) = &pass.provider {
-            if pass.model.is_none() && *provider != self.provider {
-                config.model = recommended_model(provider).to_string();
-            }
             config.provider.clone_from(provider);
             if pass.api_key_env.is_none() {
                 config.api_key_env = Self::default_api_key_env();
@@ -355,13 +371,16 @@ impl LlmConfig {
         if let Some(value) = &pass.api_key_env {
             config.api_key_env.clone_from(value);
         }
-        if let Some(value) = &pass.model {
-            config.model.clone_from(value);
-        }
         match pass.base_url.as_deref() {
             Some("") => config.base_url = None,
             Some(url) => config.base_url = Some(url.to_string()),
             None => {}
+        }
+        if let Some(model) = pass_model {
+            config.model = model.to_string();
+        } else if let Some(provider) = other_provider.filter(|_| config.base_url.is_none()) {
+            // The model of `[llm]` is in the names of its provider; a local server keeps it.
+            config.model = recommended_model(provider).to_string();
         }
         if pass.reasoning_effort.is_some() {
             config.reasoning_effort.clone_from(&pass.reasoning_effort);
@@ -924,6 +943,21 @@ mod tests {
         assert_eq!(passes.for_pass("domains").model, "x/strong");
         assert_eq!(passes.for_pass("roles").model, "deepseek-flash");
         assert_eq!(passes.for_pass("glossary").model, "x/strong");
+
+        let blank = read("[llm]\nmodel = \"\"\n[llm.passes.brief]\nmodel = \" \"\n");
+        assert_eq!(blank.model, "deepseek/deepseek-v4.1-flash");
+        assert_eq!(
+            blank.for_pass("brief").model,
+            "deepseek/deepseek-v4.1-flash"
+        );
+
+        let local = read(
+            "[llm]\nbase_url = \"http://localhost:11434/v1/chat/completions\"\nmodel = \"qwen3:8b\"\n\
+             [llm.passes.brief]\nprovider = \"deepseek\"\n\
+             [llm.passes.roles]\nprovider = \"deepseek\"\nbase_url = \"\"\n",
+        );
+        assert_eq!(local.for_pass("brief").model, "qwen3:8b");
+        assert_eq!(local.for_pass("roles").model, "deepseek-chat");
     }
 
     // spec: DLG-1 (internal: the absence of a key is read before any pass runs)

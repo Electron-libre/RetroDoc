@@ -104,3 +104,18 @@ fn no_base_url_override_defaults_to_openrouter() {
     assert_eq!(provider.endpoint, OPENROUTER_ENDPOINT);
     std::env::remove_var(&config.api_key_env);
 }
+
+// spec: SET-12 (internal: an `LlmConfig` built with no model, as the replays of `retrodoc-bench` build it, never goes through `retrodoc.toml`)
+#[test]
+fn a_config_with_no_model_asks_the_recommended_model_of_its_provider() {
+    let config = LlmConfig {
+        provider: "deepseek".to_string(),
+        api_key_env: "RETRODOC_TEST_BLANK_MODEL_KEY".to_string(),
+        model: String::new(),
+        ..LlmConfig::default()
+    };
+    std::env::set_var(&config.api_key_env, "unused");
+    let provider = OpenRouterProvider::from_config(&config).unwrap();
+    std::env::remove_var(&config.api_key_env);
+    assert_eq!(crate::LlmProvider::model(&provider), "deepseek-chat");
+}

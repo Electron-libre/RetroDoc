@@ -241,7 +241,7 @@ model = "deepseek/deepseek-v4.1-flash"   # "deepseek-chat" for deepseek; unset: 
 # `[llm]` for the rest. Names: sources, brief, roles, business-files, contexts, glossary, entry-points, actors,
 # domains, features, use-cases, rules, confidence, reconcile, benchmark judge, ask.
 # [llm.passes.domains]
-# model = "anthropic/claude-sonnet-4.5"   # a pass that sets only another provider takes that provider's recommended model
+# model = "anthropic/claude-sonnet-4.5"   # a pass that sets only another provider, on that provider's endpoint, takes its recommended model
 # base_url = ""               # empty: the provider's own endpoint instead of [llm]'s base_url
 
 [ingest]

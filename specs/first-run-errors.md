@@ -31,11 +31,12 @@ on a raw HTTP or Git error.
 ### Contract
 
 - **FRE-5** (deterministic) When the variable of the key is unset and the default variable of the other provider
-  (`OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) is set, the message of FRE-1 must name that variable and the `provider`
-  value that reads it.
+  (`OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) is set, the message of FRE-1 must name that variable and the `provider`,
+  `api_key_env` and `model` values that read it (the recommended model of that provider, `specs/pipeline-settings.md`
+  SET-12).
 - **FRE-6** (deterministic) When a refused key has the shape of the other provider's key (an OpenRouter key starts
   with `sk-or-`) and no `base_url` is set, the message of FRE-2 must say that it looks like a key of the other provider
-  and name the `provider` value that takes it.
+  and name the `provider`, `api_key_env` and `model` values that take it.
 - **FRE-7** (deterministic) A request refused for its key or for the credit of the account must not be sent again.
 - **FRE-8** (deterministic) When the directory of FRE-4 is inside a Git repository, the message must name the root of
   that repository as the `--path` to give.
@@ -53,7 +54,8 @@ on a raw HTTP or Git error.
 - **FRE-H2** (happy; FRE-3, FRE-10) Given a run that has written some passes, when the account runs out of credit, then
   the run stops with the message of FRE-3; once credit is added, the same command resumes from the passes not done.
 - (FRE-5) Given `provider = "deepseek"`, `DEEPSEEK_API_KEY` unset and `OPENROUTER_API_KEY` set, then the message names
-  `OPENROUTER_API_KEY` and `provider = "openrouter"`.
+  `OPENROUTER_API_KEY` and `provider = "openrouter"`, `api_key_env = "OPENROUTER_API_KEY"` and
+  `model = "deepseek/deepseek-v4.1-flash"`: the three lines `init --provider deepseek` wrote for the other provider.
 - (FRE-1) Given the variable of the key set to an empty value (`OPENROUTER_API_KEY=` in a `.env`), then it is a
   missing key, not a key sent and refused.
 - (FRE-5) Given `provider = "openrouter"`, a custom `api_key_env` unset and `OPENROUTER_API_KEY` set, then the message

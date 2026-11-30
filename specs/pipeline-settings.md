@@ -19,8 +19,8 @@ and a setting kept as an option must do what its key says.
 - **SET-10** (deterministic) `init` must write the recommended model of the provider the user names with
   `--provider` (`openrouter`, the default, or `deepseek`; table below), with the provider and the variable of its key,
   and print the name of that variable.
-- **SET-2** (deterministic) The `retrodoc.toml` that `init` writes must read back as the default settings, the
-  rules pass on.
+- **SET-2** (deterministic) The `retrodoc.toml` that `init` writes must read back as the default settings of its
+  provider, the rules pass on.
 - **SET-7** (deterministic) A `generate` on the `surface` path must warn when its surface holds no entity and no
   entry point while the repository has source files: the run documents no domain and lists its files as
   technical support.
@@ -47,9 +47,10 @@ and a setting kept as an option must do what its key says.
   can't be opened (an API key missing) must not stop it.
 - **SET-11** (deterministic) `init --provider` must refuse a provider other than `openrouter` and `deepseek`,
   naming both, and write no `retrodoc.toml`.
-- **SET-12** (deterministic) A `retrodoc.toml` with no `model` key in `[llm]` must read the recommended model of
-  its `provider` (table below), and a `[llm.passes.<name>]` that sets only another `provider` the recommended model
-  of that provider.
+- **SET-12** (deterministic) A `retrodoc.toml` with no `model` key in `[llm]`, or a blank one, must read the
+  recommended model of its `provider` (table below); a `[llm.passes.<name>]` with no model or a blank one that sets
+  another `provider` and asks that provider's own endpoint (no `base_url` left to it) the recommended model of that
+  provider, else the model of `[llm]`.
 
   | provider | model written by `init` | key variable |
   |---|---|---|
@@ -91,6 +92,8 @@ and a setting kept as an option must do what its key says.
 - (SET-11) Given `init --provider anthropic`, then it stops naming `openrouter` and `deepseek` and writes no file.
 - (SET-12) Given a `retrodoc.toml` with `provider = "deepseek"` and no `model` line, when it is read, then the model
   is the recommended DeepSeek one, not an OpenRouter id the DeepSeek API would refuse.
+- (SET-12) Given `[llm]` on a local `base_url` with its own model and a `[llm.passes.brief]` that sets only
+  `provider = "deepseek"`, when the brief pass runs, then it asks the local server the model of `[llm]`.
 - (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "anthropic/claude-sonnet-4.5"`
   in it, when it is read, then that model stays: the change only reaches new configs and configs with no `model`.
 

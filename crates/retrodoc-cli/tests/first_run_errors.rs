@@ -70,6 +70,14 @@ fn a_missing_key_names_the_key_of_the_other_provider_when_it_is_set() {
     assert!(message.contains("OPENROUTER_API_KEY is set"), "{message}");
     assert!(message.contains(r#"provider = "openrouter""#), "{message}");
     assert!(
+        message.contains(r#"api_key_env = "OPENROUTER_API_KEY""#),
+        "{message}"
+    );
+    assert!(
+        message.contains(r#"model = "deepseek/deepseek-v4.1-flash""#),
+        "{message}"
+    );
+    assert!(
         !message.contains("sk-or-v1-secret"),
         "the key is printed: {message}"
     );

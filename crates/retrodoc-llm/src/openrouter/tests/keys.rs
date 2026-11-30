@@ -131,6 +131,14 @@ async fn an_openrouter_key_refused_by_deepseek_names_the_provider_that_takes_it(
     assert!(message.contains("DeepSeek"), "{message}");
     assert!(message.contains("OpenRouter key"), "{message}");
     assert!(message.contains(r#"provider = "openrouter""#), "{message}");
+    assert!(
+        message.contains(r#"api_key_env = "OPENROUTER_API_KEY""#),
+        "{message}"
+    );
+    assert!(
+        message.contains(r#"model = "deepseek/deepseek-v4.1-flash""#),
+        "{message}"
+    );
 }
 
 // spec: FRE-6 (internal: the shape is read on the provider's own endpoint, which a test cannot serve)
@@ -148,6 +156,11 @@ async fn a_deepseek_key_refused_by_openrouter_names_the_provider_that_takes_it()
     let message = provider.complete(request()).await.unwrap_err().to_string();
 
     assert!(message.contains(r#"provider = "deepseek""#), "{message}");
+    assert!(
+        message.contains(r#"api_key_env = "DEEPSEEK_API_KEY""#),
+        "{message}"
+    );
+    assert!(message.contains(r#"model = "deepseek-chat""#), "{message}");
 }
 
 // spec: FRE-6 (internal: a unit of the provider's error, with no binary path to a refused base_url worth its cost)

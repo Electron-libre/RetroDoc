@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use retrodoc_core::config::LlmConfig;
+use retrodoc_core::config::{provider_settings, recommended_model, LlmConfig};
 use serde::{Deserialize, Serialize};
 
 use crate::usage;
@@ -292,7 +292,11 @@ impl OpenRouterProvider {
             client,
             api_key,
             account,
-            default_model: config.model.clone(),
+            default_model: if config.model.trim().is_empty() {
+                recommended_model(&config.provider).to_string()
+            } else {
+                config.model.clone()
+            },
             endpoint,
             reasoning_effort: config.reasoning_effort.clone(),
             temperature: config.temperature,
@@ -422,7 +426,7 @@ impl Account {
             (None, "deepseek") => (
                 "DeepSeek".to_string(),
                 if openrouter_key {
-                    format!("; the key starts with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: it takes `provider = \"openrouter\"`")
+                    format!("; the key starts with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: it takes {}", provider_settings("openrouter"))
                 } else {
                     String::new()
                 },
@@ -432,7 +436,7 @@ impl Account {
                 if openrouter_key {
                     String::new()
                 } else {
-                    format!("; the key does not start with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: a DeepSeek key takes `provider = \"deepseek\"`")
+                    format!("; the key does not start with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: a DeepSeek key takes {}", provider_settings("deepseek"))
                 },
             ),
         };
