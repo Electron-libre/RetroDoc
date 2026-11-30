@@ -51,11 +51,11 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
 2. [x] `install.sh` at the root and its tests (`crates/retrodoc-cli/tests/install_script.rs`: fake releases served
    from a `file://` base, `uname` stubbed on the `PATH`); verified by those tests; makes true INS-1 to INS-9, INS-11, INS-H1,
    INS-H2. (autonomous)
-3. [ ] Release: `scripts/package_release.rs` (rust-script: the archive of INS-10 and its `.sha256` from a built
+3. [x] Release: `scripts/package_release.rs` (rust-script: the archive of INS-10 and its `.sha256` from a built
    binary) with `scripts/test_package_release.rs`, and `.github/workflows/release.yml`: on a tag `v*` build the three
    targets on native runners, run `retrodoc --version`, package, `gh release create` with the notes of the version's
    `CHANGELOG.md` section; `workflow_dispatch` is a dry run uploading the archives as workflow artifacts, no release;
-   verified by `just test-skill-scripts` and `actionlint` when available; makes true INS-10.
+   verified by `just test-skill-scripts` and `actionlint` when available; makes true INS-10. (autonomous)
 4. [ ] Docs: README install in one command (and from source), `docs/dev/commands.md` (what the tag push publishes,
    the dry run), the size and build time measured; verified by `skill:update-docs`.
 
@@ -86,3 +86,16 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
   `install.sh` (exit 127), the 7 tests failed.
 - not verified: against a real GitHub release (deliverable 3, after the push).
 - Code review: 1 finding: the trap on INT and TERM removed the temp dir without exiting; fixed (`exit 130`).
+
+## Deliverable 3: release workflow
+- done: `scripts/package_release.rs` (the archive of INS-10 and its `.sha256`) with its test, and
+  `.github/workflows/release.yml` (three native runners, musl-gcc and a static zlib on Linux, stripped binary,
+  `retrodoc --version` and a static-link check, `gh release create` with the notes of the `CHANGELOG.md` section;
+  `workflow_dispatch` uploads the archives as artifacts only); `specs/install.md` accepted, every requirement traced.
+- checks: `just check` and `just test-skill-scripts` green; the YAML parses; the notes extraction prints the section of
+  0.14.0 and nothing for an unknown version; no `actionlint` on this machine.
+- red: INS-10: `test_package_release.rs` panicked, `package_release.rs` not found.
+- not verified: the workflow itself, never run: its dry run waits for `main` pushed (decision of the plan).
+- Code review: 1 finding: `file!()` would point into the cache of rust-script, so `LICENSE` and `README.md` would not
+  be found; not reproduced: run from another directory with a fresh build, the script finds them (rust-script
+  compiles the script at its own path, as `scripts/screenshots.rs` relies on); not changed.

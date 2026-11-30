@@ -1,0 +1,94 @@
+# Publish the binaries of a release (ADR 0059, spec `specs/install.md`): on a pushed tag `v*`, build `retrodoc` for
+# each target on a native runner, run it, package it with `scripts/package_release.rs` and attach the archives and
+# their `.sha256` to a GitHub release whose notes are the version's section of `CHANGELOG.md`.
+# Run by hand (`workflow_dispatch`), it is a dry run: the archives are uploaded as workflow artifacts, no release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    env:
+      # libz-sys links the runner's dynamic zlib otherwise, which a static musl binary cannot.
+      LIBZ_SYS_STATIC: "1"
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install musl-gcc for the C of the grammars, libgit2 and ring
+        if: contains(matrix.target, 'musl')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          echo "CC_$(echo '${{ matrix.target }}' | tr '-' '_')=musl-gcc" >> "$GITHUB_ENV"
+      - name: Install the toolchain pinned in rust-toolchain.toml, with the target
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: rust-script
+      - name: Build
+        run: cargo build --release --locked -p retrodoc-cli --target ${{ matrix.target }}
+      - name: Run the binary
+        run: |
+          bin=target/${{ matrix.target }}/release/retrodoc
+          "$bin" --version
+          ls -l "$bin"
+          if [ "$RUNNER_OS" = Linux ]; then
+            file "$bin"
+            file "$bin" | grep -Eq 'static(-pie)? linked|statically linked' || { echo "not a static binary" >&2; exit 1; }
+          fi
+      - name: Package
+        run: rust-script scripts/package_release.rs target/${{ matrix.target }}/release/retrodoc ${{ matrix.target }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrodoc-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: publish the release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Take the notes from the version's section of CHANGELOG.md
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v head="## [$version]" '
+            /^## \[/ { if (found) exit; if (index($0, head) == 1) { found = 1; next } }
+            found
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md has no section [$version]" >&2; exit 1; }
+      - name: Create the release with the archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "RetroDoc $GITHUB_REF_NAME" --notes-file notes.md
