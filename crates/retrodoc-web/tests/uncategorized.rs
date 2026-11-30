@@ -208,7 +208,16 @@ async fn no_page_shows_nor_links_the_uncategorized_bucket() {
         }
     }
     assert_eq!(broken, Vec::<String>::new(), "links answered 404");
-    assert!(seen.contains("/domains/billing/pay-invoice/pay-by-card"));
+    for page in [
+        "/domains/billing/pay-invoice/pay-by-card",
+        "/rules",
+        "/actors",
+        "/glossary",
+        "/debt",
+        "/files",
+    ] {
+        assert!(seen.contains(page), "the crawl never reached {page}");
+    }
     assert!(
         seen.contains("/code/app/entry-reading.rb"),
         "the bucket's code stays on the debt page"

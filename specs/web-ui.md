@@ -288,8 +288,8 @@ over browses its domains, features and use cases rather than reading the Markdow
   the application in its header and declare the RetroDoc logo as its icon, both served from `/assets/` as
   `image/svg+xml`.
 - **WEB-125** (deterministic) The features of the domain that gathers what no domain claimed (`uncategorized`),
-  their use cases and their business rules must be shown on no page and linked from none, as the Markdown docs leave
-  them out (EDM): no page of the interface links to a path it answers with the status 404.
+  their use cases and their business rules must be shown on no page of the last run and linked from none, as the
+  Markdown docs leave them out (EDM): no page links to `/domains/uncategorized` nor to an item under it.
 
 ## Scenarios
 
@@ -444,6 +444,9 @@ over browses its domains, features and use cases rather than reading the Markdow
   brief: only its purpose and its users.
 - The colours of the interface (the charter of the Meta Lambda site) are no requirement: they are checked by eye, not
   by a test.
+- The snapshots of the run history (`specs/run-history.md`) saved before WEB-125 keep the sections of the
+  `uncategorized` bucket as the interface showed them then: the history page lists them removed once, against the
+  first run saved after it, and its trends move by their weight.
 - The docs are read once at start: the pages of a `generate` run while the server runs show after a restart of `ui`.
 - The maps draw no use case: a domain of a large application has hundreds; they are counted on their feature. Nor do
   they draw use cases that call one another: the docs hold no such link.

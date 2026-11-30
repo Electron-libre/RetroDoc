@@ -48,6 +48,7 @@ Markdown; its code stays on the debt page as code no domain holds. Out of scope:
 1. [x] Bucket left out of the read model: `GeneratedDocs::load_with_edits` drops the features of `uncategorized`,
    their use cases and rules; verified by a web test that crawls every page of a run with a bucket and meets no 404
    nor any bucket item, and a replay of the crawl on the saved Miniflux run; makes true WEB-125. (autonomous)
+2. [x] Review fixes of the `high` review of the issue: test, spec wording, history non-goal, follow-up issue. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -73,3 +74,25 @@ Markdown; its code stays on the debt page as code no domain holds. Out of scope:
   history page shows them removed once, at the next run.
 - Code review: no findings
 - decisions needed: none
+
+## Summary of the high review of the issue
+- done: crawl test asserts it reached the rules, actors, glossary, debt and files pages; WEB-125 scoped to the pages
+  of the last run and to links to the bucket; a non-goal states the one-time "removed" of the bucket in the history;
+  README no longer claims the coverage report leaves the bucket out.
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes |
+| specs | WEB-125 reworded, non-goal added, `accepted` |
+
+- red: none (the review fixes tighten an existing test)
+- Code review: 4 findings
+  - history snapshots keep the bucket's sections (important): not fixed, stated as a non-goal of `specs/web-ui.md`:
+    the snapshots record what earlier versions showed; rewriting them would falsify the history.
+  - coverage report still names bucket features (nit): moved to `issues/readers_name_features_no_domain_publishes.md`,
+    README reworded.
+  - crawl could skip the pages it claims (nit): fixed, the test asserts each page was reached.
+  - features of a domain missing from `domains.yaml` link to a 404 (pre-existing): moved to the same issue; WEB-125
+    no longer states a general "no 404".
+- not verified: the coverage-report finding was read in the code, not reproduced on a run.
+- decisions needed: the history non-goal above (the alternative: filter old snapshots by the current bucket).
