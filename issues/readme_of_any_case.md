@@ -36,3 +36,38 @@ A public beta
 * `crates/retrodoc-ingest/src/existing_docs.rs`, `crates/retrodoc-core/src/config.rs`, `docs/findings.md` §17.
 * The saved run `beta_on_other_stacks-e1381bc-spring-petclinic-rest` of the runs directory (a `generate` after the fix
   asks only the reconciliation, about 10 calls).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+A configured path of `existing_docs_paths` with no exact hit is matched by case on its last name (approach 1, so
+existing `retrodoc.toml` files are fixed too, not only new `init`s), and the commands that ingest warn of a path that
+matches nothing or of the one picked among several case variants. Out of scope: `init` writing the README's name
+(approach 2), case in the folders of a path, the readers (`search`, `ask`, MCP) staying silent.
+
+## Plan
+1. [ ] Case-insensitive paths and their warnings: `existing_docs` resolves each configured path (exact, else the
+   entries of its folder ignoring case, first in byte order) and reports the unmatched and the ambiguous ones;
+   `Workspace::ingest` warns of them; the silent-skip unit test replaced; verified by `scan` tests through the binary
+   (new `crates/retrodoc-cli/tests/existing_docs_paths.rs`); makes true REC-18, REC-19, REC-20 (~300 lines).
+
+## Decisions
+- Mode: autonomous
+- Base commit: a861523201baee6e6f191b2f7f8822c370182804
+- Case compared on the last name of a path only (1 a); warnings from the commands that ingest only (2 a).
+- Approach 1 and 3 of the issue, not 2: the fix reaches the configs already written by `init`.
+
+## Deliverable 1 summary
+done: configured docs paths matched by case on their last name, the unmatched and picked ones warned of by the commands that ingest; spec REC accepted again.
+
+| check | result |
+|---|---|
+| tests | pass (4 `scan` tests through the binary, 2 unit) |
+| lint | pass |
+| specs | pass, REC-18 to REC-20 traced |
+| docs | README known issue removed, tutorial, `core-ingest.md`, `config.rs` |
+| code review | see below |
+
+red: REC-18, REC-19, REC-20: `scan` listed only `docs/guide.md` (left `["docs/guide.md"]`, right `["docs/guide.md", "readme.md"]`), no warning.

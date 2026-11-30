@@ -386,7 +386,9 @@ pub struct IngestConfig {
     /// Extra patterns to ignore, in addition to `.gitignore` (gitignore syntax).
     #[serde(default)]
     pub extra_ignore: Vec<String>,
-    /// Existing Markdown documentation folders to take as input.
+    /// Existing Markdown documentation files or folders to take as input; the
+    /// last name of a path is matched whatever its case, and the commands that
+    /// ingest warn of a path that matches nothing.
     #[serde(default = "IngestConfig::default_existing_docs_paths")]
     pub existing_docs_paths: Vec<String>,
     /// Analyse at most this many source files (`generate --max-files`

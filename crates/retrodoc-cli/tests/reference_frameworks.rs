@@ -5,7 +5,7 @@ mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use support::{generate, repo, warnings, App, FakeLlm};
+use support::{generate, llm_section, repo_with_config, warnings, App, FakeLlm};
 
 /// A minimal application: its name, what the fake LLM says of it, its files.
 struct Fixture {
@@ -168,7 +168,12 @@ struct Run {
 fn run(fixture: Fixture) -> Run {
     let app = fixture.app;
     let llm = FakeLlm::start(move |call| app.answer(call));
-    let dir = repo(&fixture.files, &llm);
+    // The fixtures hold no docs: none configured, so no path is warned of (REC-19).
+    let config = format!(
+        "{}\n[ingest]\nexisting_docs_paths = []\n",
+        llm_section(&llm)
+    );
+    let dir = repo_with_config(&fixture.files, &config);
     let output = generate(dir.path());
     Run {
         framework: fixture.framework,

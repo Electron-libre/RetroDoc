@@ -36,6 +36,11 @@ backed by the doc sections it rests on.
 - **REC-16** (deterministic) `generate` must warn when `[output] language` is set, the corpus is not empty and no
   item has a matched section: the warning says that no section of the project docs matched a generated item and
   names the docs language as a possible cause.
+- **REC-18** (deterministic) A configured path of `[ingest] existing_docs_paths` must read the file or folder whose
+  name differs from it only by case when no entry has its exact name (`README.md` reads a root `readme.md`).
+- **REC-19** (deterministic) The commands that ingest the repository (`scan`, `generate` and the commands of one
+  pass) must warn, once per path, of a configured path of `existing_docs_paths` that matches no file or folder,
+  naming it and saying that the reconciliation reads nothing from it.
 
 ### Contract
 
@@ -80,6 +85,9 @@ backed by the doc sections it rests on.
   of the judge's prompt and schema) matches it; the pass writes them with the verdicts. A file that records neither,
   written by an older version, gets the values of the running version from the next `generate`, the pass on or off,
   with no LLM call; until then the readers warn that its verdicts are not shown and its matched items are `matched`.
+- **REC-20** (deterministic) When several entries of the folder match a configured path by case (REC-18) and none
+  exactly, the first in byte order must be read and the others left out, the commands of REC-19 warning which one
+  is read.
 
 ## Scenarios
 
@@ -112,6 +120,14 @@ backed by the doc sections it rests on.
 - (REC-17) Given a verdict saved under a judge's prompt that has changed since, when the report is built before the
   next `generate`, then the verdict still applies: it was given on the same texts.
 
+- (REC-18) Given the default `existing_docs_paths` (`docs`, `README.md`) and a repository whose README is
+  `readme.md`, when `scan` runs, then it lists `readme.md` among the docs taken as input and no warning names
+  `README.md`.
+- (REC-19) Given `existing_docs_paths = ["docs", "README.md"]` and a repository with a `README.md` and no `docs`
+  folder, when `scan` runs, then it warns once that `docs` matches nothing.
+- (REC-20) Given a configured `readme.md` and a repository holding `README.md` and `Readme.md`, then `README.md` is
+  read and the warning names it.
+
 ## Non-goals
 
 - Correcting the existing docs or the generated ones: a contradiction may come from an out-of-date doc and is only
@@ -119,3 +135,7 @@ backed by the doc sections it rests on.
 - Semantic (embedding) retrieval: the matching is lexical, a paraphrase with no shared word is missed.
 - Whether the LLM's `covers` / `contradicts` answer is right: that is a quality measure, not a requirement.
 - Reconciling with external sources (wikis, tickets) or with the technical docs.
+- Matching a configured path by case in its folders (`Docs/guide.md` for `docs/guide.md`): only its last name is
+  compared ignoring case. Nor are names matched by other variations (`README.markdown`, `README.rst`).
+- Warning from the readers of the docs (`search`, `ask`, `chat`, the MCP server, `ui`): they read the same paths in
+  silence.

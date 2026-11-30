@@ -56,11 +56,19 @@ impl Workspace {
         Ok(workspace)
     }
 
-    /// Walks the repo: files, git history and existing Markdown docs.
-    /// The docs `generate` wrote are left out of the files, so a run that
-    /// wrote them doesn't change the tree the passes saw before it.
+    /// Walks the repo: files, git history and existing Markdown docs, warning
+    /// of a configured docs path that matches nothing or was picked among case
+    /// variants (REC-19, REC-20). The docs `generate` wrote are left out of
+    /// the files, so a run that wrote them doesn't change the tree the passes
+    /// saw before it.
     pub fn ingest(&self) -> anyhow::Result<IngestResult> {
         retrodoc_ingest::check_repository(&self.repo_root)?;
+        for warning in retrodoc_ingest::existing_docs::path_warnings(
+            &self.repo_root,
+            &self.config.ingest.existing_docs_paths,
+        ) {
+            tracing::warn!("{warning}");
+        }
         let mut ingest = retrodoc_ingest::run(&self.repo_root, &self.config.ingest)
             .with_context(|| format!("ingestion of {} failed", self.repo_root.display()))?;
         let generated = self.config.output.generated_dirs();
