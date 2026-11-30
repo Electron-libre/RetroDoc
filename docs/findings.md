@@ -1025,7 +1025,7 @@ cache counted.
 | Calls, tokens in (cached), out | 381, 1.73M (288k), 152k | 95, 341k (66k), 27k | 453, 2.27M (392k), 172k |
 | Duration, cost | 10 min, ~$0.47 | 2 min, ~$0.09 | 11 min, ~$0.61 |
 | `WARN` lines (of which the 2 known DeepSeek refusals) | 5 (2) | 2 (2) | 9 (2) |
-| Domains, features (set aside), use cases | 9, 47 (11), 152 | 6, 13 (1), 36 | 7, 56 (16), 201 |
+| Domains (of which `uncategorized`), features (set aside), use cases | 9 (1), 47 (11), 152 | 6 (0), 13 (1), 36 | 7 (1), 56 (16), 201 |
 | Entry points, held by a feature | 297, 286 | 41, 41 | 501, 425 |
 | Confidence, business language | 86%, 88% | 94%, 99% | 93%, 95% |
 | Pages of `retrodoc ui`, broken links | 839, 1 | 160, 0 | 587, 1 |
@@ -1050,7 +1050,9 @@ cache counted.
 - **The web interface links to `/domains/uncategorized`, which answers 404**: the domain that gathers what no
   domain claimed is left out of the docs, but its features are shown under the rules, the actors, the glossary, the
   debt and the code pages.
-- The estimate held: 381 calls within 333 to 3,282; the entry points took 52 calls, above the 37 of the high end.
+- The estimate held the calls and tokens in (381 calls within 333 to 3,282) but not the tokens out, 152k just under
+  its low end of 155k; per pass, the entry points (52 calls against 37 at the high end), the actors (+207% tokens
+  in), the roles (+60% in, +73% out) and the sources (+55% in) went over their high end.
 
 ### spring-petclinic-rest (Java, Spring Boot)
 
@@ -1063,8 +1065,9 @@ cache counted.
   while the business rules cite `readme.md` (read by the business reading, which does not go through that list).
 - **The OpenAPI contract was not used as a signal**: the roles pass left `src/main/resources/openapi.yml` unmatched,
   and no signal source reads it. The entry points came from the controllers anyway.
-- **One technical domain** (`api-operations`, 65%): the error responses and the Swagger UI, two features and four
-  use cases kept among the business domains; the service startup was set aside.
+- **One technical domain** (`api-operations`, 65%): the error responses and the Swagger UI, two features listed
+  among the business domains, their use cases set apart under "Administration and technical"; the service startup
+  was set aside.
 - The paths of the routes are written in two forms (`/api/vets/:id` and `/api/vets/{vetId}`) within one run.
 
 ### Miniflux (Go)
@@ -1085,8 +1088,9 @@ cache counted.
   (`content-processing`) holds the CORS headers and the unimplemented Google Reader endpoints instead.
 - **Two long files were read only in part** for the entry points (`client/client.go`, the Google Reader handler,
   1,354 lines); the Google Reader routes are declared at their top and were found.
-- **The estimate was low on the entry points**: 56 calls against 20 at the high end (Go handler files are many and
-  short); the run, 453 calls, stayed within its 177 to 1,743.
+- **The estimate was low on several passes**: the entry points took 56 calls against 20 at the high end (Go
+  handler files are many and short), the reconciliation 54 against 40 (+210% tokens out), the actors +194% tokens in,
+  the domains 2 calls against 1; the run as a whole, 453 calls, stayed within its 177 to 1,743.
 - Two use case steps were dropped for naming no actor; a confidence answer was retried once.
 
 ### What the beta can announce
@@ -1100,10 +1104,13 @@ references of Ruby and Python were not needed to reach those figures. The stacks
 | Status | Stacks | Evidence |
 |---|---|---|
 | Supported: a real application measured end to end | Ruby (Rails), Python (Django), TypeScript (Next.js), Java (Spring Boot), Go (`net/http`) | the benchmark of linkding and Lobsters (§9, §16) and the smoke runs; the three runs above |
-| Tried: a minimal application through the whole pipeline with a fake LLM | JavaScript (Express), TypeScript (NestJS), Python (Flask, FastAPI), Kotlin (Spring Boot, Ktor), C# (ASP.NET Core), PHP (Laravel, Symfony), Rust (Axum, Actix), Swift (Vapor), Scala (Play) | `crates/retrodoc-cli/tests/reference_frameworks.rs` (LNG-9) |
-| Unsupported: no reader nor grammar, only the generic path | any other language (C and C++ have a grammar but no framework) | LNG-1: `generate` finishes, not measured on a real application |
+| Tried: a minimal application through the whole pipeline with a fake LLM | JavaScript (Express), TypeScript (NestJS), Python (Flask, FastAPI), Kotlin (Spring Boot, Ktor), C# (ASP.NET Core), PHP (Laravel, Symfony), Rust (Axum, Actix), Swift (Vapor), Scala (Play), Go (Gin) | `crates/retrodoc-cli/tests/reference_frameworks.rs` (LNG-9) |
+| In the reference set with no framework | C, C++ | read as source and parsed by their grammar (LNG-5, LNG-8), no framework fixture and no real run |
+| Unsupported: no reader nor grammar, only the generic path | any language outside the reference set | LNG-1: `generate` finishes, not measured on a real application |
 
-For the README of the beta: a run of an application of 100 to 700 source files took 95 to 453 calls, 0.3M to 2.3M
+For the README of the beta: a run of an application of 95 to 700 source files took 95 to 453 calls, 0.3M to 2.3M
 tokens in and 27k to 172k tokens out, 2 to 11 minutes, with `deepseek-chat` at concurrency 4. The estimate held the
-whole run within its range on all three, but was low on the entry points of the Go and the TypeScript applications
-(56 and 52 calls against 20 and 37 at its high end).
+calls and the tokens in of the whole run within its range on all three, the tokens out of linkwarden falling just
+under its low end; per pass it was low on several passes, most on the entry points of the Go and the TypeScript
+applications (56 and 52 calls against 20 and 37 at its high end), then the actors, the roles and the
+reconciliation.

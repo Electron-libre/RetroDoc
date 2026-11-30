@@ -57,6 +57,8 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
    `specs/language-agnostic.md`) at the end of §17, one issue per defect worth fixing before the beta
    (`skill:create-issue`, milestone "A public beta"), the ledger's planned measures updated; verified by
    `cardinal run check-issues` and `just check`. (autonomous)
+5. [x] Fixes of the `high` review of the whole issue: the estimate figures, Go (Gin), C and C++, the counts of §17;
+   verified by the `low` review and `just check`. (autonomous)
 
 ## Decisions
 - Mode: autonomous (the paid runs still wait for the user's go after each estimate)
@@ -95,3 +97,13 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
 - not verified: none beyond deliverable 1.
 - decisions needed: none. Follow-ups for other issues (not edited here): `token_cap` may use the low entry points
   estimate on Go and TypeScript; `default_model_for_the_beta` meets the two DeepSeek refusal warnings on every run.
+
+## Deliverable 5 summary
+- done: the 7 findings of the `high` review (`Code review high: 7 findings`) fixed in `docs/findings.md` §17: the
+  estimate missed linkwarden's tokens out and several passes besides the entry points; Go (Gin) added to the tried
+  stacks; C and C++ given their own row; 95 to 700 source files; the `uncategorized` bucket counted in the domains;
+  the set-apart use cases of petclinic's technical domain.
+- red: none (docs only).
+- Code review: no findings
+- not verified: none.
+- decisions needed: none.
