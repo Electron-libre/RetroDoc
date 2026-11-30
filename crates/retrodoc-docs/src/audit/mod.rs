@@ -177,37 +177,39 @@ pub(crate) fn entry_coverage(
     (placed.is_some() || cited.is_some()).then_some(EntryCoverage { placed, cited })
 }
 
-/// The reviews of the domains, the features and the use cases the run holds, a use case reached
-/// through its feature as the stale share counts it.
-fn reviewed(docs: &GeneratedDocs, reviews: &Reviews) -> [Reviewed; 3] {
+/// The sections of `kind` the run holds, a use case reached through its feature as the stale share
+/// counts it.
+pub(crate) fn sections_of(docs: &GeneratedDocs, kind: SectionKind) -> HashSet<Section> {
     let features = docs.features();
-    let sections = |kind: SectionKind| -> HashSet<Section> {
-        match kind {
-            SectionKind::Domain => docs
-                .domains()
-                .iter()
-                .map(|d| Section::new(kind, &d.slug))
-                .collect(),
-            SectionKind::Feature => features
-                .iter()
-                .map(|f| Section::new(kind, &f.slug))
-                .collect(),
-            SectionKind::UseCase => features
-                .iter()
-                .flat_map(|f| {
-                    docs.use_cases_of(&f.slug)
-                        .map(move |u| Section::use_case(&f.slug, &u.slug))
-                })
-                .collect(),
-        }
-    };
+    match kind {
+        SectionKind::Domain => docs
+            .domains()
+            .iter()
+            .map(|d| Section::new(kind, &d.slug))
+            .collect(),
+        SectionKind::Feature => features
+            .iter()
+            .map(|f| Section::new(kind, &f.slug))
+            .collect(),
+        SectionKind::UseCase => features
+            .iter()
+            .flat_map(|f| {
+                docs.use_cases_of(&f.slug)
+                    .map(move |u| Section::use_case(&f.slug, &u.slug))
+            })
+            .collect(),
+    }
+}
+
+/// The reviews of the domains, the features and the use cases the run holds ([`sections_of`]).
+pub(crate) fn reviewed(docs: &GeneratedDocs, reviews: &Reviews) -> [Reviewed; 3] {
     [
         SectionKind::Domain,
         SectionKind::Feature,
         SectionKind::UseCase,
     ]
     .map(|kind| {
-        let sections = sections(kind);
+        let sections = sections_of(docs, kind);
         let of_run: Vec<&Review> = reviews
             .reviews()
             .iter()

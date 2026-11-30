@@ -9,8 +9,8 @@
 //! lexical search ([`SearchIndex`]) is also exposed alone by `retrodoc search`, to judge retrieval
 //! quality. The stores of the human reviews ([`reviews`]) and edits ([`edits`]), saved together by the
 //! form of a section ([`corrections`]), the run history
-//! ([`history`]), the debt view ([`debt`]) and the audit ([`audit`]) serve the web interface and
-//! the CLI.
+//! ([`history`]), the debt view ([`debt`]), the audit ([`audit`]) and the feedback of a tester
+//! ([`feedback`]) serve the web interface and the CLI.
 
 pub mod audit;
 pub mod catalog;
@@ -18,6 +18,7 @@ pub mod corpus;
 pub mod corrections;
 pub mod debt;
 pub mod edits;
+pub mod feedback;
 pub mod freshness;
 pub mod history;
 pub mod read_model;
