@@ -18,7 +18,7 @@ members = [
 version = "0.14.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/cedricbrancourt/retrodoc"
+repository = "https://github.com/Electron-libre/RetroDoc"
 
 [workspace.dependencies]
 getrandom = "0.3"

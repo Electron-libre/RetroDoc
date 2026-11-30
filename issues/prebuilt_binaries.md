@@ -48,9 +48,9 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
 1. [x] `git2` without default features: no OpenSSL nor libssh2 in the build, so the Linux musl build is static;
    verified by `cargo tree -i openssl-sys` finding nothing, `just check` and a musl build of `retrodoc` run with
    `ldd` reporting a static binary; makes the static target of ADR 0059 possible. (autonomous)
-2. [ ] `install.sh` at the root and its tests (`crates/retrodoc-cli/tests/install_script.rs`: fake releases served
+2. [x] `install.sh` at the root and its tests (`crates/retrodoc-cli/tests/install_script.rs`: fake releases served
    from a `file://` base, `uname` stubbed on the `PATH`); verified by those tests; makes true INS-1 to INS-9, INS-11, INS-H1,
-   INS-H2.
+   INS-H2. (autonomous)
 3. [ ] Release: `scripts/package_release.rs` (rust-script: the archive of INS-10 and its `.sha256` from a built
    binary) with `scripts/test_package_release.rs`, and `.github/workflows/release.yml`: on a tag `v*` build the three
    targets on native runners, run `retrodoc --version`, package, `gh release create` with the notes of the version's
@@ -76,3 +76,13 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
 - red: none (no test: a build setting, checked by `cargo tree` and `ldd`).
 - not verified: the aarch64 and macOS builds (deliverable 3, on the runners).
 - Code review: no findings.
+
+## Deliverable 2: install.sh
+- done: `install.sh` at the root (platform from `uname`, latest release or `RETRODOC_VERSION`, SHA-256 checked,
+  atomic replace of `retrodoc`, `PATH` hint) and its tests; `repository` of `Cargo.toml` names the GitHub repository.
+- checks: `just check` green (the 7 tests of `install_script.rs` included); no `shellcheck` nor `dash` on this machine,
+  the CI runs the tests under the `sh` of Ubuntu (dash).
+- red: INS-H1, INS-H2, INS-1, INS-2, INS-3, INS-4, INS-5, INS-6, INS-7, INS-8, INS-9, INS-11: `sh` could not open
+  `install.sh` (exit 127), the 7 tests failed.
+- not verified: against a real GitHub release (deliverable 3, after the push).
+- Code review: 1 finding: the trap on INT and TERM removed the temp dir without exiting; fixed (`exit 130`).
