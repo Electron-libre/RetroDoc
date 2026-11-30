@@ -7,7 +7,9 @@
 //! reads the [`UsageReport`] at the end. Only answered calls are counted: a
 //! retry inside the wrapped provider is invisible here, and a failed
 //! attempt reports no tokens, so the figures are a lower bound when a
-//! server is flaky.
+//! server is flaky. A command can cap its tokens ([`UsageTracker::set_cap`], module `cap`).
+
+mod cap;
 
 use std::collections::BTreeMap;
 use std::future::Future;
@@ -16,6 +18,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use serde::Deserialize;
+use tokio::sync::Notify;
 use tokio::time::Instant;
 
 use crate::{CompletionRequest, CompletionResponse, LlmError, LlmProvider};
@@ -185,9 +188,20 @@ struct Inner {
     passes: Vec<PassUsage>,
     /// Index of the open pass and when it was entered or last measured.
     current: Option<(usize, Instant)>,
+    /// The token cap of the command, when it has one.
+    gate: Option<cap::Gate>,
 }
 
 impl Inner {
+    /// The prompt and completion tokens the servers reported so far.
+    fn used(&self) -> u64 {
+        self.passes
+            .iter()
+            .flat_map(|pass| pass.models.values())
+            .map(|totals| totals.prompt_tokens + totals.completion_tokens)
+            .sum()
+    }
+
     fn close_current(&mut self, now: Instant) {
         if let Some((index, since)) = self.current.take() {
             self.passes[index].wall += now.saturating_duration_since(since);
@@ -215,6 +229,8 @@ impl Inner {
 #[derive(Clone, Default)]
 pub struct UsageTracker {
     inner: Arc<Mutex<Inner>>,
+    /// Told when an admitted call ends, to wake the calls waiting under the cap.
+    ended: Arc<Notify>,
 }
 
 impl UsageTracker {
@@ -252,6 +268,9 @@ impl UsageTracker {
     /// Counts one answered call in the current pass.
     pub fn record(&self, model: &str, usage: Option<Usage>) {
         let mut inner = self.lock();
+        if let Some(gate) = inner.gate.as_mut() {
+            gate.answered(usage);
+        }
         let index = match inner.current {
             Some((index, _)) => index,
             None => inner.enter(UNLABELLED_PASS, Instant::now()),
@@ -304,8 +323,16 @@ impl<P> UsageProvider<P> {
 #[async_trait]
 impl<P: LlmProvider> LlmProvider for UsageProvider<P> {
     async fn complete(&self, request: CompletionRequest) -> Result<CompletionResponse, LlmError> {
+        let admitted = self.tracker.admit().await?;
         let response = self.inner.complete(request).await?;
+        // Counted before its reserve is freed, so no call goes out on tokens not yet summed.
         self.tracker.record(&response.model, response.usage);
+        drop(admitted);
+        if response.usage.is_none() && self.tracker.cap().is_some() {
+            return Err(LlmError::NoUsageUnderCap {
+                model: response.model,
+            });
+        }
         Ok(response)
     }
 

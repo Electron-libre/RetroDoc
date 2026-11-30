@@ -38,3 +38,51 @@ A public beta
 
 # Hints
 * The concurrency of `llm.concurrency` lets calls be in flight when the cap is reached; count them.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+A cap in tokens (`--token-cap`, `[llm] token_cap`) that `generate`, `ask`, `chat` and `ui --ask` check before each
+call, reserving room for the calls in flight; reaching it stops the command through the path of a refused key, so a
+`generate` resumes (RER-5). Spec: `specs/token-cap.md` (CAP). Out of scope: prices, a budget over several runs.
+
+## Plan
+1. [x] Cap in the accounting: `retrodoc-llm/src/usage/cap.rs` (new module), the tracker reserves one call per call in
+   flight, refuses a call with `LlmError::TokenCap` (`refuses_every_call`), stops at an answer without usage; verified
+   by unit tests of the tracker with fake providers; makes true CAP-2, CAP-6, CAP-8 (autonomous). CAP-7 and CAP-11 are traced by the end-to-end tests of deliverable 2.
+2. [ ] Flag and key: `[llm] token_cap` (a field only in `config.rs`, over the file limit), `--token-cap` on
+   `generate`, `ask`, `chat`, `ui`, the cap set on the tracker; `generate` refuses to start past the low bound of its
+   estimate and its error names the pass stopped in and the passes not reached (new `generate/cap.rs`, `mod.rs` over
+   the file limit gets one call); verified by end-to-end tests through the binary against the fake server of
+   `first_run_errors.rs`; makes true CAP-1, CAP-3, CAP-4, CAP-5, CAP-10.
+3. [ ] `chat` ends on the cap, `ui --ask` refuses each question with the error on the page; verified by
+   `tests/chat.rs` and `tests/ui_ask.rs`; makes true CAP-9, CAP-12.
+
+## Decisions
+- Mode: autonomous
+- Base commit: 724d8d978f7a7d8820824cffbef141c4f3efc09c
+- One cap on the total of prompt and completion tokens (not one per kind).
+- Under a cap, an answer without usage stops the command (not a warning).
+
+## Deliverable 1: summary
+done: `UsageTracker::set_cap` and `usage/cap.rs` hold each call to the cap with a reserve per call in flight; a refused
+call fails unsent with `LlmError::TokenCap`, an answer without usage under a cap with `NoUsageUnderCap`, both
+`refuses_every_call`.
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass (CAP draft) |
+| docs | `docs/crates/llm.md` |
+| code review | no findings |
+
+red: CAP-2, CAP-6, CAP-8: `called Result::unwrap_err() on an Ok value` (no call refused), starts `[0ns, 0ns, 0ns]` instead of `[0ns, 10ms, 10ms]`
+
+Code review: no findings
+
+not verified: none
+
+decisions needed: none
