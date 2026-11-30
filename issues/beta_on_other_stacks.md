@@ -51,7 +51,7 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
    `generate`, `report`, a reading in `retrodoc ui`; findings in `docs/findings.md` §17; verified by the ledger line and
    the findings (warnings, entry points against the routes, domains, empty or technical use cases, calls and tokens per
    pass, duration); makes true the Goal for this stack. (autonomous)
-2. [ ] Application 2, spring-petclinic-rest (Java, Spring Boot): same steps, findings appended to §17.
+2. [x] Application 2, spring-petclinic-rest (Java, Spring Boot): same steps, findings appended to §17. (autonomous)
 3. [ ] Application 3, Miniflux (Go): same steps, findings appended to §17.
 4. [ ] Synthesis: the support statement (supported / tried / unsupported per stack of the reference set of
    `specs/language-agnostic.md`) at the end of §17, one issue per defect worth fixing before the beta
@@ -70,4 +70,11 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
 - Code review: no findings
 - not verified: the rerun of `generate` (its estimate gave 0 calls; the run itself was refused by the permission
   classifier); the reading in `retrodoc ui` was a crawl of every page plus a sample of pages, not a full reading.
+- decisions needed: none.
+
+## Deliverable 2 summary
+- done: the findings of spring-petclinic-rest in `docs/findings.md` §17 (run made with the others, see deliverable 1).
+- red: none (a measure, no test).
+- Code review: no findings
+- not verified: as in deliverable 1 (rerun estimated only, the reading a crawl and a sample).
 - decisions needed: none.

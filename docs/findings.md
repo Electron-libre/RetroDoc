@@ -1051,3 +1051,18 @@ cache counted.
   domain claimed is left out of the docs, but its features are shown under the rules, the actors, the glossary, the
   debt and the code pages.
 - The estimate held: 381 calls within 333 to 3,282; the entry points took 52 calls, above the 37 of the high end.
+
+### spring-petclinic-rest (Java, Spring Boot)
+
+- **The cleanest of the three runs**: no warning but the two known DeepSeek refusals, every one of the 41 entry
+  points held by a feature, the 37 operations of `openapi.yml` all found in the controllers (which implement the
+  interfaces generated from that file at build time), confidence 94%, business language 99%.
+- **The project's README was not read as existing documentation.** It is named `readme.md`; `existing_docs_paths`
+  of `retrodoc init` names `README.md`, and on a case-sensitive file system the path is skipped with no message.
+  The reconciliation pass was off for want of a document, and the report lists all 135 items as undocumented,
+  while the business rules cite `readme.md` (read by the business reading, which does not go through that list).
+- **The OpenAPI contract was not used as a signal**: the roles pass left `src/main/resources/openapi.yml` unmatched,
+  and no signal source reads it. The entry points came from the controllers anyway.
+- **One technical domain** (`api-operations`, 65%): the error responses and the Swagger UI, two features and four
+  use cases kept among the business domains; the service startup was set aside.
+- The paths of the routes are written in two forms (`/api/vets/:id` and `/api/vets/{vetId}`) within one run.
