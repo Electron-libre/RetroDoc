@@ -8,9 +8,12 @@ RetroDoc reads a local Git repository (code, commit history, existing Markdown d
 **functional documentation** nobody wrote: domains, features, use cases, steps and actors, each with a
 Mermaid sequence diagram and a confidence score. It also tells you where the documentation debt is.
 
-> **Status: v1 (MVP).** Functional documentation only, local Git repos only, [OpenRouter](https://openrouter.ai)
+> **Status: public beta.** Functional documentation only, local Git repos only, [OpenRouter](https://openrouter.ai)
 > or the [DeepSeek](https://platform.deepseek.com) API as the LLM provider (any OpenAI-compatible endpoint, such as a
-> local Ollama, works through `base_url`).
+> local Ollama, works through `base_url`), with your own key: RetroDoc gives the tokens of a run, you convert them at
+> the prices of your plan. Before a first run, read [what leaves your machine](#what-leaves-your-machine), the
+> [supported stacks](#supported-stacks), [a typical run](#a-typical-run) and the [known limits](#known-limits); your
+> reviews of the generated docs are the [feedback](#give-feedback) the beta is for.
 > Technical/C4 docs, GitHub/GitLab/Jira connectors and multi-provider support are future work, see
 > [PRODUCT.md](./PRODUCT.md) for the vision and [ROADMAP.md](./ROADMAP.md) for the roadmap.
 
@@ -56,6 +59,25 @@ On another platform, or to work on RetroDoc, build it from source: it is a Rust 
 git clone https://github.com/Electron-libre/RetroDoc && cd RetroDoc
 cargo build --release          # binary: target/release/retrodoc
 ```
+
+## What leaves your machine
+
+RetroDoc has no server of its own and sends no telemetry. Its only network calls are the LLM requests, to the endpoint
+of `[llm]` in `retrodoc.toml` or of a `[llm.passes.<name>]`: OpenRouter (which forwards them to the provider of the
+model), the DeepSeek API, or the `base_url` you set. With a `base_url` on your machine (Ollama, llama.cpp), nothing
+leaves it.
+
+What the requests hold is **your application's code and history**, in pieces:
+
+| Command | Sent to the LLM |
+|---|---|
+| `generate` (and the single-stage commands `brief`, `roles`, `glossary`…) | the file tree and the manifests; samples of the existing Markdown docs, commit subjects, the schema, translations and test names; the source code of the files read (the entry point files, the files they reach, the business files), in numbered excerpts; the sections of the existing docs set against the generated items. Not the commit diffs nor their authors |
+| `ask`, `chat`, `ui --ask` | your question, then what the agent reads through the read-only tools: the generated docs, the code and the history they cite, the reviews and edits made in `retrodoc ui` (with their author) |
+| `init`, `scan`, `render`, `report`, `search`, `mcp`, `ui`, `feedback` | nothing: no LLM call |
+
+The web interface of `retrodoc ui` listens on `127.0.0.1` and loads no external asset. The generated docs, the
+caches and the reviews stay in the analyzed repository (`docs/`, `.retrodoc/`). `retrodoc feedback` writes a file and
+sends nothing; you choose to attach it.
 
 ## Quick start
 
@@ -109,6 +131,68 @@ keeps both.
 To bound a run: `--max-files N` keeps only the best-ranked files (the features still come from every
 entry point; with `contexts` it is the reading budget of a run), `--no-confidence` / `--confidence-sample N` limit the
 verification pass, and `llm.concurrency` parallelizes the use cases, the rules and the confidence checks.
+
+## Supported stacks
+
+RetroDoc reads no framework convention: the LLM recognizes the stack from the file tree and the manifests. What
+has been checked so far:
+
+| Status | Stacks |
+|---|---|
+| **Supported**: a real application measured end to end | Ruby (Rails), Python (Django), TypeScript (Next.js), Java (Spring Boot), Go (`net/http`) |
+| **Tried**: a minimal application through the whole pipeline, with a fake LLM | JavaScript (Express), TypeScript (NestJS), Python (Flask, FastAPI), Kotlin (Spring Boot, Ktor), C# (ASP.NET Core), PHP (Laravel, Symfony), Rust (Axum, Actix), Swift (Vapor), Scala (Play), Go (Gin) |
+| **Parsed**, no framework checked | C, C++ |
+| **Generic path only**: no parser, the run finishes, not measured | any other language |
+
+A run on a tried or a generic stack is the feedback the beta needs most.
+
+## A typical run
+
+Measured on three public applications (TypeScript, Java and Go) with `deepseek-chat` at `concurrency = 4`, the
+rules pass on, the repository's own docs read:
+
+| Source files read | LLM calls | Tokens in | Tokens out | Duration |
+|---|---|---|---|---|
+| 95 to 700 | 95 to 453 | 0.3M to 2.3M | 27k to 172k | 2 to 11 minutes |
+
+Multiply the tokens in and out by the prices of your plan for the cost of a run (a share of the tokens in is
+usually billed at the cached price). `generate --estimate` gives the range for your repository before any call, and
+the recap at the end gives what the run used, per pass. A rerun with nothing changed makes no call; a rerun after a
+change asks again only the units it touches. On a large application, `domains_from = "contexts"` documents it a
+bounded context at a time, each run within `--max-files` (see [Configuration](#configuration)). A slower local model
+takes longer: no full run of a benchmark application on a local model has finished yet.
+
+## Known limits
+
+- **No cap in tokens yet**: the estimate is a range extrapolated from other applications and can miss, most on the
+  entry points of Go and TypeScript applications (up to 2.8 times the calls of its high end on that pass). Bound a
+  run with `--max-files`, `--no-confidence` or `--confidence-sample N`, or stop it with Ctrl-C: the next run resumes
+  where it stopped.
+- **A project README named otherwise than `README.md`** (`readme.md`, `Readme.md`) is not read as existing docs on a
+  case-sensitive file system: add its name to `existing_docs_paths`.
+- **Resources left `uncategorized`**: when the domains pass cannot place some resources, their features and use
+  cases are generated, then left out of the Markdown; the debt report lists their files as undocumented code and the
+  web interface links them to a domain page that does not exist.
+- **A warning that the server refused the JSON schema** is expected with `deepseek-chat`: the run goes on with plain
+  JSON answers, and `llm.structured_output = false` silences it.
+- **Only the author has run RetroDoc so far**, on Linux; the released binaries for macOS have not been tried on a
+  clean machine.
+- The generated docs are in English unless `[output] language` says otherwise; the confidence and business-language
+  scores are computed by RetroDoc, not checked by a human who knows the application.
+
+## Give feedback
+
+What the beta needs to know is whether the generated docs are right and useful to someone who takes over the
+application. To send it:
+
+1. Review the docs in `retrodoc ui --path <repo>`: mark a domain, feature or use case validated, wrong or to review
+   (the [tutorial](./docs/tutorial.md) shows how). A dozen sections are enough.
+2. `retrodoc feedback --path <repo>` writes `.retrodoc/feedback.json`: the verdicts per kind of section against
+   their scores, the source files per extension and the tokens of the last `generate`, with no name, text nor path of
+   your application. Read it before you send it; `--comments` adds the comments of your reviews, which can name it.
+3. [Open an issue](https://github.com/Electron-libre/RetroDoc/issues/new/choose) with the form that fits (a bug,
+   docs found wrong, docs found useless) and drop `feedback.json` into it. Questions, impressions and the stacks you
+   tried go to the [discussions](https://github.com/Electron-libre/RetroDoc/discussions).
 
 ## Configuration
 

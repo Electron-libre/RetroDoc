@@ -15,6 +15,9 @@ You need:
 - an API key for [OpenRouter](https://openrouter.ai) or [DeepSeek](https://platform.deepseek.com), or a local
   OpenAI-compatible server (Ollama, llama.cpp).
 
+The LLM requests carry your application's code and history in pieces; a local server keeps them on your machine.
+The [README](../README.md#what-leaves-your-machine) lists what each command sends.
+
 Install the binary (Linux x86_64 or aarch64, macOS on Apple silicon; elsewhere, build it from source as the
 [README](../README.md#install) shows):
 
@@ -277,5 +280,6 @@ comments of `retrodoc.toml`.
 ## Where to go next
 
 - [README.md](../README.md): every command and configuration key at a glance.
+- [Give feedback](../README.md#give-feedback): send your reviews with `retrodoc feedback` and an issue form.
 - `retrodoc <command> --help`: the options of each command.
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the pipeline works, what lands on disk and why.

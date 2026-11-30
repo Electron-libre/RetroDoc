@@ -32,3 +32,44 @@ A public beta
 
 # Hints
 * Name no private application; the figures of a large private one are given generically.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+The README becomes the guide of a beta tester: status, install, supported stacks, a typical run in calls, tokens and
+minutes, known limits, what is sent to the LLM provider, and how to give feedback (with `retrodoc feedback`). GitHub
+gets issue forms (bug, docs found wrong, docs found useless) and discussions. Out of scope: any code change; the
+figures of `token_cap` and `default_model_for_the_beta`, which update the README when they land.
+
+## Plan
+1. [x] README of the beta: the status block, "Supported stacks" (the table of `docs/findings.md` §17), "A typical
+   run" (95 to 700 source files: 95 to 453 calls, 0.3M to 2.3M tokens in, 27k to 172k out, 2 to 11 min with
+   `deepseek-chat` at concurrency 4; a large application through `domains_from = "contexts"`; tokens to convert at
+   the prices of the tester's plan), "Known limits", "What leaves your machine" (per pass: the file tree, manifests,
+   code excerpts, commit messages, doc sections and test names, to the provider of `[llm]` or of a pass, the docs
+   and cited code for `ask`/`chat`/`ui --ask`; a local `base_url` as the alternative; no telemetry) and "Give
+   feedback"; `PRODUCT.md` line on data aligned; verified by rereading against the code (`--help`, the passes of
+   `docs/crates/pipeline.md`) and `just check`. (autonomous)
+2. [ ] Issue forms and the channel: `.github/ISSUE_TEMPLATE/{bug.yml,docs-wrong.yml,docs-useless.yml,config.yml}`
+   (each asks for the version, the stack, the model, and the `feedback.json` attached; `config.yml` points
+   questions to the discussions); verified by a YAML parse of each form and `just check`; the rendering on GitHub
+   checked once the branch is pushed (by the user).
+
+## Decisions
+- Mode: autonomous
+- Base commit: 1cb31569ab81f107dece6f45dbda07e2bbc44925
+- Discussions (1 a): the user enables them with `gh repo edit --enable-discussions` when pushing the branch.
+- Issue forms in YAML (2 a).
+- No figure of a large private application (3 a): the `contexts` mode is described without one.
+
+## Deliverable 1 summary
+- done: README of the beta (status, what leaves your machine, supported stacks, a typical run, known limits, give
+  feedback); `docs/tutorial.md` links to the data and feedback sections; `PRODUCT.md` already says no data leaves
+  but the prompts (n/a).
+- red: none (docs only, no test).
+- Code review: no findings
+- not verified: the anchors resolve only once rendered on GitHub; the claims were checked against the code (the only
+  HTTP client is `retrodoc-llm`, htmx embedded, commit authors never in a prompt) and `docs/findings.md` §17.
+- decisions needed: none.
