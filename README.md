@@ -117,7 +117,7 @@ in `retrodoc ui`: from the debt to a section validated, marked wrong, corrected 
 |---|---|
 | `init` | Create a default `retrodoc.toml` |
 | `scan` | Summarize the repo (files, history, docs) without writing; the languages a saved `roles.yaml` names count as source |
-| `generate` | Run the whole pipeline and write the docs (`--dry-run`, `--estimate`, `--force`, `--no-confidence`, `--confidence-sample N`, `--max-files N`) |
+| `generate` | Run the whole pipeline and write the docs (`--dry-run`, `--estimate`, `--force`, `--no-confidence`, `--confidence-sample N`, `--max-files N`, `--token-cap N`) |
 | `render` | Write the docs from the cached artifacts of the last run, no LLM call; a section a human edited in `retrodoc ui` shows the edited text, marked with its author and date |
 | `report` | Print the documentation debt report, with the sections a human marked wrong in `retrodoc ui`, no LLM call |
 | `mcp` | Serve the generated docs to LLM agents (Claude Code, Cursor…) as a read-only MCP server over stdio, no LLM call; a domain, feature or use case gives its human review, says when the review is outdated (the section rewritten or its code changed since) and warns when it was marked wrong; an edited section says it is a human edit, and an outdated edit ends with the text the last run generated. Point the agent at `retrodoc mcp --path <repo>` |
@@ -142,6 +142,10 @@ keeps both.
 To bound a run: `--max-files N` keeps only the best-ranked files (the features still come from every
 entry point; with `contexts` it is the reading budget of a run), `--no-confidence` / `--confidence-sample N` limit the
 verification pass, and `llm.concurrency` parallelizes the use cases, the rules and the confidence checks.
+To cap what a run spends, `--token-cap N` (or `token_cap` in `[llm]`; also on `ask`, `chat` and `ui --ask`) stops
+the command before its tokens, as the servers report them, pass N: a `generate` whose estimate passes N even at its
+low end does not start, and one stopped midway says the pass it stopped in and the passes left, and resumes there
+on the next run. A server that reports no token counts cannot be capped: the command stops at its first answer.
 
 ## Supported stacks
 
@@ -175,10 +179,11 @@ takes longer: no full run of a benchmark application on a local model has finish
 
 ## Known limits
 
-- **No cap in tokens yet**: the estimate is a range extrapolated from other applications and can miss, most on the
-  entry points of Go and TypeScript applications (up to 2.8 times the calls of its high end on that pass). Bound a
-  run with `--max-files`, `--no-confidence` or `--confidence-sample N`, or stop it with Ctrl-C: the next run resumes
-  where it stopped.
+- **The estimate can miss**: it is a range extrapolated from other applications, and misses most on the entry
+  points of Go and TypeScript applications (up to 2.8 times the calls of its high end on that pass). Bound a run
+  with `--token-cap N`, `--max-files`, `--no-confidence` or `--confidence-sample N`, or stop it with Ctrl-C: the
+  next run resumes where it stopped. The cap counts the tokens the servers report: a call larger than every one
+  before it can pass it by its excess.
 - **A project README named otherwise than `README.md`** (`readme.md`, `Readme.md`) is not read as existing docs on a
   case-sensitive file system: add its name to `existing_docs_paths`.
 - **Resources left `uncategorized`**: when the domains pass cannot place some resources, their features and use
@@ -223,6 +228,7 @@ model = "anthropic/claude-sonnet-4.5"
 # timeout_secs = 120          # unset: 120, 900 for a loopback base_url (a local server)
 # concurrency = 1
 # structured_output = true    # ask the server for schema-constrained JSON answers (false: never)
+# token_cap = 500000          # stop a command before its tokens pass this (--token-cap wins); unset: no cap
 
 # A pass can use another model or server: `[llm.passes.<name>]` takes the keys above and falls back to
 # `[llm]` for the rest. Names: sources, brief, roles, business-files, contexts, glossary, entry-points, actors,

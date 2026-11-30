@@ -15,6 +15,7 @@ fn missing_api_key_env_is_reported() {
         timeout_secs: None,
         concurrency: None,
         structured_output: None,
+        token_cap: None,
         passes: std::collections::BTreeMap::new(),
     };
     std::env::remove_var(&config.api_key_env);
@@ -34,6 +35,7 @@ fn unsupported_provider_is_rejected() {
         timeout_secs: None,
         concurrency: None,
         structured_output: None,
+        token_cap: None,
         passes: std::collections::BTreeMap::new(),
     };
     let result = OpenRouterProvider::from_config(&config);
@@ -52,6 +54,7 @@ fn base_url_override_is_used_instead_of_openrouters_endpoint() {
         timeout_secs: None,
         concurrency: None,
         structured_output: None,
+        token_cap: None,
         passes: std::collections::BTreeMap::new(),
     };
     std::env::set_var(&config.api_key_env, "unused-for-local-servers");
@@ -93,6 +96,7 @@ fn no_base_url_override_defaults_to_openrouter() {
         timeout_secs: None,
         concurrency: None,
         structured_output: None,
+        token_cap: None,
         passes: std::collections::BTreeMap::new(),
     };
     std::env::set_var(&config.api_key_env, "unused");

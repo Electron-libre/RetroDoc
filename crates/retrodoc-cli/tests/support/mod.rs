@@ -10,6 +10,7 @@ use std::net::{TcpListener, TcpStream};
 use std::panic::AssertUnwindSafe;
 use std::path::Path;
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
@@ -62,6 +63,8 @@ impl Call {
 pub struct FakeLlm {
     pub url: String,
     calls: Arc<Mutex<Vec<Call>>>,
+    /// The prompt tokens each completion reports in its `usage`; 0: no `usage` block.
+    tokens: Arc<AtomicU64>,
 }
 
 impl FakeLlm {
@@ -88,16 +91,26 @@ impl FakeLlm {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/chat/completions", listener.local_addr().unwrap());
         let calls = Arc::new(Mutex::new(Vec::new()));
+        let tokens = Arc::new(AtomicU64::new(0));
         let kept = Arc::clone(&calls);
+        let reported = Arc::clone(&tokens);
         let reply = Arc::new(reply);
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let Ok(stream) = stream else { return };
                 let (kept, reply) = (Arc::clone(&kept), Arc::clone(&reply));
-                std::thread::spawn(move || serve(stream, &kept, reply.as_ref()));
+                let reported = Arc::clone(&reported);
+                std::thread::spawn(move || serve(stream, &kept, reply.as_ref(), &reported));
             }
         });
-        Self { url, calls }
+        Self { url, calls, tokens }
+    }
+
+    /// Makes each completion report `tokens` prompt tokens (and no completion token) in its `usage`.
+    #[must_use]
+    pub fn reporting(self, tokens: u64) -> Self {
+        self.tokens.store(tokens, Ordering::SeqCst);
+        self
     }
 
     /// The requests received so far, in order.
@@ -131,6 +144,7 @@ fn serve(
     stream: TcpStream,
     kept: &Mutex<Vec<Call>>,
     reply: &(dyn Fn(&Call) -> Reply + Send + Sync),
+    tokens: &AtomicU64,
 ) {
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut stream = stream;
@@ -140,12 +154,17 @@ fn serve(
         // A pass with no script answers a 500 naming it, rather than a dropped connection.
         let reply = std::panic::catch_unwind(AssertUnwindSafe(|| reply(&call)))
             .unwrap_or_else(|_| Reply::NoScript(call.pass.clone()));
+        let usage = match tokens.load(Ordering::SeqCst) {
+            0 => Value::Null,
+            tokens => json!({"prompt_tokens": tokens, "completion_tokens": 0}),
+        };
         let (status, payload, content_type) = match reply {
             Reply::Content(content) => (
                 "200 OK",
                 json!({
                     "model": "fake",
                     "choices": [{"message": {"role": "assistant", "content": content}, "finish_reason": "stop"}],
+                    "usage": usage,
                 })
                 .to_string(),
                 "Content-Type: application/json\r\n",
@@ -161,6 +180,7 @@ fn serve(
                             "function": {"name": name, "arguments": arguments},
                         }))
                         .collect::<Vec<_>>()}, "finish_reason": "tool_calls"}],
+                    "usage": usage,
                 })
                 .to_string(),
                 "Content-Type: application/json\r\n",

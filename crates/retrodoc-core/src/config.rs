@@ -266,6 +266,12 @@ pub struct LlmConfig {
     /// again without the schema); `false` never sends it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub structured_output: Option<bool>,
+    /// The most tokens (prompt and completion, as the servers report them) one
+    /// command may spend: a call that would pass it is refused and the command
+    /// stops, `generate` resuming on the next run (`specs/token-cap.md`). The
+    /// flag `--token-cap` wins over it. Unset: no cap.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token_cap: Option<std::num::NonZeroU64>,
     /// Settings of single passes (`[llm.passes.<name>]`, names in
     /// [`PASS_NAMES`]), each key falling back to this section (ADR 0023).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -369,6 +375,7 @@ impl Default for LlmConfig {
             timeout_secs: None,
             concurrency: None,
             structured_output: None,
+            token_cap: None,
             passes: BTreeMap::new(),
         }
     }

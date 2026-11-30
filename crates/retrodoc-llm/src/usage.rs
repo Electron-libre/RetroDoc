@@ -190,6 +190,8 @@ struct Inner {
     current: Option<(usize, Instant)>,
     /// The token cap of the command, when it has one.
     gate: Option<cap::Gate>,
+    /// Index of the pass entered last, open or closed.
+    last: Option<usize>,
 }
 
 impl Inner {
@@ -219,6 +221,7 @@ impl Inner {
                 self.passes.len() - 1
             });
         self.current = Some((index, now));
+        self.last = Some(index);
         index
     }
 }
@@ -263,6 +266,13 @@ impl UsageTracker {
         let result = work.await;
         self.end_pass();
         result
+    }
+
+    /// The pass entered last, even closed since: the one a failed command stopped in.
+    #[must_use]
+    pub fn last_pass(&self) -> Option<String> {
+        let inner = self.lock();
+        inner.last.map(|index| inner.passes[index].name.clone())
     }
 
     /// Counts one answered call in the current pass.

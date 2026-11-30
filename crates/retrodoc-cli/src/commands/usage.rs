@@ -43,6 +43,7 @@ impl PassProviders {
     ///
     /// Returns an error if a provider cannot be initialized.
     pub fn open(config: &Config, tracker: &UsageTracker, passes: &[&str]) -> anyhow::Result<Self> {
+        apply_cap(config, tracker);
         let language = config.output.language_name();
         let mut built: Vec<(LlmConfig, Arc<dyn LlmProvider>)> = Vec::new();
         let mut opened = Vec::new();
@@ -93,6 +94,13 @@ impl PassProviders {
             .find(|(name, _)| name == pass)
             .map(|(_, provider)| provider)
             .with_context(|| format!("no LLM provider opened for the `{pass}` pass"))
+    }
+}
+
+/// Caps `tracker` at `token_cap` of `[llm]` unless `--token-cap` already capped it (CAP-1).
+pub fn apply_cap(config: &Config, tracker: &UsageTracker) {
+    if let (None, Some(cap)) = (tracker.cap(), config.llm.token_cap) {
+        tracker.set_cap(cap.get());
     }
 }
 

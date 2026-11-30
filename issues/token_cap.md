@@ -52,11 +52,11 @@ call, reserving room for the calls in flight; reaching it stops the command thro
 1. [x] Cap in the accounting: `retrodoc-llm/src/usage/cap.rs` (new module), the tracker reserves one call per call in
    flight, refuses a call with `LlmError::TokenCap` (`refuses_every_call`), stops at an answer without usage; verified
    by unit tests of the tracker with fake providers; makes true CAP-2, CAP-6, CAP-8 (autonomous). CAP-7 and CAP-11 are traced by the end-to-end tests of deliverable 2.
-2. [ ] Flag and key: `[llm] token_cap` (a field only in `config.rs`, over the file limit), `--token-cap` on
+2. [x] Flag and key: `[llm] token_cap` (a field only in `config.rs`, over the file limit), `--token-cap` on
    `generate`, `ask`, `chat`, `ui`, the cap set on the tracker; `generate` refuses to start past the low bound of its
    estimate and its error names the pass stopped in and the passes not reached (new `generate/cap.rs`, `mod.rs` over
    the file limit gets one call); verified by end-to-end tests through the binary against the fake server of
-   `first_run_errors.rs`; makes true CAP-1, CAP-3, CAP-4, CAP-5, CAP-10.
+   `first_run_errors.rs`; makes true CAP-1, CAP-3, CAP-4, CAP-5, CAP-10, and CAP-7, CAP-11 (autonomous).
 3. [ ] `chat` ends on the cap, `ui --ask` refuses each question with the error on the page; verified by
    `tests/chat.rs` and `tests/ui_ask.rs`; makes true CAP-9, CAP-12.
 
@@ -82,6 +82,29 @@ call fails unsent with `LlmError::TokenCap`, an answer without usage under a cap
 red: CAP-2, CAP-6, CAP-8: `called Result::unwrap_err() on an Ok value` (no call refused), starts `[0ns, 0ns, 0ns]` instead of `[0ns, 10ms, 10ms]`
 
 Code review: no findings
+
+not verified: none
+
+decisions needed: none
+
+## Deliverable 2: summary
+done: `[llm] token_cap` and `--token-cap` (on `generate`, `ask`, `chat`, `ui`) cap the tracker, the flag first;
+`generate` refuses a run whose estimate passes the cap at its low bound, and its error of the cap names the pass
+stopped in, the estimated passes not reached and that it resumes; the fake server of the tests can report usage.
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass (`main` split: `confidence` helper, `Command::tracker`) |
+| specs | pass (CAP draft, CAP-9 and CAP-12 left to deliverable 3) |
+| docs | `README.md`, `docs/tutorial.md`, `docs/ARCHITECTURE.md`, `docs/crates/render-mcp-cli.md`, doc comment of `token_cap` |
+| code review | 1 finding, not fixed (see below) |
+
+red: CAP-H1, CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-7, CAP-10, CAP-11: `error: unexpected argument '--token-cap' found`, and with `token_cap = 1` in `retrodoc.toml` the run went on
+
+Code review: 1 finding
+- `refuse_past_estimate` refuses `generate --dry-run`: not fixed, a dry run still makes every LLM call (only the docs
+  are not written, the cache is updated), so the cap applies to it.
 
 not verified: none
 

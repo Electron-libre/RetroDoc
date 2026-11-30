@@ -239,7 +239,8 @@ entry points (keyed on them and the domain's entities) and the use cases read th
 that fails or is killed mid-pass loses the call in flight and the next run resumes there. The
 `llm.concurrency` (use cases, rules and confidence) setting and the `--no-confidence` / `--confidence-sample` /
 `--max-files` flags bound the cost of a run, which `generate` estimates before its first call (`--estimate` stops
-there; `specs/run-estimate.md`).
+there; `specs/run-estimate.md`); `--token-cap` / `llm.token_cap` caps its tokens, a refused call stopping the run as
+a refused key does, so it resumes the same way (`specs/token-cap.md`).
 
 The human corrections of the docs guide the passes that write the sections again (ADR 0056,
 `specs/human-corrections.md`): `generate` reads `.retrodoc/edits.json` and `.retrodoc/reviews.json` before `--force`

@@ -15,6 +15,7 @@ use retrodoc_pipeline::{
     UseCaseContext, WalkedFiles,
 };
 
+mod cap;
 mod contexts;
 mod corrections;
 mod estimate;
@@ -117,6 +118,17 @@ pub async fn run(
     tracker: &UsageTracker,
     printed: &mut Option<RunEstimate>,
 ) -> anyhow::Result<()> {
+    let result = generate(path, options, tracker, printed).await;
+    result.map_err(|error| cap::explain(error, tracker, printed.as_ref()))
+}
+
+/// [`run`], its error not yet told apart when the token cap stopped it.
+async fn generate(
+    path: &Path,
+    options: &GenerateOptions,
+    tracker: &UsageTracker,
+    printed: &mut Option<RunEstimate>,
+) -> anyhow::Result<()> {
     let GenerateOptions {
         dry_run,
         force,
@@ -126,7 +138,7 @@ pub async fn run(
     } = *options;
     let (workspace, mut ingest, corrections) = open::open_workspace(path, force, options.estimate)?;
     let (repo_root, config) = (&workspace.repo_root, &workspace.config);
-    *printed = Some(estimate::print(
+    let estimate = printed.insert(estimate::print(
         repo_root,
         config,
         options,
@@ -136,6 +148,7 @@ pub async fn run(
     if options.estimate {
         return Ok(());
     }
+    cap::refuse_past_estimate(config, tracker, estimate)?;
     // Before the first artifact, so a run stopped midway leaves it too (CFV-6).
     cache_format::record(repo_root).context("could not record the format of the cache")?;
     // The whole walk, before the budget: the only files a path of a saved artifact may read.

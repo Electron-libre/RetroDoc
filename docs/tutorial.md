@@ -85,7 +85,9 @@ retrodoc generate --path ~/src/linkding --estimate
 
 It prints the calls and the tokens of each pass, as a range drawn from runs on other applications. Tokens only:
 multiply by the price of your model. On a large application, bound the run with `--max-files N` (the best-ranked
-files) or `--no-confidence` (skips the verification pass); see section 9 for very large ones.
+files) or `--no-confidence` (skips the verification pass), and cap what it spends with `--token-cap N`: the run stops
+before its tokens pass N, says the passes left, and the next `generate` resumes there; see section 9 for very large
+ones.
 
 ## 4. Generate the docs
 

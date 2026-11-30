@@ -16,6 +16,16 @@ struct Cli {
     command: Command,
 }
 
+/// The cap in tokens of a command that calls the LLM (`specs/token-cap.md`).
+#[derive(Debug, clap::Args)]
+struct TokenCap {
+    /// Stop before the tokens of the command (prompt and completion, as the
+    /// servers report them) pass N; `generate` resumes on the next run.
+    /// Overrides `llm.token_cap`.
+    #[arg(long, value_name = "N")]
+    token_cap: Option<std::num::NonZeroU64>,
+}
+
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Creates a default `retrodoc.toml` at the repo root.
@@ -74,6 +84,8 @@ enum Command {
         /// document now, by slug (default: the next ones not done).
         #[arg(long, value_name = "SLUG", value_delimiter = ',')]
         context: Vec<String>,
+        #[command(flatten)]
+        cap: TokenCap,
     },
     /// Writes the docs from the artifacts of the last `generate` run,
     /// without calling the LLM.
@@ -154,6 +166,8 @@ enum Command {
         /// Rounds of tool calls before the LLM must answer from what it read.
         #[arg(long, default_value_t = retrodoc_agent::DEFAULT_MAX_ROUNDS)]
         max_rounds: usize,
+        #[command(flatten)]
+        cap: TokenCap,
     },
     /// Questions the generated documentation in a conversation: each line
     /// read is a question answered like `ask`, after the earlier questions
@@ -165,6 +179,8 @@ enum Command {
         /// Rounds of tool calls per question before the LLM must answer.
         #[arg(long, default_value_t = retrodoc_agent::DEFAULT_MAX_ROUNDS)]
         max_rounds: usize,
+        #[command(flatten)]
+        cap: TokenCap,
     },
     /// Searches the generated documentation (domains, features, use cases,
     /// glossary) and the collected docs, lexically, from the artifacts of the
@@ -220,6 +236,8 @@ enum Command {
         /// With `--ask`, rounds of tool calls per question before the LLM must answer.
         #[arg(long, default_value_t = retrodoc_agent::DEFAULT_MAX_ROUNDS)]
         max_rounds: usize,
+        #[command(flatten)]
+        cap: TokenCap,
     },
     /// Prints the application surface (entities, entry points by resource)
     /// from the saved artifacts, before the entry points `generate` leaves
@@ -305,6 +323,21 @@ enum Command {
 }
 
 impl Command {
+    /// The counter of the calls of the command, capped by `--token-cap` for the commands that take it.
+    fn tracker(&self) -> UsageTracker {
+        let tracker = UsageTracker::new();
+        if let Command::Generate { cap, .. }
+        | Command::Ask { cap, .. }
+        | Command::Chat { cap, .. }
+        | Command::Ui { cap, .. } = self
+        {
+            if let Some(token_cap) = cap.token_cap {
+                tracker.set_cap(token_cap.get());
+            }
+        }
+        tracker
+    }
+
     /// For a run that leaves a snapshot in the run history, the commit it reads, before it starts.
     fn snapshot(&self) -> Option<commands::history::Head> {
         match self {
@@ -355,7 +388,7 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     init_logs(&cli.command);
 
-    let tracker = UsageTracker::new();
+    let tracker = cli.command.tracker();
     let mut ending = Ending::of(&cli.command);
     let result = match cli.command {
         Command::Init { path, force } => commands::init::run(&path, force),
@@ -369,17 +402,13 @@ async fn main() -> anyhow::Result<()> {
             confidence_sample,
             max_files,
             context,
+            ..
         } => {
-            let confidence = if no_confidence {
-                commands::generate::Confidence::Skip
-            } else {
-                commands::generate::Confidence::Sample(confidence_sample)
-            };
             let options = commands::generate::GenerateOptions {
                 dry_run,
                 estimate,
                 force,
-                confidence,
+                confidence: confidence(no_confidence, confidence_sample),
                 max_files,
                 contexts: context,
             };
@@ -424,6 +453,7 @@ async fn main() -> anyhow::Result<()> {
             bind,
             ask,
             max_rounds,
+            ..
         } => {
             let ask = ask.then_some(max_rounds);
             commands::ui::run(&path, bind, ask, &tracker).await
@@ -432,10 +462,11 @@ async fn main() -> anyhow::Result<()> {
             question,
             path,
             max_rounds,
+            ..
         } => commands::ask::run(&path, &question, max_rounds, &tracker).await,
-        Command::Chat { path, max_rounds } => {
-            commands::chat::run(&path, max_rounds, &tracker).await
-        }
+        Command::Chat {
+            path, max_rounds, ..
+        } => commands::chat::run(&path, max_rounds, &tracker).await,
         Command::Search { query, path, limit } => commands::search::run(&path, &query, limit),
         Command::Surface { path } => commands::surface::run(&path),
         Command::Roles { path, force } => commands::roles::run(&path, force, &tracker).await,
@@ -451,6 +482,15 @@ async fn main() -> anyhow::Result<()> {
     };
     ending.finish(&tracker, result.is_ok());
     result
+}
+
+/// The confidence pass of `generate`: skipped with `--no-confidence`, else with `--confidence-sample`.
+fn confidence(no_confidence: bool, sample: Option<usize>) -> commands::generate::Confidence {
+    if no_confidence {
+        commands::generate::Confidence::Skip
+    } else {
+        commands::generate::Confidence::Sample(sample)
+    }
 }
 
 /// Sets the logs up for `command`.
