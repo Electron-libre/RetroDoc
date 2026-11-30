@@ -47,15 +47,16 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 
 ## A public beta
 
-- Goal: RetroDoc tried by a wide public with their own LLM key: installed without Rust, its cost known and capped
-  before a run, the stacks it supports stated, and the reviews of the testers coming back as anonymous feedback.
+- Goal: RetroDoc tried by a wide public with their own LLM key: installed without Rust, the token volume of a run
+  known and capped before it starts, the stacks it supports stated, and the reviews of the testers coming back as
+  anonymous feedback.
 - Why: only the author has run and read RetroDoc; the feedback of users outside the project is the next evidence the
-  claims of `PRODUCT.md` need, and the testers pay their own LLM calls.
+  claims of `PRODUCT.md` need, and the testers pay their own LLM calls: RetroDoc gives tokens, each tester converts
+  them with the prices of their own plan (ADR 0015).
 - State: in issues
 - Issues:
   - [beta_on_other_stacks](issues/beta_on_other_stacks.md)
-  - [price_in_the_estimate](issues/price_in_the_estimate.md)
-  - [spending_cap](issues/spending_cap.md)
+  - [token_cap](issues/token_cap.md)
   - [default_model_for_the_beta](issues/default_model_for_the_beta.md)
   - [prebuilt_binaries](issues/prebuilt_binaries.md)
   - [first_run_without_the_repo](issues/first_run_without_the_repo.md)

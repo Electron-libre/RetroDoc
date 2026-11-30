@@ -9,7 +9,7 @@ why: 'a tester should not have to choose a model; one recommended setting, measu
 `PRODUCT.md` still lists the default model (quality against cost) as an open question, and the measures use
 `deepseek-chat` on the DeepSeek API. A beta tester may come with an OpenRouter key or a DeepSeek key. Expected: one
 recommended setting per provider (model per pass if useful), chosen from the measures of the ledger, written by
-`retrodoc init`, with its figures and typical cost in the README.
+`retrodoc init`, with its figures and typical token volume in the README.
 
 # Findings
 * 2026-11-30: the benchmark baselines are measured on `deepseek-chat` (ledger, 2026-11-03 and after).

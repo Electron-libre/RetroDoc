@@ -22,7 +22,7 @@ the beta announces as supported, tried or unsupported.
    (candidates: TypeScript/Node, Java or Kotlin with Spring, Go or PHP), each with business features.
 2. Per application: `generate --estimate`, the user's go, one `generate` on `deepseek-chat`, then `report` and a
    reading in `retrodoc ui`; note the warnings, the entry points found against the routes of the app, the domains,
-   the empty or technical use cases, the cost and the duration.
+   the empty or technical use cases, the calls and tokens per pass and the duration.
 3. Write the findings in `docs/findings.md`, one issue per defect worth fixing before the beta, and the support
    statement the README of the beta will carry.
 

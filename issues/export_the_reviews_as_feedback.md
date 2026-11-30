@@ -9,7 +9,7 @@ A tester marks each domain, feature and use case validated, wrong or to review i
 (`.retrodoc/reviews.json`), but these verdicts never leave their machine, and their application is often private.
 Expected: a command that writes a feedback file a tester can read then attach to their report, with the counts of
 verdicts per kind of section, against the confidence scores, the language and size of the application, the model
-and the cost of the run, and no name, text or path of their application.
+and the tokens of the run, and no name, text or path of their application.
 
 # Findings
 * 2026-11-30: the reviews and edits are stored in `.retrodoc/reviews.json` and `.retrodoc/edits.json`
