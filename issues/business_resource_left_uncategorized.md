@@ -59,8 +59,8 @@ not held elsewhere) are out. Not a `max_tokens` cut: the Miniflux answer stopped
    replays (cents); verified by a unit test of the table and the measure in the ledger. (autonomous)
 2. [x] Placement of the left-out resources: a second call in `domains/` (own module `placement.rs`), its request in
    the domains print; verified by internal tests with a fake LLM; makes true LOR-1 to LOR-9. (autonomous)
-3. [ ] Measure after: 5 replays on the frozen Miniflux inputs (and 3 on frozen linkding, no regression), finding
-   in `docs/findings.md` §17 follow-up; verified by the figures in the ledger.
+3. [x] Measure after: 5 replays on the frozen Miniflux inputs (and 3 on frozen linkding, no regression), finding
+   in `docs/findings.md` §17 follow-up; verified by the figures in the ledger. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -103,4 +103,18 @@ red: LOR-1, LOR-2, LOR-8, LOR-9: the left-out `webhook` stayed in `uncategorized
 LOR-6, LOR-7 state absences the stub already met)
 Code review: no findings
 not verified: the placement on a real answer of the model: deliverable 3 measures it.
+decisions needed: none
+
+### Deliverable 3
+done: 5 domains replays of frozen Miniflux and 3 of frozen linkding at 44d7d9f; `docs/findings.md` §17 completed.
+
+| check | result |
+|---|---|
+| Miniflux | bucket empty in 5 of 5 runs (before: 2 of 5 with one resource), one placement call in run 5 |
+| linkding | 6 (6-7) domains, nothing left out, judged 100% / 100% as its baseline |
+| tests, lint, specs | `cardinal run project-check` passes |
+
+red: none
+Code review: 1 finding: the findings paragraph read as if the answer was and was not cut; fixed (cut mid-JSON, not at the completion limit).
+not verified: a cut clustering answer (11 resources left out at once) was not reproduced.
 decisions needed: none
