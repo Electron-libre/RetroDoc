@@ -52,10 +52,10 @@ figures of `token_cap` and `default_model_for_the_beta`, which update the README
    and cited code for `ask`/`chat`/`ui --ask`; a local `base_url` as the alternative; no telemetry) and "Give
    feedback"; `PRODUCT.md` line on data aligned; verified by rereading against the code (`--help`, the passes of
    `docs/crates/pipeline.md`) and `just check`. (autonomous)
-2. [ ] Issue forms and the channel: `.github/ISSUE_TEMPLATE/{bug.yml,docs-wrong.yml,docs-useless.yml,config.yml}`
+2. [x] Issue forms and the channel: `.github/ISSUE_TEMPLATE/{bug.yml,docs-wrong.yml,docs-useless.yml,config.yml}`
    (each asks for the version, the stack, the model, and the `feedback.json` attached; `config.yml` points
    questions to the discussions); verified by a YAML parse of each form and `just check`; the rendering on GitHub
-   checked once the branch is pushed (by the user).
+   checked once the branch is pushed (by the user). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -72,4 +72,15 @@ figures of `token_cap` and `default_model_for_the_beta`, which update the README
 - Code review: no findings
 - not verified: the anchors resolve only once rendered on GitHub; the claims were checked against the code (the only
   HTTP client is `retrodoc-llm`, htmx embedded, commit authors never in a prompt) and `docs/findings.md` §17.
+- decisions needed: none.
+
+## Deliverable 2 summary
+- done: `.github/ISSUE_TEMPLATE/`: forms `bug.yml`, `docs-wrong.yml`, `docs-useless.yml` (each asks for the version,
+  the stack with no private name, the provider and model, and the `feedback.json` dropped in), `config.yml` (blank
+  issues off, questions sent to the discussions).
+- red: none (configuration, no test); each form parsed as YAML with the field types GitHub accepts.
+- Code review: no findings
+- not verified: the rendering on GitHub (after the push); the labels `docs-wrong` and `docs-useless` do not exist on
+  the repository yet, GitHub leaves them off until they are created; the discussions stay closed until the user
+  enables them (decision 1 a).
 - decisions needed: none.

@@ -1,0 +1,54 @@
+name: Docs found useless
+description: The docs are right but do not help you understand or take over the application.
+labels: [docs-useless]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Right but useless is feedback too: too technical, too vague, a paraphrase of the code, the wrong split into domains, or missing what you looked for.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did not help
+      description: The sections, or the docs as a whole, and why they did not help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you looked for
+      description: The question you wanted the docs to answer, or what you would have written instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RetroDoc version
+      description: The output of `retrodoc --version`.
+      placeholder: retrodoc 0.15.0
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Stack of the application
+      description: Language and framework, and the size of the run (source files read). Do not name a private application.
+      placeholder: Go (net/http), about 350 source files
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Provider and model
+      description: The `provider` and `model` of `[llm]` in `retrodoc.toml` (and of any `[llm.passes.<name>]`), or the kind of local server.
+      placeholder: deepseek, deepseek-chat
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback file
+      description: |
+        Run `retrodoc feedback --path <repo>` after reviewing the docs in `retrodoc ui`, read `.retrodoc/feedback.json`, then drop it here.
+        It holds no name, text nor path of the application, unless you passed `--comments`.
+      placeholder: Drop feedback.json here.

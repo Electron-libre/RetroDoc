@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question, impression or a stack you tried
+    url: https://github.com/Electron-libre/RetroDoc/discussions
+    about: Ask, tell how a run went, or share the stacks you tried, in the discussions.

@@ -1,0 +1,53 @@
+name: Docs found wrong
+description: A domain, feature, use case or rule says something the application does not do.
+labels: [docs-wrong]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the error in general terms if the application is private: what kind of section, what it claims, what the code does instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What the docs say and what the application does
+      description: The kind of section (domain, feature, use case, step, rule, actor), what it claims, and what is true.
+    validations:
+      required: true
+  - type: input
+    id: scores
+    attributes:
+      label: Scores shown
+      description: The confidence and business-language scores of the section, if shown.
+      placeholder: confidence 82%, business language 90%
+  - type: input
+    id: version
+    attributes:
+      label: RetroDoc version
+      description: The output of `retrodoc --version`.
+      placeholder: retrodoc 0.15.0
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Stack of the application
+      description: Language and framework, and the size of the run (source files read). Do not name a private application.
+      placeholder: Go (net/http), about 350 source files
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Provider and model
+      description: The `provider` and `model` of `[llm]` in `retrodoc.toml` (and of any `[llm.passes.<name>]`), or the kind of local server.
+      placeholder: deepseek, deepseek-chat
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback file
+      description: |
+        Run `retrodoc feedback --path <repo>` after reviewing the docs in `retrodoc ui`, read `.retrodoc/feedback.json`, then drop it here.
+        It holds no name, text nor path of the application, unless you passed `--comments`.
+      placeholder: Drop feedback.json here.
