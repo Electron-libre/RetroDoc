@@ -60,9 +60,9 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
 2. [x] The passes that go on without an answer (sources, business files, roles of the unmatched files,
    reconciliation) stop on a refused key or no credit; verified by `generate` through the binary on a fake server
    answering 401 then 402 mid-run, the rerun resuming; makes true FRE-10 (~200 lines). (autonomous)
-3. [ ] Not a Git repository: `init`, `scan`, `generate` refuse a directory that is not the root of a repository, name
+3. [x] Not a Git repository: `init`, `scan`, `generate` refuse a directory that is not the root of a repository, name
    the root when it is inside one, `init` writes nothing; verified by tests through the binary; makes true FRE-4,
-   FRE-8, FRE-11, spec FRE `accepted` (~150 lines).
+   FRE-8, FRE-11, spec FRE `accepted` (~150 lines). (autonomous)
 4. [ ] Docs: the dated measure in `docs/findings.md`, a "When the first run fails" section in the README and the
    tutorial (the messages and what to do), the known limit on macOS kept; verified by `update-docs` and a reread
    (~100 lines).
@@ -93,4 +93,16 @@ fresh clone of linkding, with fake keys only (free 401s), no paid call.
 - red: FRE-H2, FRE-2, FRE-3, FRE-10: `sources: the run went on` with a 401 on the sources pass; `the run went on`
   with a 402 on the business files.
 - not verified: nothing beyond deliverable 1.
+- Code review: no findings.
+
+## Deliverable 3: not a Git repository
+- done: `retrodoc_ingest::check_repository` refuses a directory that is not the root of a Git repository, naming the
+  root of the one it is inside; `init` calls it before writing, `Workspace` before ingesting and when no
+  `retrodoc.toml` is found (so `scan` on a subfolder names the root rather than asking for `init`); spec FRE
+  `accepted`. Two older tests whose "repository" had no `.git` (`a_repo_without_config_asks_for_init`, WEB-9) now
+  `git init` it.
+- checks: `cardinal run project-check` green; `docs/crates/core-ingest.md` updated.
+- red: FRE-4, FRE-8, FRE-11: `["init"] did not fail` on a directory with no `.git` and on `app/` of a repository;
+  `scan` printed libgit2's `class=Repository` error.
+- not verified: a bare repository, or `--path` on the `.git` directory itself (not a first-run case).
 - Code review: no findings.

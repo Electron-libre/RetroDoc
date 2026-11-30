@@ -7,6 +7,7 @@ use super::workspace::repo_root;
 
 pub fn run(path: &Path, force: bool) -> anyhow::Result<()> {
     let repo_root = repo_root(path)?;
+    retrodoc_ingest::check_repository(&repo_root)?;
 
     Config::write_default(&repo_root, force).with_context(|| {
         format!(

@@ -119,6 +119,12 @@ fn the_server_listens_on_the_address_given_and_prints_its_url() {
 #[test]
 fn a_repository_never_initialized_asks_for_init() {
     let dir = tempfile::tempdir().unwrap();
+    assert!(Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(dir.path())
+        .status()
+        .unwrap()
+        .success());
     let output = Command::new(env!("CARGO_BIN_EXE_retrodoc"))
         .args(["ui", "--bind", "127.0.0.1:0", "--path"])
         .arg(dir.path())

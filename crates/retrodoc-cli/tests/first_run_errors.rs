@@ -164,3 +164,87 @@ fn a_run_out_of_credit_stops_then_resumes_once_credit_is_added() {
         "the brief was asked again"
     );
 }
+
+/// Runs `args` with `--path dir`, which must fail; its output.
+fn refused_on(dir: &std::path::Path, args: &[&str]) -> String {
+    let output = support::run(dir, args);
+    let all = text(&output);
+    assert!(!output.status.success(), "{args:?} did not fail:\n{all}");
+    all
+}
+
+// spec: FRE-4, FRE-11
+#[test]
+fn init_refuses_a_directory_that_is_not_a_git_repository() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("main.py"), "print('hi')\n").unwrap();
+
+    let all = refused_on(dir.path(), &["init"]);
+
+    assert!(all.contains("is not the root of a Git repository"), "{all}");
+    assert!(
+        all.contains(&dir.path().canonicalize().unwrap().display().to_string()),
+        "{all}"
+    );
+    assert!(
+        !dir.path().join("retrodoc.toml").exists(),
+        "retrodoc.toml written"
+    );
+}
+
+// spec: FRE-4
+#[test]
+fn scan_and_generate_refuse_a_directory_that_is_not_a_git_repository() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("main.py"), "print('hi')\n").unwrap();
+    std::fs::write(dir.path().join("retrodoc.toml"), "[llm]\nmodel = \"m\"\n").unwrap();
+
+    for command in ["scan", "generate"] {
+        let all = refused_on(dir.path(), &[command]);
+
+        assert!(
+            all.contains("is not the root of a Git repository"),
+            "{command}: {all}"
+        );
+        assert!(all.contains("history"), "{command}: {all}");
+        assert!(
+            !all.contains("class=Repository"),
+            "{command}: libgit2's error: {all}"
+        );
+    }
+}
+
+// spec: FRE-8
+#[test]
+fn a_folder_inside_a_repository_names_its_root() {
+    let repo = repo_with_config(FILES, "[llm]\nmodel = \"m\"\n");
+    let root = repo.path().canonicalize().unwrap();
+
+    for command in ["init", "scan"] {
+        let all = refused_on(&repo.path().join("app"), &[command]);
+
+        assert!(
+            all.contains(&format!("--path {}", root.display())),
+            "{command}: {all}"
+        );
+    }
+}
+
+// spec: FRE-4
+#[test]
+fn a_path_that_does_not_exist_is_said_not_found() {
+    let dir = tempfile::tempdir().unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_retrodoc"))
+        .args(["init", "--path"])
+        .arg(dir.path().join("nowhere"))
+        .output()
+        .unwrap();
+
+    assert!(!output.status.success());
+    assert!(
+        text(&output).contains("path not found"),
+        "{}",
+        text(&output)
+    );
+}

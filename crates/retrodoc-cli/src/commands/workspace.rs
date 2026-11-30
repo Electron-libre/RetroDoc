@@ -34,10 +34,12 @@ impl Workspace {
         let repo_root = repo_root(path)?;
         // Only a missing file asks for `init`: a file that names a removed setting or fails to parse
         // says so itself.
+        // Not in a repository, `init` would refuse too: that is what to fix first (FRE-8).
         let config = Config::load(&repo_root).map_err(|error| match error {
-            ConfigError::NotFound(_) => {
-                anyhow::anyhow!("config not found — run `retrodoc init` first")
-            }
+            ConfigError::NotFound(_) => match retrodoc_ingest::check_repository(&repo_root) {
+                Err(not_a_repository) => not_a_repository.into(),
+                Ok(()) => anyhow::anyhow!("config not found — run `retrodoc init` first"),
+            },
             other => other.into(),
         })?;
         Ok(Self { repo_root, config })
@@ -58,6 +60,7 @@ impl Workspace {
     /// The docs `generate` wrote are left out of the files, so a run that
     /// wrote them doesn't change the tree the passes saw before it.
     pub fn ingest(&self) -> anyhow::Result<IngestResult> {
+        retrodoc_ingest::check_repository(&self.repo_root)?;
         let mut ingest = retrodoc_ingest::run(&self.repo_root, &self.config.ingest)
             .with_context(|| format!("ingestion of {} failed", self.repo_root.display()))?;
         let generated = self.config.output.generated_dirs();
@@ -103,6 +106,7 @@ mod tests {
     #[test]
     fn a_repo_without_config_asks_for_init() {
         let dir = tempfile::tempdir().unwrap();
+        git(dir.path(), &["init", "-q"]);
         let error = Workspace::open(dir.path()).err().unwrap();
         assert_eq!(
             error.to_string(),

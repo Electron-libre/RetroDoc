@@ -1,6 +1,6 @@
 ---
 id: FRE
-status: draft
+status: accepted
 adrs: [0024]
 ---
 

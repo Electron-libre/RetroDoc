@@ -41,6 +41,26 @@ impl IngestResult {
     }
 }
 
+/// Checks that `dir` is the root of a Git repository, the one place where `RetroDoc` reads the
+/// history and writes its files.
+///
+/// # Errors
+///
+/// [`IngestError::NotARepository`], naming the root of the repository `dir` is inside, if any.
+pub fn check_repository(dir: &Path) -> Result<(), IngestError> {
+    if git2::Repository::open(dir).is_ok() {
+        return Ok(());
+    }
+    let root = git2::Repository::discover(dir)
+        .ok()
+        .and_then(|repo| repo.workdir().map(Path::to_path_buf))
+        .map(|root| root.canonicalize().unwrap_or(root));
+    Err(IngestError::NotARepository {
+        dir: dir.to_path_buf(),
+        root,
+    })
+}
+
 /// Runs the full ingestion (files + git history + existing docs) on the
 /// repo located at `repo_root`.
 ///
