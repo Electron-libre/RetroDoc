@@ -77,7 +77,7 @@ Existing Markdown docs taken as input: 0
 If a source directory is missing or vendored code is counted, add it to `[ingest] extra_ignore`; `.gitignore` is
 already honoured. `existing_docs_paths` lists the Markdown taken as input (default: `docs` and `README.md`); a path
 is matched whatever the case of its last name (`README.md` reads a `readme.md`), and `scan` warns of one that matches
-nothing, from which the reconciliation reads nothing.
+nothing.
 
 Then ask for the estimate of the run, still with no LLM call:
 

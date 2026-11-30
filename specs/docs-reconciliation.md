@@ -37,10 +37,10 @@ backed by the doc sections it rests on.
   item has a matched section: the warning says that no section of the project docs matched a generated item and
   names the docs language as a possible cause.
 - **REC-18** (deterministic) A configured path of `[ingest] existing_docs_paths` must read the file or folder whose
-  name differs from it only by case when no entry has its exact name (`README.md` reads a root `readme.md`).
+  name differs from it only by case (`README.md` reads a root `readme.md`), under its name on disk.
 - **REC-19** (deterministic) The commands that ingest the repository (`scan`, `generate` and the commands of one
   pass) must warn, once per path, of a configured path of `existing_docs_paths` that matches no file or folder,
-  naming it and saying that the reconciliation reads nothing from it.
+  naming it and saying that no existing doc is read from it.
 
 ### Contract
 
@@ -85,9 +85,9 @@ backed by the doc sections it rests on.
   of the judge's prompt and schema) matches it; the pass writes them with the verdicts. A file that records neither,
   written by an older version, gets the values of the running version from the next `generate`, the pass on or off,
   with no LLM call; until then the readers warn that its verdicts are not shown and its matched items are `matched`.
-- **REC-20** (deterministic) When several entries of the folder match a configured path by case (REC-18) and none
-  exactly, the first in byte order must be read and the others left out, the commands of REC-19 warning which one
-  is read.
+- **REC-20** (deterministic) When several entries of the folder match a configured path by case (REC-18), every one
+  of them must be read, the exact name included (a `docs` folder that `generate` created next to the project's
+  `Docs` leaves `Docs` read).
 
 ## Scenarios
 
@@ -125,8 +125,8 @@ backed by the doc sections it rests on.
   `README.md`.
 - (REC-19) Given `existing_docs_paths = ["docs", "README.md"]` and a repository with a `README.md` and no `docs`
   folder, when `scan` runs, then it warns once that `docs` matches nothing.
-- (REC-20) Given a configured `readme.md` and a repository holding `README.md` and `Readme.md`, then `README.md` is
-  read and the warning names it.
+- (REC-20) Given a configured `readme.md` and a repository holding `README.md` and `Readme.md`, then both are read
+  with no warning.
 
 ## Non-goals
 

@@ -53,10 +53,16 @@ matches nothing or of the one picked among several case variants. Out of scope: 
    `Workspace::ingest` warns of them; the silent-skip unit test replaced; verified by `scan` tests through the binary
    (new `crates/retrodoc-cli/tests/existing_docs_paths.rs`); makes true REC-18, REC-19, REC-20 (~300 lines).
 
+2. [x] Fixes of the `high` review: every case variant read (REC-20 reworded), dangling links skipped, warnings
+   once per path with or without a trailing slash and worded without the reconciliation; verified by `scan` and
+   unit tests; makes true REC-18, REC-19, REC-20. (autonomous)
+
 ## Decisions
 - Mode: autonomous
 - Base commit: a861523201baee6e6f191b2f7f8822c370182804
 - Case compared on the last name of a path only (1 a); warnings from the commands that ingest only (2 a).
+- REC-20 changed after the `high` review: every case variant is read, not the first in byte order with a warning;
+  the first-only rule lost a project `Docs/` folder once `generate` had created `docs/` next to it.
 - Approach 1 and 3 of the issue, not 2: the fix reaches the configs already written by `init`.
 
 ## Deliverable 1 summary
@@ -71,3 +77,31 @@ done: configured docs paths matched by case on their last name, the unmatched an
 | code review | see below |
 
 red: REC-18, REC-19, REC-20: `scan` listed only `docs/guide.md` (left `["docs/guide.md"]`, right `["docs/guide.md", "readme.md"]`), no warning.
+
+## Deliverable 2 summary
+done: the 6 findings of the `high` review settled.
+
+| check | result |
+|---|---|
+| tests | pass |
+| lint | pass |
+| specs | pass, REC-18 to REC-20 traced |
+| docs | `core-ingest.md`, tutorial |
+| code review | no findings |
+
+red: REC-20: `every_case_variant_is_read` and `a_generated_docs_folder_leaves_the_project_docs_read` need every variant read.
+
+High review findings:
+1. `Docs/` lost once `generate` creates `docs/`: fixed, every case variant read (REC-20).
+2. Dangling link stops ingestion: fixed, left out and warned of.
+3. Duplicate doc: not a bug, `load_existing_docs` already dedups by path (now tested); warnings `docs`/`docs/` deduped.
+4. Warning names the reconciliation: reworded. A `docs` holding only generated dirs not warned of: kept, the path
+   exists and is read; REC-8 and REC-16 cover an empty corpus.
+5. Configured spelling on a case-insensitive file system: fixed, the names come from the folder listing.
+6. Case tests on macOS or Windows: gated to other systems.
+
+Code review: no findings
+
+not verified: a `generate` on the saved spring-petclinic-rest run (paid calls, not run).
+
+decisions needed: REC-20 reworded (see `## Decisions`).

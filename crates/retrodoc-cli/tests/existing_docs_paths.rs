@@ -51,6 +51,8 @@ fn the_default_paths_read_a_lowercase_readme() {
 }
 
 // spec: REC-18
+// A case-insensitive file system holds one of two names that differ by case only.
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 #[test]
 fn a_configured_folder_is_read_whatever_its_case() {
     let dir = repo(&["Docs/guide.md"], "existing_docs_paths = [\"docs\"]");
@@ -66,24 +68,28 @@ fn a_path_that_matches_nothing_is_warned_of_once() {
     let warnings = warnings(&stdout);
     assert_eq!(warnings.len(), 1, "{stdout}");
     assert!(warnings[0].contains("`docs`"), "{stdout}");
-    assert!(
-        warnings[0].contains("reconciliation reads nothing"),
-        "{stdout}"
-    );
+    assert!(warnings[0].contains("no existing doc is read"), "{stdout}");
     assert_eq!(docs_taken(&stdout), ["README.md"], "{stdout}");
 }
 
 // spec: REC-20
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 #[test]
-fn among_case_variants_the_first_in_byte_order_is_read_and_named() {
+fn every_case_variant_is_read() {
     let dir = repo(
         &["README.md", "Readme.md"],
         "existing_docs_paths = [\"readme.md\"]",
     );
     let stdout = scan(dir.path());
-    assert_eq!(docs_taken(&stdout), ["README.md"], "{stdout}");
-    let warnings = warnings(&stdout);
-    assert_eq!(warnings.len(), 1, "{stdout}");
-    assert!(warnings[0].contains("`readme.md`"), "{stdout}");
-    assert!(warnings[0].contains("`README.md`"), "{stdout}");
+    assert_eq!(docs_taken(&stdout), ["README.md", "Readme.md"], "{stdout}");
+    assert!(warnings(&stdout).is_empty(), "{stdout}");
+}
+
+// spec: REC-20
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[test]
+fn a_generated_docs_folder_leaves_the_project_docs_read() {
+    let dir = repo(&["Docs/guide.md", "docs/functional/index.md"], "");
+    let stdout = scan(dir.path());
+    assert!(docs_taken(&stdout).contains(&"Docs/guide.md"), "{stdout}");
 }

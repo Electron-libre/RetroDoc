@@ -1,8 +1,8 @@
 //! Raw loading of existing Markdown documents listed by
 //! `ingest.existing_docs_paths` in `retrodoc.toml`. Structural parsing
 //! (sections, front-matter) is left to the passes that read them; here we
-//! just locate the files and their content. A configured path with no exact
-//! hit reads the entry of its folder whose name differs only by case
+//! just locate the files and their content. A configured path reads every
+//! entry of its folder whose name differs from it only by case
 //! (`specs/docs-reconciliation.md` REC-18, REC-20).
 
 use std::path::{Path, PathBuf};
@@ -16,32 +16,26 @@ pub struct ExistingDoc {
     pub content: String,
 }
 
-/// What a configured path of `existing_docs_paths` points at.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Resolution {
-    /// The entry of that name, or the only one whose name differs by case.
-    Found(PathBuf),
-    /// No exact entry and several that differ by case: the first in byte
-    /// order is read.
-    Picked(PathBuf),
-    /// No entry of that name, in any case.
-    Missing,
-}
-
-/// Finds the entry `configured` names under `repo_root`: the exact name, else
-/// the entries of its folder whose name is equal ignoring case.
+/// The entries `configured` names under `repo_root`: those of its folder
+/// whose name is equal to its last name ignoring case, the exact one included,
+/// in byte order (REC-18, REC-20). An entry whose target is missing (a
+/// dangling link) is left out; empty when none matches.
 #[must_use]
-pub fn resolve(repo_root: &Path, configured: &str) -> Resolution {
+pub fn resolve(repo_root: &Path, configured: &str) -> Vec<PathBuf> {
     let abs = repo_root.join(configured);
-    if abs.exists() {
-        return Resolution::Found(abs);
-    }
+    let exact = || {
+        if abs.exists() {
+            vec![abs.clone()]
+        } else {
+            Vec::new()
+        }
+    };
     let (Some(parent), Some(name)) = (abs.parent(), abs.file_name().and_then(|n| n.to_str()))
     else {
-        return Resolution::Missing;
+        return exact();
     };
     let Ok(entries) = std::fs::read_dir(parent) else {
-        return Resolution::Missing;
+        return exact();
     };
     let name = name.to_lowercase();
     let mut matches: Vec<PathBuf> = entries
@@ -53,32 +47,23 @@ pub fn resolve(repo_root: &Path, configured: &str) -> Resolution {
                 .is_some_and(|other| other.to_lowercase() == name)
         })
         .map(|entry| entry.path())
+        .filter(|path| path.exists())
         .collect();
     matches.sort();
-    match matches.len() {
-        0 => Resolution::Missing,
-        1 => Resolution::Found(matches.remove(0)),
-        _ => Resolution::Picked(matches.remove(0)),
-    }
+    matches
 }
 
-/// The warnings of the configured paths that match nothing or were picked
-/// among several case variants (REC-19, REC-20), one per path.
+/// The warnings of the configured paths that match nothing (REC-19), one per
+/// path.
 #[must_use]
 pub fn path_warnings(repo_root: &Path, existing_docs_paths: &[String]) -> Vec<String> {
     let mut seen = std::collections::HashSet::new();
     existing_docs_paths
         .iter()
-        .filter(|configured| seen.insert(configured.as_str()))
-        .filter_map(|configured| match resolve(repo_root, configured) {
-            Resolution::Found(_) => None,
-            Resolution::Missing => Some(format!(
-                "existing_docs_paths: `{configured}` matches no file or folder, the reconciliation reads nothing from it"
-            )),
-            Resolution::Picked(path) => Some(format!(
-                "existing_docs_paths: `{configured}` matches several names that differ by case, `{}` is read",
-                relative(repo_root, &path).display()
-            )),
+        .filter(|configured| seen.insert(configured.trim_end_matches('/')))
+        .filter(|configured| resolve(repo_root, configured).is_empty())
+        .map(|configured| {
+            format!("existing_docs_paths: `{configured}` matches no file or folder, no existing doc is read from it")
         })
         .collect()
 }
@@ -97,14 +82,12 @@ pub fn load_existing_docs(
 ) -> Result<Vec<ExistingDoc>, IngestError> {
     let mut docs = Vec::new();
     for configured in existing_docs_paths {
-        let abs = match resolve(repo_root, configured) {
-            Resolution::Found(path) | Resolution::Picked(path) => path,
-            Resolution::Missing => continue,
-        };
-        if abs.is_dir() {
-            collect_markdown_in_dir(repo_root, &abs, &mut docs)?;
-        } else if is_markdown(&abs) {
-            push_doc(repo_root, &abs, &mut docs)?;
+        for abs in resolve(repo_root, configured) {
+            if abs.is_dir() {
+                collect_markdown_in_dir(repo_root, &abs, &mut docs)?;
+            } else if is_markdown(&abs) {
+                push_doc(repo_root, &abs, &mut docs)?;
+            }
         }
     }
     docs.sort_by(|a, b| a.path.cmp(&b.path));
@@ -206,6 +189,30 @@ mod tests {
     #[test]
     fn a_path_in_a_missing_folder_matches_nothing() {
         let dir = tempfile::tempdir().unwrap();
-        assert_eq!(resolve(dir.path(), "nope/README.md"), Resolution::Missing);
+        assert_eq!(resolve(dir.path(), "nope/README.md"), Vec::<PathBuf>::new());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_dangling_link_is_skipped_and_warned_of() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::os::unix::fs::symlink(root.join("gone.md"), root.join("readme.md")).unwrap();
+        let paths = ["README.md".to_string()];
+        assert!(load_existing_docs(root, &paths).unwrap().is_empty());
+        assert_eq!(path_warnings(root, &paths).len(), 1);
+    }
+
+    #[test]
+    fn a_path_given_twice_is_read_and_warned_of_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        fs::write(root.join("readme.md"), "# r").unwrap();
+        let docs = load_existing_docs(root, &["README.md".into(), "readme.md".into()]).unwrap();
+        assert_eq!(docs.len(), 1);
+        assert_eq!(
+            path_warnings(root, &["docs".into(), "docs/".into()]).len(),
+            1
+        );
     }
 }
