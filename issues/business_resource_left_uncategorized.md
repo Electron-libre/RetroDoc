@@ -61,6 +61,9 @@ not held elsewhere) are out. Not a `max_tokens` cut: the Miniflux answer stopped
    the domains print; verified by internal tests with a fake LLM; makes true LOR-1 to LOR-9. (autonomous)
 3. [x] Measure after: 5 replays on the frozen Miniflux inputs (and 3 on frozen linkding, no regression), finding
    in `docs/findings.md` §17 follow-up; verified by the figures in the ledger. (autonomous)
+4. [x] Fixes of the `high` review: the model's own `uncategorized` domain offered to the placement, a placement
+   found by folded slug or name, the corrections given to the placement, a wrong-shape answer unreadable, two
+   tests tightened; verified by internal tests; makes true LOR-10 to LOR-12. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -117,4 +120,22 @@ done: 5 domains replays of frozen Miniflux and 3 of frozen linkding at 44d7d9f; 
 red: none
 Code review: 1 finding: the findings paragraph read as if the answer was and was not cut; fixed (cut mid-JSON, not at the completion limit).
 not verified: a cut clustering answer (11 resources left out at once) was not reproduced.
+decisions needed: none
+
+### Deliverable 4 (fixes of the `high` review)
+done: findings 2 to 7 of the `high` review fixed; spec amended (LOR-10 to LOR-12) and accepted again.
+
+| check | result |
+|---|---|
+| tests, lint, specs | `cardinal run project-check` passes; 4 new tests, LOR-H1 and LOR-7 tests tightened |
+| docs | `docs/crates/pipeline.md` |
+
+red: none observed: the tests of LOR-10 to LOR-12 were written with the fixes, not before them
+High review: 7 findings. Fixed: slug folding (2), the model's `uncategorized` domain (3), required `placements` (4),
+corrections in the placement prompt (5), LOR-H1 test (6), LOR-7 test (7). Not fixed: (1) a failed placement call
+fails the domains pass and loses the clustering answer: every pass fails on a failed LLM call, the features
+placement (`features/from_surface/repair.rs`) included, and the token cap would stop the run at the next pass; the
+loss is one domains call (cents).
+Code review: no findings
+not verified: the placement prompt with corrections against the real model.
 decisions needed: none

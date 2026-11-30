@@ -149,7 +149,8 @@ pub async fn build_domains_from_surface(
     }
 
     let mut prompt = surface_prompt(surface, brief);
-    prompt.push_str(&corrections::prompt_part("domain", &fixes).unwrap_or_default());
+    let corrected = corrections::prompt_part("domain", &fixes).unwrap_or_default();
+    prompt.push_str(&corrected);
     let raw = REQUEST
         .ask(llm, &prompt, "domains from the surface")
         .await?
@@ -158,7 +159,7 @@ pub async fn build_domains_from_surface(
         });
 
     let (mut domains, left_resources, left_entities) = place(raw, surface);
-    let placed = place_left_out(&domains, &left_resources, brief, llm).await?;
+    let placed = place_left_out(&domains, &left_resources, brief, &corrected, llm).await?;
     for (domain, resource) in &placed {
         extend(&mut domains[*domain], &[*resource], &[]);
     }
@@ -235,6 +236,10 @@ fn place(
             }
             slug => slug,
         };
+        // The bucket is the code's: what the model puts there is left out, offered to the placement (LOR-10).
+        if slug == UNCATEGORIZED_SLUG {
+            continue;
+        }
         let resources: Vec<&Resource> = domain
             .resources
             .iter()

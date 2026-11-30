@@ -10,7 +10,7 @@ use crate::testing::FakeLlm;
 
 /// Ordering holds `order`, billing `invoice`; `webhook` is left out.
 const CLUSTERING: &str = r#"{"domains":[
-    {"slug":"ordering","name":"Ordering","description":"Placing orders","resources":["order"],"entities":["Order"]},
+    {"slug":"ordering","name":"Ordering","description":"Placing orders","resources":["order"],"entities":["Order","Customer"]},
     {"slug":"billing","name":"Billing","description":"Invoicing","resources":["invoice"],"entities":["Invoice"]}]}"#;
 
 const WEBHOOK_TO_BILLING: &str = r#"{"placements":[{"resource":"webhook","domain":"billing"}]}"#;
@@ -42,11 +42,7 @@ async fn a_left_out_resource_the_placement_places_joins_that_domain_with_its_fil
     let billing = domain(&map, "billing").unwrap();
     assert_eq!(billing.resources, ["invoice", "webhook"]);
     assert!(billing.paths.iter().any(|p| p.ends_with("hooks.rb")));
-    // Only the left-out entity `Customer` stays in the bucket.
-    assert_eq!(
-        domain(&map, UNCATEGORIZED_SLUG).unwrap().resources,
-        Vec::<String>::new()
-    );
+    assert!(domain(&map, UNCATEGORIZED_SLUG).is_none());
     let saved = DomainMap::load(dir.path()).unwrap();
     assert_eq!(
         domain(&saved, "billing").unwrap().resources,
@@ -154,12 +150,12 @@ async fn no_placement_call_when_the_clustering_names_no_domain() {
 
     let map = build(dir.path(), &llm).await;
 
-    // An answer with no domain is asked once more, as any unusable answer: no third call.
-    assert!(llm.calls() <= 2, "{}", llm.calls());
-    let prompts = llm.prompts();
+    let systems = llm.system_prompts();
     assert!(
-        prompts.iter().all(|p| !p.contains("Resources left out")),
-        "{prompts:?}"
+        systems
+            .iter()
+            .all(|s| s.as_str() != placement::REQUEST.system),
+        "{systems:?}"
     );
     assert_eq!(
         domain(&map, UNCATEGORIZED_SLUG).unwrap().resources,
@@ -188,4 +184,98 @@ async fn a_rerun_reuses_the_placements_and_asks_nothing() {
 fn the_domains_print_holds_the_placement_request() {
     let parts = from_surface::request_parts();
     assert!(parts.contains(&placement::REQUEST.part()), "{parts:?}");
+}
+
+// spec: LOR-6 (internal: the answers of both calls are scripted by the pipeline's fake LLM)
+#[tokio::test]
+async fn a_placement_answer_of_another_shape_is_unreadable_and_asked_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let llm = FakeLlm::sequence(&[
+        CLUSTERING,
+        r#"{"placement":[{"resource":"webhook","domain":"billing"}]}"#,
+        WEBHOOK_TO_BILLING,
+    ]);
+
+    let map = build(dir.path(), &llm).await;
+
+    assert_eq!(llm.calls(), 3);
+    assert_eq!(
+        domain(&map, "billing").unwrap().resources,
+        ["invoice", "webhook"]
+    );
+}
+
+// spec: LOR-10 (internal: the answers of both calls are scripted by the pipeline's fake LLM)
+#[tokio::test]
+async fn what_the_model_puts_in_its_own_uncategorized_domain_is_offered_to_the_placement() {
+    let dir = tempfile::tempdir().unwrap();
+    let llm = FakeLlm::sequence(&[
+        r#"{"domains":[
+            {"slug":"uncategorized","name":"Other","description":"x","resources":["webhook"],"entities":[]},
+            {"slug":"ordering","name":"Ordering","description":"d","resources":["order","invoice"],"entities":["Order","Invoice","Customer"]}]}"#,
+        r#"{"placements":[{"resource":"webhook","domain":"ordering"}]}"#,
+    ]);
+
+    let map = build(dir.path(), &llm).await;
+
+    assert!(llm.prompts()[1].contains("\"webhook\""));
+    assert_eq!(
+        domain(&map, "ordering").unwrap().resources,
+        ["order", "invoice", "webhook"]
+    );
+    assert!(domain(&map, UNCATEGORIZED_SLUG).is_none());
+}
+
+// spec: LOR-11 (internal: the answers of both calls are scripted by the pipeline's fake LLM)
+#[tokio::test]
+async fn a_placement_names_its_domain_by_an_unfolded_slug_or_by_its_name() {
+    for named in ["Billing", "billing ", "BILLING"] {
+        let dir = tempfile::tempdir().unwrap();
+        let answer = format!(r#"{{"placements":[{{"resource":"webhook","domain":"{named}"}}]}}"#);
+        let llm = FakeLlm::sequence(&[CLUSTERING, &answer]);
+
+        let map = build(dir.path(), &llm).await;
+
+        assert_eq!(
+            domain(&map, "billing").unwrap().resources,
+            ["invoice", "webhook"],
+            "{named}"
+        );
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let llm = FakeLlm::sequence(&[
+        r#"{"domains":[{"slug":"pay","name":"Getting paid","description":"d","resources":["order","invoice"],"entities":["Order","Invoice","Customer"]}]}"#,
+        r#"{"placements":[{"resource":"webhook","domain":"Getting paid"}]}"#,
+    ]);
+    let map = build(dir.path(), &llm).await;
+    assert_eq!(
+        domain(&map, "pay").unwrap().resources,
+        ["order", "invoice", "webhook"]
+    );
+}
+
+// spec: LOR-12 (internal: the answers of both calls are scripted by the pipeline's fake LLM)
+#[tokio::test]
+async fn the_placement_is_given_the_human_corrections_of_the_domains() {
+    let dir = tempfile::tempdir().unwrap();
+    let llm = FakeLlm::sequence(&[CLUSTERING, WEBHOOK_TO_BILLING]);
+    let mut corrections = Corrections::default();
+    corrections.add_domain(crate::corrections::Correction {
+        slug: "billing".to_string(),
+        name: Some("Invoicing and payments".to_string()),
+        ..crate::corrections::Correction::default()
+    });
+
+    build_domains_from_surface(
+        dir.path(),
+        &shop_surface(),
+        &ProductBrief::default(),
+        &llm,
+        &corrections,
+    )
+    .await
+    .unwrap();
+
+    let prompt = &llm.prompts()[1];
+    assert!(prompt.contains("\"Invoicing and payments\""), "{prompt}");
 }

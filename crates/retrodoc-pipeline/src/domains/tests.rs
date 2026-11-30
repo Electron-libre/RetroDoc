@@ -284,11 +284,9 @@ async fn an_empty_surface_gives_no_domain_and_asks_nothing() {
 #[tokio::test]
 async fn a_domain_the_model_calls_uncategorized_is_the_one_bucket_the_leftovers_join() {
     let dir = tempfile::tempdir().unwrap();
-    let llm = FakeLlm::answering(
-        r#"{"domains":[
+    let llm = clustering_answers(&[r#"{"domains":[
             {"slug":"uncategorized","name":"Other","description":"x","resources":["order"],"entities":[]},
-            {"slug":"billing","name":"Billing","description":"y","resources":["invoice"],"entities":["Invoice"]}]}"#,
-    );
+            {"slug":"billing","name":"Billing","description":"y","resources":["invoice"],"entities":["Invoice"]}]}"#]);
 
     let map = build_domains_from_surface(
         dir.path(),
@@ -301,8 +299,9 @@ async fn a_domain_the_model_calls_uncategorized_is_the_one_bucket_the_leftovers_
     .unwrap();
 
     let slugs: Vec<&str> = map.domains.iter().map(|d| d.slug.as_str()).collect();
-    assert_eq!(slugs, [UNCATEGORIZED_SLUG, "billing"]);
-    // What the model put there plus what nobody claimed (the webhook, Customer, Order), in the order of the surface.
-    assert_eq!(map.domains[0].resources, ["order", "webhook"]);
-    assert_eq!(map.domains[0].entities, ["Customer", "Order"]);
+    assert_eq!(slugs, ["billing", UNCATEGORIZED_SLUG]);
+    // What the model put there is left out as what nobody claimed (the webhook, Customer, Order), in the order
+    // of the surface; the placement placed nothing.
+    assert_eq!(map.domains[1].resources, ["order", "webhook"]);
+    assert_eq!(map.domains[1].entities, ["Customer", "Order"]);
 }
