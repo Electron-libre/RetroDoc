@@ -180,6 +180,11 @@ retrodoc ui --path ~/src/linkding
 No LLM call. Besides the pages, it shows a map of the domains, the cited code and its history, the files no page
 cites, the glossary, the actors, the debt ranked by priority, and the history of the runs.
 
+![The home page of the linkding docs in retrodoc ui](images/review-walkthrough/01-home.png)
+
+The [review walkthrough](review-walkthrough.md) follows a reader through a whole review session, with a capture of
+each step.
+
 Each domain, feature and use case has two forms:
 
 - **Review**: mark it validated, wrong or to review (saved in `.retrodoc/reviews.json`). A section marked wrong
@@ -188,6 +193,12 @@ Each domain, feature and use case has two forms:
 - **Edit**: correct the name, the description or the narrative (saved in `.retrodoc/edits.json`). Your text is
   shown instead of the generated one, in the web interface, in `retrodoc render` and through the MCP server, marked
   with its author and date; one button brings the generated text back.
+
+![Marking a use case wrong, with a comment, then saving](images/review-walkthrough/mark-wrong.gif)
+
+With `--ask`, the form also holds **Settle with the agent**: the agent checks the section against its code and
+history, then proposes a verdict and a corrected text that "Fill the form" puts in the form, saved only when you
+save it.
 
 Both files are yours: no `generate`, `--force` included, writes them, and they are read by the next run. When a run
 writes a domain, a feature or a use case again (its code changed, another model, or a review `wrong`), it is given

@@ -1,0 +1,9 @@
+{
+  "name": "retrodoc-doc-captures",
+  "private": true,
+  "description": "Captures of the user docs of retrodoc ui (docs/dev/web-ui.md)",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

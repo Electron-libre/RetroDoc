@@ -24,6 +24,26 @@ just screenshots http://127.0.0.1:8730 before-<commit>
 The stylesheet is embedded in the binary: rebuild before the "after" shots, and hard-reload a browser that keeps
 an older one cached.
 
+## Captures of the user docs
+
+The stills and GIFs of `docs/review-walkthrough.md` (in `docs/images/review-walkthrough/`) are shot by
+`scripts/doc-captures/` (Node, `puppeteer-core`, the system Chrome, `ffmpeg`), which drives a running
+`retrodoc ui --ask` like a reader: a visible pointer, eased moves, slow typing, each sequence recorded as WebM then
+turned into a GIF. They were shot on a copy of a linkding run (public), the reviewer's name set in the copy's
+`git config user.name`. Shoot them again when the look or the flow of the review changes:
+
+```sh
+cd scripts/doc-captures && npm install
+DEEPSEEK_API_KEY=... retrodoc ui --ask --path <copy of a linkding run> --bind 127.0.0.1:8741
+rm -f <copy>/.retrodoc/reviews.json <copy>/.retrodoc/edits.json        # start from no review
+OUT=<dir> node tour.mjs                                   # every sequence but settle, no LLM call
+OUT=<dir> CLIPS=settle,save-settled,after node tour.mjs   # settle calls the LLM (a few cents)
+OUT=<dir> node stills.mjs                                 # the cropped stills, once the reviews are saved
+```
+
+`tour.mjs` names the linkding sections it reviews: another run, or another application, needs its paths. Keep the
+GIFs under 2 MB each (880 px wide, 10 fps, 64 colours, as `lib.mjs` encodes them).
+
 ## Design variables
 
 `:root` of `crates/retrodoc-web/assets/style.css` holds the colours of the charter (dark surfaces, gold as the one

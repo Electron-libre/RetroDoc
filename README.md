@@ -61,7 +61,11 @@ retrodoc report   --path <target-repo>   # documentation debt report, no LLM
 During development, replace `retrodoc` with `cargo run -p retrodoc-cli --`.
 
 New to RetroDoc? The [tutorial](./docs/tutorial.md) walks through a first run, reading the docs and the debt
-report, reviewing them in the web interface, questioning them and keeping them up to date.
+report, reviewing them in the web interface, questioning them and keeping them up to date. The
+[review walkthrough](./docs/review-walkthrough.md) shows, capture by capture, a reader reviewing the generated docs
+in `retrodoc ui`: from the debt to a section validated, marked wrong, corrected or settled with the agent.
+
+![Correcting the narrative of a use case in retrodoc ui, with its live preview](docs/images/review-walkthrough/correct-the-text.gif)
 
 ### Commands
 
