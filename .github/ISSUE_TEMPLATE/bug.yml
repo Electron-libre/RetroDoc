@@ -1,5 +1,6 @@
 name: Bug
 description: A command failed, stopped, or did something its help does not say.
+title: "[bug] "
 labels: [bug]
 body:
   - type: markdown

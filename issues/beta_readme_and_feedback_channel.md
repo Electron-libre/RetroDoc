@@ -56,6 +56,8 @@ figures of `token_cap` and `default_model_for_the_beta`, which update the README
    (each asks for the version, the stack, the model, and the `feedback.json` attached; `config.yml` points
    questions to the discussions); verified by a YAML parse of each form and `just check`; the rendering on GitHub
    checked once the branch is pushed (by the user). (autonomous)
+3. [x] Fixes of the `high` review of the whole issue (`Code review high: 6 findings`); verified by the `low` review
+   and `just check`. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -83,4 +85,18 @@ figures of `token_cap` and `default_model_for_the_beta`, which update the README
 - not verified: the rendering on GitHub (after the push); the labels `docs-wrong` and `docs-useless` do not exist on
   the repository yet, GitHub leaves them off until they are created; the discussions stay closed until the user
   enables them (decision 1 a).
+- decisions needed: none.
+
+## Deliverable 3 summary
+- done: README "What leaves your machine": `benchmark --judge` sends the docs and the reference, `surface`,
+  `benchmark` and `benchmark-table` send nothing, the authorization files named among the files read, `ui` listens
+  on `127.0.0.1` unless `--bind`, a remote image of the project's docs is fetched by the browser; the forms set a
+  title prefix (`[bug]`, `[docs wrong]`, `[docs useless]`) so the kinds stay apart without labels.
+- red: none (docs and configuration).
+- Code review high: 6 findings: 4 fixed in the README and the forms; the remote images of `retrodoc ui` filed as
+  `issues/remote_images_in_the_web_ui.md` (medium, milestone "A public beta"), the README stating them meanwhile;
+  the discussions and the labels `docs-wrong` and `docs-useless` are repository settings the user makes at the push
+  (decision 1 a): `gh repo edit --enable-discussions`, `gh label create docs-wrong`, `gh label create docs-useless`.
+- Code review: no findings
+- not verified: the rendering of the forms on GitHub, until the push.
 - decisions needed: none.

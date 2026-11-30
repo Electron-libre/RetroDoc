@@ -1,5 +1,6 @@
 name: Docs found wrong
 description: A domain, feature, use case or rule says something the application does not do.
+title: "[docs wrong] "
 labels: [docs-wrong]
 body:
   - type: markdown

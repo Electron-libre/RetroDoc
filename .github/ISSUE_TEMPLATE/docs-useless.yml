@@ -1,5 +1,6 @@
 name: Docs found useless
 description: The docs are right but do not help you understand or take over the application.
+title: "[docs useless] "
 labels: [docs-useless]
 body:
   - type: markdown

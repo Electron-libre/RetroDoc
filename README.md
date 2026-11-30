@@ -71,11 +71,13 @@ What the requests hold is **your application's code and history**, in pieces:
 
 | Command | Sent to the LLM |
 |---|---|
-| `generate` (and the single-stage commands `brief`, `roles`, `glossary`…) | the file tree and the manifests; samples of the existing Markdown docs, commit subjects, the schema, translations and test names; the source code of the files read (the entry point files, the files they reach, the business files), in numbered excerpts; the sections of the existing docs set against the generated items. Not the commit diffs nor their authors |
+| `generate` (and the single-stage commands `brief`, `roles`, `glossary`…) | the file tree and the manifests; samples of the existing Markdown docs, commit subjects, the schema, translations and test names; the source code of the files the passes read (the entry point files, the files they reach, the business files, the authorization files), in numbered excerpts; the sections of the existing docs set against the generated items. Not the commit diffs nor their authors |
 | `ask`, `chat`, `ui --ask` | your question, then what the agent reads through the read-only tools: the generated docs, the code and the history they cite, the reviews and edits made in `retrodoc ui` (with their author) |
-| `init`, `scan`, `render`, `report`, `search`, `mcp`, `ui`, `feedback` | nothing: no LLM call |
+| `benchmark --judge` | the generated docs and the hand-written reference they are scored against |
+| `init`, `scan`, `surface`, `render`, `report`, `search`, `mcp`, `ui`, `feedback`, `benchmark` (without `--judge`), `benchmark-table` | nothing: no LLM call |
 
-The web interface of `retrodoc ui` listens on `127.0.0.1` and loads no external asset. The generated docs, the
+The web interface of `retrodoc ui` listens on `127.0.0.1` unless `--bind` says otherwise, and serves its own script and
+styles; an image that the project's own docs link by URL (a CI badge) is fetched by the browser when its page is shown. The generated docs, the
 caches and the reviews stay in the analyzed repository (`docs/`, `.retrodoc/`). `retrodoc feedback` writes a file and
 sends nothing; you choose to attach it.
 
