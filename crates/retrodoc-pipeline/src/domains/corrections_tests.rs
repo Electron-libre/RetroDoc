@@ -1,16 +1,15 @@
 //! The human corrections given to the domains pass (`specs/human-corrections.md`).
 
-use super::tests::{shop_surface, SHOP_ANSWER};
+use super::tests::{clustering_answers, clustering_calls, shop_surface, SHOP_ANSWER};
 use super::*;
 use crate::brief::ProductBrief;
 use crate::corrections::{Correction, Corrections, Verdict};
-use crate::testing::FakeLlm;
 
 // spec: HCR-1, HCR-5, HCR-6, HCR-9 (internal: the application of the binary tests has one domain, whose surface a test can't change)
 #[tokio::test]
 async fn the_domains_asked_again_are_given_the_edited_name_of_a_domain() {
     let dir = tempfile::tempdir().unwrap();
-    let llm = FakeLlm::answering(SHOP_ANSWER);
+    let llm = clustering_answers(&[SHOP_ANSWER]);
     let mut surface = shop_surface();
     let none = Corrections::default();
     build_domains_from_surface(dir.path(), &surface, &ProductBrief::default(), &llm, &none)
@@ -41,7 +40,11 @@ async fn the_domains_asked_again_are_given_the_edited_name_of_a_domain() {
     )
     .await
     .unwrap();
-    assert_eq!(llm.calls(), 1, "an edit asks nothing again by itself");
+    assert_eq!(
+        clustering_calls(&llm),
+        1,
+        "an edit asks nothing again by itself"
+    );
 
     surface.entities.pop();
     build_domains_from_surface(
@@ -54,8 +57,9 @@ async fn the_domains_asked_again_are_given_the_edited_name_of_a_domain() {
     .await
     .unwrap();
 
-    assert_eq!(llm.calls(), 2);
-    let prompt = &llm.prompts()[1];
+    assert_eq!(clustering_calls(&llm), 2);
+    // The second clustering call, after the placement of the first run.
+    let prompt = &llm.prompts()[2];
     assert!(prompt.contains("domain `ordering`"), "{prompt}");
     assert!(prompt.contains("\"Order taking\""), "{prompt}");
     assert!(!prompt.contains("Split it."), "{prompt}");

@@ -13,6 +13,9 @@ pub(crate) use retrodoc_core::artifacts::domains::{DomainCluster, DomainMap};
 #[cfg(test)]
 mod corrections_tests;
 mod from_surface;
+mod placement;
+#[cfg(test)]
+mod placement_tests;
 mod prompt;
 #[cfg(test)]
 mod slug_tests;

@@ -1,6 +1,7 @@
 //! Domains from the application surface (`[pipeline] domains_from = "surface"`, ADR 0020): one call
 //! groups the resources (entry points by resource) and the entities into business domains, framed by
-//! the product brief; the files follow mechanically. No repo map is read. The unit assigned is the
+//! the product brief; a second call places the resources it left out (`placement`); the files follow
+//! mechanically. No repo map is read. The unit assigned is the
 //! resource, not the file: a file that serves two domains belongs to both.
 
 use std::collections::BTreeSet;
@@ -10,6 +11,7 @@ use std::path::Path;
 use retrodoc_llm::LlmProvider;
 use serde::Deserialize;
 
+use super::placement::{self, place_left_out};
 use super::{layer_named_domains, DomainCluster, DomainMap, UNCATEGORIZED_SLUG};
 use crate::brief::ProductBrief;
 use crate::corrections::{self, Correction, Corrections};
@@ -88,19 +90,25 @@ fn surface_prompt(surface: &Surface, brief: &ProductBrief) -> String {
     prompt
 }
 
+/// The parts of the requests the pass sends that its print holds.
+pub(super) fn request_parts() -> Vec<&'static str> {
+    vec![REQUEST.part(), placement::REQUEST.part()]
+}
+
 fn surface_fingerprint(surface: &Surface, brief: &ProductBrief, model: String) -> String {
     fingerprint(
         std::iter::once("domains from the surface".to_string())
             .chain(surface.fingerprint_parts())
             .chain(brief.print_part())
-            .chain(std::iter::once(REQUEST.part().to_string()))
+            .chain(request_parts().into_iter().map(str::to_string))
             .chain(std::iter::once(model)),
     )
 }
 
 /// Builds the domains from the surface and persists them to `.retrodoc/cache/domains.yaml`.
 /// A resource or an entity the model leaves out, or places twice, is not lost: the first placement
-/// wins and what is left goes to the "uncategorized" domain. A name the surface does not know is
+/// wins, a second call places the resources left out among the named domains (`placement`), and what is
+/// still left goes to the "uncategorized" domain. A name the surface does not know is
 /// dropped, at info: nothing is lost. The saved domains are reused while the surface, the brief
 /// and the model are unchanged.
 ///
@@ -149,7 +157,16 @@ pub async fn build_domains_from_surface(
             domains: Vec::new(),
         });
 
-    let mut map = place(raw, surface);
+    let (mut domains, left_resources, left_entities) = place(raw, surface);
+    let placed = place_left_out(&domains, &left_resources, brief, llm).await?;
+    for (domain, resource) in &placed {
+        extend(&mut domains[*domain], &[*resource], &[]);
+    }
+    let left_resources: Vec<&Resource> = left_resources
+        .into_iter()
+        .filter(|r| !placed.iter().any(|(_, p)| std::ptr::eq(*p, *r)))
+        .collect();
+    let mut map = gather(domains, &left_resources, &left_entities);
     if let Some(saved) = DomainMap::load(repo_root) {
         keep_saved_slugs(&mut map, &saved);
     }
@@ -187,9 +204,16 @@ fn keep_saved_slugs(map: &mut DomainMap, saved: &DomainMap) {
     }
 }
 
-/// The model's domains with names resolved against the surface, the first placement kept, the files
-/// attached, and what no domain claimed gathered in the uncategorized domain.
-fn place(raw: RawSurfaceDomains, surface: &Surface) -> DomainMap {
+/// The model's domains with names resolved against the surface, the first placement kept and the files
+/// attached, with the resources and the entities no domain claimed, in the order of the surface.
+fn place(
+    raw: RawSurfaceDomains,
+    surface: &Surface,
+) -> (
+    Vec<DomainCluster>,
+    Vec<&Resource>,
+    Vec<&crate::glossary::MergedEntity>,
+) {
     let mut free_resources: BTreeSet<String> = surface
         .resources
         .iter()
@@ -263,6 +287,15 @@ fn place(raw: RawSurfaceDomains, surface: &Surface) -> DomainMap {
         .iter()
         .filter(|e| free_entities.contains(&normalize(&e.name)))
         .collect();
+    (domains, left_resources, left_entities)
+}
+
+/// The domains with what no domain claimed gathered in the uncategorized domain.
+fn gather(
+    mut domains: Vec<DomainCluster>,
+    left_resources: &[&Resource],
+    left_entities: &[&crate::glossary::MergedEntity],
+) -> DomainMap {
     if !left_resources.is_empty() || !left_entities.is_empty() {
         // Not a loss: the features pass places the entry points of these resources.
         tracing::info!(
@@ -272,7 +305,7 @@ fn place(raw: RawSurfaceDomains, surface: &Surface) -> DomainMap {
         );
         // The model may have a domain of that name itself: one bucket, not two with the same slug.
         if let Some(rest) = domains.iter_mut().find(|d| d.slug == UNCATEGORIZED_SLUG) {
-            extend(rest, &left_resources, &left_entities);
+            extend(rest, left_resources, left_entities);
         } else {
             let mut rest = DomainCluster {
                 slug: UNCATEGORIZED_SLUG.to_string(),
@@ -280,7 +313,7 @@ fn place(raw: RawSurfaceDomains, surface: &Surface) -> DomainMap {
                 description: "Resources and entities no domain claimed".to_string(),
                 ..DomainCluster::default()
             };
-            extend(&mut rest, &left_resources, &left_entities);
+            extend(&mut rest, left_resources, left_entities);
             domains.push(rest);
         }
     }

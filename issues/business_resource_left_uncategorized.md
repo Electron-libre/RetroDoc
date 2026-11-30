@@ -57,8 +57,8 @@ not held elsewhere) are out. Not a `max_tokens` cut: the Miniflux answer stopped
 1. [x] Domains replay without a reference: `pass_replay domains` takes `-` as benchmark dir and its table counts the
    resources left in `uncategorized` and the domains calls; Miniflux inputs frozen from the saved run, baseline of 5
    replays (cents); verified by a unit test of the table and the measure in the ledger. (autonomous)
-2. [ ] Placement of the left-out resources: a second call in `domains/` (own module `placement.rs`), its request in
-   the domains print; verified by internal tests with a fake LLM; makes true LOR-1 to LOR-9.
+2. [x] Placement of the left-out resources: a second call in `domains/` (own module `placement.rs`), its request in
+   the domains print; verified by internal tests with a fake LLM; makes true LOR-1 to LOR-9. (autonomous)
 3. [ ] Measure after: 5 replays on the frozen Miniflux inputs (and 3 on frozen linkding, no regression), finding
    in `docs/findings.md` §17 follow-up; verified by the figures in the ledger.
 
@@ -85,3 +85,22 @@ Code review: no findings (no code changed)
 not verified: why the answer of the generate run was cut at 3,426 characters with no `finish_reason=length`; not reproduced in 5 runs.
 decisions needed: none. The 11 resources of the run came from the retry of a cut answer; outside a cut, 0 to 1 a run, a
 business object among them once: the placement call still covers both.
+
+### Deliverable 2
+done: a second call of the domains pass (`domains/placement.rs`) places the resources the clustering left out among
+the named domains; only what it does not place goes to `uncategorized`; its request is in the domains print. Spec
+`specs/left-out-resources.md` accepted.
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes; 8 new tests, 4 older ones count the clustering calls apart from the placement |
+| lint | clippy pedantic clean |
+| specs | LOR-1 to LOR-9 traced, spec accepted |
+| docs | `docs/crates/pipeline.md`, `docs/ARCHITECTURE.md` (diagram, pass table), `README.md` (known limit) |
+| code review | `low`: no findings |
+
+red: LOR-1, LOR-2, LOR-8, LOR-9: the left-out `webhook` stayed in `uncategorized` with one call made (LOR-3, LOR-5,
+LOR-6, LOR-7 state absences the stub already met)
+Code review: no findings
+not verified: the placement on a real answer of the model: deliverable 3 measures it.
+decisions needed: none

@@ -4,6 +4,29 @@ use crate::brief::ProductBrief;
 use crate::surface::Surface;
 use crate::testing::FakeLlm;
 
+/// Answers the clustering calls with `answers` in turn (the last one repeating) and every placement call of the
+/// resources left out with no placement, so the bucket stays as the clustering left it.
+pub(super) fn clustering_answers(answers: &[&str]) -> FakeLlm {
+    let answers: Vec<String> = answers.iter().map(ToString::to_string).collect();
+    let asked = std::sync::atomic::AtomicUsize::new(0);
+    FakeLlm::replying(move |_, request| {
+        let system = request.messages.first().map(|m| m.content.as_str());
+        if system == Some(super::placement::REQUEST.system) {
+            return Ok(r#"{"placements":[]}"#.to_string());
+        }
+        let n = asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Ok(answers[n.min(answers.len() - 1)].clone())
+    })
+}
+
+/// The clustering calls `llm` received, the placement calls left out.
+pub(super) fn clustering_calls(llm: &FakeLlm) -> usize {
+    llm.system_prompts()
+        .iter()
+        .filter(|s| s.as_str() != super::placement::REQUEST.system)
+        .count()
+}
+
 /// A provider that panics if called, to assert a fast path never reaches
 /// the LLM.
 fn never_called() -> FakeLlm {
@@ -67,7 +90,7 @@ pub(super) const SHOP_ANSWER: &str = r#"{"domains":[
 #[tokio::test]
 async fn domains_from_the_surface_hold_resources_and_entities_and_their_files() {
     let dir = tempfile::tempdir().unwrap();
-    let llm = FakeLlm::answering(SHOP_ANSWER);
+    let llm = clustering_answers(&[SHOP_ANSWER]);
 
     let map = build_domains_from_surface(
         dir.path(),
@@ -108,7 +131,7 @@ async fn domains_from_the_surface_hold_resources_and_entities_and_their_files() 
     );
     assert_eq!(paths(rest), ["app/hooks.rb"]);
 
-    assert_eq!(llm.calls(), 1);
+    assert_eq!(clustering_calls(&llm), 1);
     let prompt = &llm.prompts()[0];
     assert!(prompt.contains("order") && prompt.contains("webhook") && prompt.contains("Customer"));
     assert!(
@@ -194,7 +217,7 @@ async fn a_name_the_surface_does_not_know_is_dropped_at_info() {
 #[tokio::test]
 async fn the_surface_domains_are_reused_while_the_surface_and_the_model_are_unchanged() {
     let dir = tempfile::tempdir().unwrap();
-    let llm = FakeLlm::answering(SHOP_ANSWER);
+    let llm = clustering_answers(&[SHOP_ANSWER]);
     let surface = shop_surface();
     let brief = ProductBrief::default();
 
@@ -217,7 +240,11 @@ async fn the_surface_domains_are_reused_while_the_surface_and_the_model_are_unch
     .await
     .unwrap();
 
-    assert_eq!(llm.calls(), 1);
+    assert_eq!(
+        llm.calls(),
+        2,
+        "the clustering and the placement of the webhook, once"
+    );
     assert_eq!(first.domains.len(), again.domains.len());
 
     // Another entry point on a known resource changes what the domains are derived from.
@@ -236,7 +263,7 @@ async fn the_surface_domains_are_reused_while_the_surface_and_the_model_are_unch
     )
     .await
     .unwrap();
-    assert_eq!(llm.calls(), 2);
+    assert_eq!(clustering_calls(&llm), 2);
 }
 
 #[tokio::test]

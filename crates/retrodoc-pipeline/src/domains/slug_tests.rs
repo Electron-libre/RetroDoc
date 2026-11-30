@@ -1,10 +1,9 @@
 //! The saved slugs of the domains written again (`specs/rerun.md` RER-13, RER-16).
 
-use super::tests::shop_surface;
+use super::tests::{clustering_answers, clustering_calls, shop_surface};
 use super::*;
 use crate::brief::ProductBrief;
 use crate::corrections::{Correction, Corrections, Verdict};
-use crate::testing::FakeLlm;
 
 /// A review `wrong` of the domain `ordering`: it asks the domains again.
 fn ordering_wrong() -> Corrections {
@@ -23,7 +22,7 @@ fn ordering_wrong() -> Corrections {
 /// The slugs of the domains of a first answer, then of a second one asked by a review `wrong`.
 async fn slugs_after(first: &str, second: &str) -> Vec<String> {
     let dir = tempfile::tempdir().unwrap();
-    let llm = FakeLlm::sequence(&[first, second]);
+    let llm = clustering_answers(&[first, second]);
     let surface = shop_surface();
     let brief = ProductBrief::default();
     build_domains_from_surface(dir.path(), &surface, &brief, &llm, &Corrections::default())
@@ -32,7 +31,7 @@ async fn slugs_after(first: &str, second: &str) -> Vec<String> {
     let map = build_domains_from_surface(dir.path(), &surface, &brief, &llm, &ordering_wrong())
         .await
         .unwrap();
-    assert_eq!(llm.calls(), 2);
+    assert_eq!(clustering_calls(&llm), 2);
     map.domains.into_iter().map(|d| d.slug).collect()
 }
 
