@@ -6,6 +6,7 @@ use crate::CompletionRequest;
 mod completion;
 mod config;
 mod fallbacks;
+mod keys;
 mod retry;
 mod timeouts;
 mod tools;
@@ -25,6 +26,7 @@ pub(super) fn provider(endpoint: &str) -> OpenRouterProvider {
     OpenRouterProvider {
         client: reqwest::Client::new(),
         api_key: "test-key".to_string(),
+        account: super::Account::default(),
         default_model: "m".to_string(),
         endpoint: String::new(),
         reasoning_effort: None,

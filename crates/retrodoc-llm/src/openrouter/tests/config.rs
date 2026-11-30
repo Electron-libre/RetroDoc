@@ -19,7 +19,7 @@ fn missing_api_key_env_is_reported() {
     };
     std::env::remove_var(&config.api_key_env);
     let result = OpenRouterProvider::from_config(&config);
-    assert!(matches!(result, Err(LlmError::MissingApiKey(_))));
+    assert!(matches!(result, Err(LlmError::MissingApiKey { .. })));
 }
 
 #[test]
@@ -72,7 +72,9 @@ fn deepseek_uses_its_endpoint_and_key_variable() {
     };
     std::env::remove_var(DEEPSEEK_KEY_ENV);
     let missing = OpenRouterProvider::from_config(&config);
-    assert!(matches!(missing, Err(LlmError::MissingApiKey(v)) if v == DEEPSEEK_KEY_ENV));
+    assert!(
+        matches!(missing, Err(LlmError::MissingApiKey { key_env, .. }) if key_env == DEEPSEEK_KEY_ENV)
+    );
     std::env::set_var(DEEPSEEK_KEY_ENV, "unused");
     let provider = OpenRouterProvider::from_config(&config).unwrap();
     assert_eq!(provider.endpoint, DEEPSEEK_ENDPOINT);

@@ -26,3 +26,61 @@ A public beta
 # Hints
 * Use a throwaway key or the cheapest model for the end of the path; the user's go before any paid call.
 * Scratch copies under `$TMPDIR`, never the saved runs.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+A newcomer's mistakes on a first run (no key, key refused, key of the other provider, no credit, not a Git
+repository) end on a message that says what to do, and stop the run instead of degrading a pass (spec FRE). Out of
+scope: the released binary and `install.sh` (no release published yet, the raw URL of `install.sh` answers 404: the
+tag push is the user's), the default model (`default_model_for_the_beta`), macOS (no machine: said not checked).
+Measure: a release build in a clean environment (`env -i`, empty `HOME`, outside the repository, so no `.env`) on a
+fresh clone of linkding, with fake keys only (free 401s), no paid call.
+
+## Measure (2026-11-30, 95ab97a, release build, clean env)
+| Case | What the newcomer sees |
+|---|---|
+| no key | the whole estimate table, then `LLM settings of the sources pass` / `could not initialize the LLM provider (missing API key?)` / `environment variable OPENROUTER_API_KEY is not set`: no word on how to set it |
+| `provider = "deepseek"`, only `OPENROUTER_API_KEY` set | same, `DEEPSEEK_API_KEY is not set`, no hint at the key that is there |
+| fake key on OpenRouter | a WARN that the sources pass goes on with a guess, then `failed to write the product brief` and the raw `HTTP status 401 Unauthorized: {"error":{"message":"User not found."...}}` three times |
+| OpenRouter key (`sk-or-`) on DeepSeek | same, DeepSeek's raw JSON (`Authentication Fails ... ****0000 is invalid`), no hint at the provider |
+| no credit (402) | not reproduced (no empty account); OpenRouter and DeepSeek answer 402, not retried, raised as the raw JSON, no word on the resume |
+| directory with no `.git` | `init` writes `retrodoc.toml` and says to set the key; `scan`/`generate` fail with libgit2's `could not find repository ... class=Repository (6); code=NotFound (-3)` |
+| `report` / `ui` before `generate` | clear (`run retrodoc generate first`) |
+| `install.sh` | 404: no release published yet |
+
+## Plan
+1. [x] LLM errors of the key and the credit: `retrodoc-llm` reads 401 as a refused key and 402 as no credit (own
+   `LlmError` variants, not retried), the missing-key message says how to set it and names the other provider's
+   variable when set, a refused `sk-or-` key names `provider = "openrouter"`, the key never printed; verified by tests
+   against a local fake server and the binary with no key; makes true FRE-1, FRE-2, FRE-3, FRE-5, FRE-6, FRE-7, FRE-9
+   (~350 lines). (autonomous)
+2. [ ] The passes that go on without an answer (sources, business files, roles of the unmatched files,
+   reconciliation) stop on a refused key or no credit; verified by `generate` through the binary on a fake server
+   answering 401 then 402 mid-run, the rerun resuming; makes true FRE-10 (~200 lines).
+3. [ ] Not a Git repository: `init`, `scan`, `generate` refuse a directory that is not the root of a repository, name
+   the root when it is inside one, `init` writes nothing; verified by tests through the binary; makes true FRE-4,
+   FRE-8, FRE-11, spec FRE `accepted` (~150 lines).
+4. [ ] Docs: the dated measure in `docs/findings.md`, a "When the first run fails" section in the README and the
+   tutorial (the messages and what to do), the known limit on macOS kept; verified by `update-docs` and a reread
+   (~100 lines).
+
+## Decisions
+- Mode: autonomous
+- Base commit: 95ab97a42dbbb781681384b1008f58f2d6281ed9
+- `--path` on a subfolder of a repository is refused with the root named (FRE-8), not resolved to the root.
+- The released binary stays not verified: the issue closes on this measure, marked so.
+- Spec: `specs/first-run-errors.md` (FRE), new.
+
+## Deliverable 1: errors of the key and the credit
+- done: `LlmError::KeyRefused` (401) and `NoCredit` (402) name the provider or the `base_url` server, the variable of
+  the key and the provider's `error.message`, never the key; a 401 on the provider's own endpoint says when the key has
+  the other provider's shape; `MissingApiKey` says how to set the key and names the other provider's variable when set.
+- checks: `cardinal run project-check` green; `docs/crates/llm.md` updated.
+- red: FRE-H1, FRE-1, FRE-2, FRE-3, FRE-5, FRE-6, FRE-7, FRE-9: `no variant named KeyRefused found for enum LlmError`;
+  through the binary, `"export OPENROUTER_API_KEY=" missing from` the message of a missing key.
+- not verified: a real 402 of OpenRouter or DeepSeek (no empty account); the shape of their 402 body is taken from
+  their docs (`error.message`), and any other body is quoted as is.
+- Code review: no findings.

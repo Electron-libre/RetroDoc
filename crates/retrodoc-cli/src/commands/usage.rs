@@ -20,8 +20,8 @@ pub fn provider(
     config: &LlmConfig,
     tracker: &UsageTracker,
 ) -> anyhow::Result<HeartbeatProvider<UsageProvider<OpenRouterProvider>>> {
-    let inner = OpenRouterProvider::from_config(config)
-        .context("could not initialize the LLM provider (missing API key?)")?;
+    let inner =
+        OpenRouterProvider::from_config(config).context("could not initialize the LLM provider")?;
     Ok(HeartbeatProvider::new(UsageProvider::new(
         inner,
         tracker.clone(),

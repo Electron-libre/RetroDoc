@@ -169,14 +169,62 @@ pub struct CompletionResponse {
 
 #[derive(Debug, thiserror::Error)]
 pub enum LlmError {
-    #[error("environment variable {0} is not set (LLM API key)")]
-    MissingApiKey(String),
+    /// The variable of the API key is unset; `other` is the default variable of the other
+    /// provider when it is set, with the `provider` value that reads it (FRE-1, FRE-5).
+    #[error(
+        "environment variable {key_env} is not set: it holds the LLM API key (`export {key_env}=<key>`, \
+         or a line `{key_env}=<key>` in a `.env` file of the current directory or a parent); \
+         `api_key_env` of `retrodoc.toml` names the variable{}",
+        other_key(other.as_ref())
+    )]
+    MissingApiKey {
+        key_env: String,
+        other: Option<(String, String)>,
+    },
+    /// The server refused the key (HTTP 401): `account` is the provider or the server, `server`
+    /// its message, `hint` the provider the shape of the key points to (FRE-2, FRE-6).
+    #[error(
+        "{account} refused the API key in {key_env} (HTTP 401: {server}): check the key, and that \
+         `provider` in `[llm]` of `retrodoc.toml` is the provider it belongs to{hint}"
+    )]
+    KeyRefused {
+        account: String,
+        key_env: String,
+        server: String,
+        hint: String,
+    },
+    /// The account of the key has no credit left (HTTP 402, FRE-3).
+    #[error(
+        "the account of the API key in {key_env} has no credit left at {account} (HTTP 402: {server}): \
+         add credit, then run the same command again: it resumes where it stopped"
+    )]
+    NoCredit {
+        account: String,
+        key_env: String,
+        server: String,
+    },
     #[error("network call to the LLM provider failed: {0}")]
     Transport(String),
     #[error("invalid response from the LLM provider: {0}")]
     InvalidResponse(String),
     #[error("LLM provider \"{0}\" is not supported (openrouter and deepseek are)")]
     UnsupportedProvider(String),
+}
+
+impl LlmError {
+    /// The key or the account refuses every call: going on without an answer would only repeat the
+    /// refusal, so the run stops (FRE-10).
+    #[must_use]
+    pub fn refuses_every_call(&self) -> bool {
+        matches!(self, Self::KeyRefused { .. } | Self::NoCredit { .. })
+    }
+}
+
+/// The end of the message of a missing key that names the key of the other provider.
+fn other_key(other: Option<&(String, String)>) -> String {
+    other.map_or_else(String::new, |(variable, provider)| {
+        format!("; {variable} is set: for that key, set `provider = \"{provider}\"` in `[llm]`")
+    })
 }
 
 /// Contract shared by every LLM provider, so other providers than

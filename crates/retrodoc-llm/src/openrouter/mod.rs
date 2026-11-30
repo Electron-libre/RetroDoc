@@ -229,6 +229,8 @@ impl From<ApiResponseToolCall> for ToolCall {
 pub struct OpenRouterProvider {
     client: reqwest::Client,
     api_key: String,
+    /// Who holds the key and what the key is, named when the key or the credit is refused.
+    account: Account,
     default_model: String,
     endpoint: String,
     reasoning_effort: Option<String>,
@@ -270,8 +272,8 @@ impl OpenRouterProvider {
             "deepseek" => (DEEPSEEK_ENDPOINT, config.api_key_env.as_str()),
             other => return Err(LlmError::UnsupportedProvider(other.to_string())),
         };
-        let api_key =
-            std::env::var(key_env).map_err(|_| LlmError::MissingApiKey(key_env.to_string()))?;
+        let api_key = std::env::var(key_env).map_err(|_| missing_key(key_env))?;
+        let account = Account::new(config, key_env, &api_key);
         let endpoint = config
             .base_url
             .clone()
@@ -285,6 +287,7 @@ impl OpenRouterProvider {
         Ok(Self {
             client,
             api_key,
+            account,
             default_model: config.model.clone(),
             endpoint,
             reasoning_effort: config.reasoning_effort.clone(),
@@ -392,6 +395,81 @@ impl OpenRouterProvider {
     }
 }
 
+/// Prefix of an `OpenRouter` key, which a `DeepSeek` key lacks.
+const OPENROUTER_KEY_PREFIX: &str = "sk-or-";
+
+/// The provider, the variable of the key and what the shape of the key says, for the errors of a
+/// refused key or credit.
+#[derive(Debug, Clone, Default)]
+struct Account {
+    /// `OpenRouter`, `DeepSeek`, or the server of `base_url`.
+    name: String,
+    key_env: String,
+    /// Empty, or the end of the message that names the provider the key looks like it belongs to
+    /// (only on the provider's own endpoint: a `base_url` server takes any key, FRE-6).
+    key_hint: String,
+}
+
+impl Account {
+    fn new(config: &LlmConfig, key_env: &str, api_key: &str) -> Self {
+        let openrouter_key = api_key.starts_with(OPENROUTER_KEY_PREFIX);
+        let (name, key_hint) = match (config.base_url.as_deref(), config.provider.as_str()) {
+            (Some(url), _) => (format!("the server at {url}"), String::new()),
+            (None, "deepseek") => (
+                "DeepSeek".to_string(),
+                if openrouter_key {
+                    format!("; the key starts with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: it takes `provider = \"openrouter\"`")
+                } else {
+                    String::new()
+                },
+            ),
+            _ => (
+                "OpenRouter".to_string(),
+                if openrouter_key {
+                    String::new()
+                } else {
+                    format!("; the key does not start with `{OPENROUTER_KEY_PREFIX}` as an OpenRouter key does: a DeepSeek key takes `provider = \"deepseek\"`")
+                },
+            ),
+        };
+        Self {
+            name,
+            key_env: key_env.to_string(),
+            key_hint,
+        }
+    }
+}
+
+/// The error of an unset `key_env`, naming the default variable of the other provider when it is
+/// set (FRE-5).
+fn missing_key(key_env: &str) -> LlmError {
+    let other = [
+        (OPENROUTER_KEY_ENV, "openrouter"),
+        (DEEPSEEK_KEY_ENV, "deepseek"),
+    ]
+    .into_iter()
+    .find(|(variable, _)| *variable != key_env && std::env::var_os(variable).is_some())
+    .map(|(variable, provider)| (variable.to_string(), provider.to_string()));
+    LlmError::MissingApiKey {
+        key_env: key_env.to_string(),
+        other,
+    }
+}
+
+/// The message of an error body (`error.message` of the JSON the providers send), else the body
+/// itself, cut to a readable length.
+fn server_message(body: &str) -> String {
+    const LONGEST: usize = 300;
+    let message = serde_json::from_str::<serde_json::Value>(body)
+        .ok()
+        .and_then(|value| value["error"]["message"].as_str().map(str::to_string))
+        .unwrap_or_else(|| body.trim().to_string());
+    match message.char_indices().nth(LONGEST) {
+        Some((cut, _)) => format!("{}…", &message[..cut]),
+        None => message,
+    }
+}
+
 /// Per-request timeout: `llm.timeout_secs`, else [`LOCAL_REQUEST_TIMEOUT`]
 /// for a loopback `llm.base_url`, else [`DEFAULT_REQUEST_TIMEOUT`].
 fn request_timeout(config: &LlmConfig) -> Duration {
@@ -459,7 +537,7 @@ impl LlmProvider for OpenRouterProvider {
             let model = self.model_of(&request);
             return Err(LlmError::InvalidResponse(format!(
                 "the model `{model}` or its server refuses tools: {}",
-                failure.into_error(self.timeout)
+                failure.into_error(self.timeout, &self.account)
             )));
         }
         // A server may not know `temperature` or `response_format` (or this
@@ -497,7 +575,7 @@ impl LlmProvider for OpenRouterProvider {
             }
             return Ok(response);
         }
-        Err(failure.into_error(self.timeout))
+        Err(failure.into_error(self.timeout, &self.account))
     }
 
     fn model(&self) -> &str {
@@ -701,9 +779,27 @@ impl Failure {
         }
     }
 
-    /// The error of the last attempt; `timeout` is the one of the client, named when it was reached.
-    fn into_error(self, timeout: Duration) -> LlmError {
+    /// The error of the last attempt; `timeout` is the one of the client, named when it was reached,
+    /// and a refused key or credit names `account`.
+    fn into_error(self, timeout: Duration, account: &Account) -> LlmError {
         match self {
+            Failure::Http { status, body, .. } if status == reqwest::StatusCode::UNAUTHORIZED => {
+                LlmError::KeyRefused {
+                    account: account.name.clone(),
+                    key_env: account.key_env.clone(),
+                    server: server_message(&body),
+                    hint: account.key_hint.clone(),
+                }
+            }
+            Failure::Http { status, body, .. }
+                if status == reqwest::StatusCode::PAYMENT_REQUIRED =>
+            {
+                LlmError::NoCredit {
+                    account: account.name.clone(),
+                    key_env: account.key_env.clone(),
+                    server: server_message(&body),
+                }
+            }
             Failure::Http { status, body, .. } => {
                 LlmError::InvalidResponse(format!("HTTP status {status}: {body}"))
             }
