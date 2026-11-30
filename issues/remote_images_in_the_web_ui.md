@@ -11,7 +11,7 @@ third party the name of the repository and the address of the reader. Expected: 
 outside the machine, a remote image shown as a link (or its alt text) the reader opens on purpose.
 
 # Findings
-* 2026-11-30: the `high` review of `issues/beta_readme_and_feedback_channel.md`: `led` and `safe_url` of
+* 2026-11-30: the `high` review of `issues/done/beta_readme_and_feedback_channel.md`: `led` and `safe_url` of
   `crates/retrodoc-web/src/collected.rs` keep `http`, `https` and `mailto` URLs, images included, and the pages set no
   Content-Security-Policy. The README now states the exception ("What leaves your machine").
 
