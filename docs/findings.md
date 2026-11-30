@@ -979,7 +979,7 @@ store, its own Node runtime, telemetry on by default) indexed the checkouts of t
 ## 16. The linkding and Lobsters `hidden` series with their docs hidden (2026-11-27)
 
 The `hidden` baselines of linkding and Lobsters read their root Markdown files (§12); `benchmark/<repo>/hidden.txt`
-now removes them and the docs folders (`issues/hide_the_root_markdown_of_the_benchmark_baselines.md`). One `hidden`
+now removes them and the docs folders (`issues/done/hide_the_root_markdown_of_the_benchmark_baselines.md`). One `hidden`
 run per application with the same binary, without then with the list, deepseek-chat, `--no-confidence`; the judge's
 pairs of the four runs audited into `matches.yaml`, then re-scored:
 

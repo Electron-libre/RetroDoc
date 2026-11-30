@@ -13,7 +13,7 @@ every proposal dropped) leaves the kind unjudged.
 
 # Findings
 * 2026-11-27, Lobsters (ceb5e71), deepseek-chat, `hidden` series with `benchmark/lobsters/hidden.txt`
-  (`issues/hide_the_root_markdown_of_the_benchmark_baselines.md`): 6 of the 7 reference domains were covered by
+  (`issues/done/hide_the_root_markdown_of_the_benchmark_baselines.md`): 6 of the 7 reference domains were covered by
   `matches.yaml`; the judge, offered the generated domains and only Syndication, proposed no pair, twice, and again on
   a re-run of the judge (`retrodoc benchmark --judge`). `Domains recall (judged)` read `n/a` while the strict figures
   (86% / 78%, then 86% / 100% after the audit) were complete. Syndication is right to stay uncovered in that run
