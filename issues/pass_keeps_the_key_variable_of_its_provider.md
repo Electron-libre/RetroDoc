@@ -8,7 +8,7 @@ why: 'only a hand-written pass section that repeats the provider of [llm] with a
 `LlmConfig::for_pass` resets `api_key_env` to `OPENROUTER_API_KEY` whenever a `[llm.passes.<name>]` sets `provider`
 without `api_key_env`, even when that provider is the one of `[llm]`. A custom key variable of `[llm]` is then lost
 for that pass. Expected: the variable is reset only when the pass switches to another provider, the same guard the
-model uses since `issues/default_model_for_the_beta.md` (SET-12).
+model uses since `issues/done/default_model_for_the_beta.md` (SET-12).
 
 # Findings
 * 2026-11-30, `high` review of `default_model_for_the_beta`: `[llm] provider = "deepseek"`,

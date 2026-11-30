@@ -159,6 +159,6 @@ weakest figure, with the domains pass unchanged (`docs/findings.md`, section 10)
 ## Open questions
 
 - The default model of local runs (the hosted one is settled: `init` writes the measured model, `deepseek-chat` on
-  the DeepSeek API, its OpenRouter id `deepseek/deepseek-v4.1-flash` on OpenRouter, `issues/default_model_for_the_beta.md`).
+  the DeepSeek API, its OpenRouter id `deepseek/deepseek-v4.1-flash` on OpenRouter, `issues/done/default_model_for_the_beta.md`).
 - Whether the lexical search is enough on business vocabulary that differs from the code's, or embeddings are needed
   (to measure, not assume).

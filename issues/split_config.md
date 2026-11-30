@@ -11,7 +11,7 @@ and `[rules]` sections, the writing of the default file, and their tests. Split 
 behaviour change: `just check` stays green.
 
 # Findings
-* 2026-11-30: 1,145 lines before `issues/default_model_for_the_beta.md`, 1,277 after (the recommended models per
+* 2026-11-30: 1,145 lines before `issues/done/default_model_for_the_beta.md`, 1,277 after (the recommended models per
   provider); `cardinal run file-size` lists it.
 
 # Approach

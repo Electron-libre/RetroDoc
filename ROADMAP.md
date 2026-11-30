@@ -57,7 +57,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 - Issues:
   - [beta_on_other_stacks](issues/done/beta_on_other_stacks.md)
   - [token_cap](issues/done/token_cap.md)
-  - [default_model_for_the_beta](issues/default_model_for_the_beta.md)
+  - [default_model_for_the_beta](issues/done/default_model_for_the_beta.md)
   - [prebuilt_binaries](issues/done/prebuilt_binaries.md)
   - [first_run_without_the_repo](issues/done/first_run_without_the_repo.md)
   - [export_the_reviews_as_feedback](issues/done/export_the_reviews_as_feedback.md)

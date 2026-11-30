@@ -1137,7 +1137,7 @@ the LLM shows the provider's message once in its own line and once as its cause,
 
 ## 19. The model `init` writes for the beta (2026-11-30)
 
-`issues/default_model_for_the_beta.md`. Before, `init` wrote `anthropic/claude-sonnet-4.5` on OpenRouter, a model
+`issues/done/default_model_for_the_beta.md`. Before, `init` wrote `anthropic/claude-sonnet-4.5` on OpenRouter, a model
 no measure ever ran on; every figure of the ledger since 2026-10-09 is `deepseek-chat` on the DeepSeek API.
 
 | Fact (2026-11-30) | Source |
