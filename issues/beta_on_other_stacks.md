@@ -36,3 +36,38 @@ A public beta
 # Hints
 * Paid runs: estimate first and ask before each; record each in the ledger.
 * Public applications only, so they may be named in the findings.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+Measure one `generate` (deepseek-chat) on three public applications of stacks other than Ruby and Python, write what
+breaks or degrades as dated findings (`docs/findings.md`, section 17), one issue per defect worth fixing before the
+beta, and the support statement the beta README will take. No fix of RetroDoc here: the defects become issues.
+
+## Plan
+1. [x] Application 1, linkwarden (TypeScript, Next.js): clone at a pinned commit, `generate --estimate`, the user's go, one
+   `generate`, `report`, a reading in `retrodoc ui`; findings in `docs/findings.md` §17; verified by the ledger line and
+   the findings (warnings, entry points against the routes, domains, empty or technical use cases, calls and tokens per
+   pass, duration); makes true the Goal for this stack. (autonomous)
+2. [ ] Application 2, spring-petclinic-rest (Java, Spring Boot): same steps, findings appended to §17.
+3. [ ] Application 3, Miniflux (Go): same steps, findings appended to §17.
+4. [ ] Synthesis: the support statement (supported / tried / unsupported per stack of the reference set of
+   `specs/language-agnostic.md`) at the end of §17, one issue per defect worth fixing before the beta
+   (`skill:create-issue`, milestone "A public beta"), the ledger's planned measures updated; verified by
+   `cardinal run check-issues` and `just check`.
+
+## Decisions
+- Mode: autonomous (the paid runs still wait for the user's go after each estimate)
+- Base commit: e1381bc3f0b88041d757c7e5d4128fe93cade17d
+- Applications (answers 1 a, 2 a, 3 a): linkwarden/linkwarden (TypeScript, Next.js), spring-petclinic/spring-petclinic-rest (Java, Spring Boot), miniflux/v2 (Go).
+
+## Deliverable 1 summary
+- done: the three paid runs (linkwarden, spring-petclinic-rest, Miniflux; ~$1.17 in all, ledger lines of 2026-11-30)
+  and `docs/findings.md` §17 opened with the table of the three runs and the linkwarden findings.
+- red: none (a measure, no test).
+- Code review: no findings
+- not verified: the rerun of `generate` (its estimate gave 0 calls; the run itself was refused by the permission
+  classifier); the reading in `retrodoc ui` was a crawl of every page plus a sample of pages, not a full reading.
+- decisions needed: none.

@@ -1007,3 +1007,47 @@ pairs of the four runs audited into `matches.yaml`, then re-scored:
 - **On Lobsters with the list, the judge proposed no domain pair**, twice, and again when run once more: the hand
   pairs covered 6 of the 7 reference domains, and the uncovered one (Syndication) had no right match. The run has
   no judged domain figures (`issues/judge_no_pair_with_one_reference_left.md`).
+
+## 17. Three applications outside Ruby and Python (2026-11-30)
+
+Every real run before this one was on a Ruby or a Python application. Before a public beta, one `generate` on
+three public applications of other stacks (`issues/beta_on_other_stacks.md`), as a tester would run it: the
+`retrodoc.toml` of `retrodoc init` with only the provider switched to DeepSeek (`deepseek-chat`, concurrency 4), the
+rules pass on, the repository's own docs read. Then `report`, and a crawl of every page of `retrodoc ui`. The
+estimate of a rerun gave 0 calls on each; the rerun itself was not run. Costs at the prices of `deepseek-chat`,
+cache counted.
+
+| Figure | linkwarden | spring-petclinic-rest | Miniflux |
+|---|---|---|---|
+| Stack | TypeScript, Next.js monorepo (web, worker, Expo mobile app, browser extension) | Java, Spring Boot REST | Go, server-rendered UI and REST API |
+| Commit | `24adcc14` | `3c1dadd` | `a5ff7e74` |
+| Source files read | 671 | 95 | 355 |
+| Calls, tokens in (cached), out | 381, 1.73M (288k), 152k | 95, 341k (66k), 27k | 453, 2.27M (392k), 172k |
+| Duration, cost | 10 min, ~$0.47 | 2 min, ~$0.09 | 11 min, ~$0.61 |
+| `WARN` lines (of which the 2 known DeepSeek refusals) | 5 (2) | 2 (2) | 9 (2) |
+| Domains, features (set aside), use cases | 9, 47 (11), 152 | 6, 13 (1), 36 | 7, 56 (16), 201 |
+| Entry points, held by a feature | 297, 286 | 41, 41 | 501, 425 |
+| Confidence, business language | 86%, 88% | 94%, 99% | 93%, 95% |
+| Pages of `retrodoc ui`, broken links | 839, 1 | 160, 0 | 587, 1 |
+
+### linkwarden (TypeScript, Next.js)
+
+- **The whole pipeline went through with no resolved references.** They exist for Ruby and Python only; the
+  use cases still cite their code (confidence 86%, one section below 50%, two narratives the cited code
+  contradicts).
+- **The four applications of the monorepo were read as one.** The 52 API routes of `apps/web/pages/api` are
+  entry points, with the screens of the mobile app, the context menu of the extension and the jobs of the worker;
+  the domains are the business ones (links, collections, tags and annotations, accounts, subscriptions, imports and
+  backups). The mobile screens give three technical-sounding use cases (business language 40%).
+- **11 features set aside as technical**, among them the worker's preservation of pages, the deletion of an account
+  and the public profiles; the deletion is still described by the documented feature on signing out and deleting
+  an account.
+- **The Prisma schema was dropped as a source**: the sources pass named `packages/prisma/schema.prisma` as SQL DDL,
+  a format it is not, and the rule was dropped. The entities come from the code anyway.
+- **One entry point file of the client router (`packages/router`) was read in parts**, three of eight finding
+  nothing; 11 entry points of that router are held by no feature, all but two being the same routes as the API
+  handlers.
+- **The web interface links to `/domains/uncategorized`, which answers 404**: the domain that gathers what no
+  domain claimed is left out of the docs, but its features are shown under the rules, the actors, the glossary, the
+  debt and the code pages.
+- The estimate held: 381 calls within 333 to 3,282; the entry points took 52 calls, above the 37 of the high end.
