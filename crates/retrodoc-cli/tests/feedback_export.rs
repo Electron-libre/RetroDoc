@@ -170,3 +170,39 @@ fn unreadable_reviews_fail_and_write_nothing() {
     assert!(text(&output).contains("reviews.json"), "{}", text(&output));
     assert!(!feedback_file(dir.path()).exists());
 }
+
+// spec: FBK-17
+#[test]
+fn unreadable_edits_fail_and_write_nothing() {
+    let (dir, _llm) = shop();
+    std::fs::write(dir.path().join(".retrodoc/edits.json"), "{ not json").unwrap();
+
+    let output = run(dir.path(), &["feedback"]);
+
+    assert!(!output.status.success());
+    assert!(text(&output).contains("edits.json"), "{}", text(&output));
+    assert!(!feedback_file(dir.path()).exists());
+}
+
+// spec: FBK-18
+#[test]
+fn an_output_over_the_human_work_or_the_cache_is_refused() {
+    let (dir, _llm) = shop();
+    write_reviews(dir.path());
+    let reviews = std::fs::read(dir.path().join(".retrodoc/reviews.json")).unwrap();
+
+    for output in [
+        ".retrodoc/reviews.json",
+        "./.retrodoc/edits.json",
+        ".retrodoc/cache/features.yaml",
+    ] {
+        let run = run(dir.path(), &["feedback", "--output", output]);
+        assert!(!run.status.success(), "{output}");
+        assert!(text(&run).contains("refused"), "{}", text(&run));
+    }
+    assert_eq!(
+        std::fs::read(dir.path().join(".retrodoc/reviews.json")).unwrap(),
+        reviews
+    );
+    assert!(!dir.path().join(".retrodoc/edits.json").exists());
+}

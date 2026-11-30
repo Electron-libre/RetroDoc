@@ -86,6 +86,8 @@ pub struct Run {
 pub struct ModelUse {
     pub model: String,
     pub calls: u64,
+    /// Among `calls`, those the provider answered with no usage: their tokens are unknown.
+    pub calls_without_usage: u64,
     pub prompt_tokens: u64,
     pub completion_tokens: u64,
     pub cached_tokens: u64,
@@ -225,6 +227,7 @@ fn cost(run: &RunUsage) -> Run {
             ..ModelUse::default()
         });
         used.calls += record.calls;
+        used.calls_without_usage += record.calls_without_usage;
         used.prompt_tokens += record.prompt_tokens;
         used.completion_tokens += record.completion_tokens;
         used.cached_tokens += record.cached_tokens;
@@ -235,16 +238,20 @@ fn cost(run: &RunUsage) -> Run {
     }
 }
 
-/// `model`, reduced to its file name when it is an absolute path: a local model file names the
-/// folders of the tester.
+/// `model`, reduced to its file name when it is a file path (FBK-13): a local model file names the
+/// folders of the tester, while a provider id holds one `/` at most (`deepseek/deepseek-chat`).
 fn model_name(model: &str) -> String {
-    let path = Path::new(model);
-    if path.is_absolute() {
-        if let Some(name) = path.file_name() {
-            return name.to_string_lossy().into_owned();
-        }
+    let is_path = model.starts_with(['/', '~', '.'])
+        || model.contains('\\')
+        || model.matches('/').count() > 1;
+    if !is_path {
+        return model.to_string();
     }
-    model.to_string()
+    model
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(model)
+        .to_string()
 }
 
 #[cfg(test)]

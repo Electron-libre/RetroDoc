@@ -28,7 +28,7 @@ the application and what the run cost, with nothing that names their application
 - **FBK-5** (deterministic) The feedback must give the size of the application: the number of source files the
   last complete `generate` hashed, and that number per file extension.
 - **FBK-6** (deterministic) The feedback must give the last `generate` of `usage.json`: its wall time, and per model
-  its calls and its prompt, completion and cached tokens.
+  its calls, its calls without usage and its prompt, completion and cached tokens.
 - **FBK-7** (deterministic) The feedback must not hold the name, slug, description, narrative or comment of a
   section, a file path, the name of the repository, nor the author of a review or an edit.
 - **FBK-8** (deterministic) With `--comments`, each row of a review must also hold its comment.
@@ -42,14 +42,18 @@ the application and what the run cost, with nothing that names their application
   otherwise, written whole aside then renamed.
 - **FBK-12** (deterministic) The rows of the reviews must be sorted by kind, status, then scores, never by the id of
   their section.
-- **FBK-13** (deterministic) A model name that is an absolute path (a local model file) must be reduced to its file
-  name.
+- **FBK-13** (deterministic) A model name that is a file path (it starts with `/`, `~` or `.`, or holds a `\` or more
+  than one `/`) must be reduced to its file name.
 - **FBK-14** (deterministic) A repository with no generated docs must fail with a non-zero exit code naming
   `retrodoc generate`, and write no file.
 - **FBK-15** (deterministic) A `reviews.json` that cannot be read, or of a later format, must fail the command with
   its error, and write no file.
 - **FBK-16** (deterministic) No `generate` in `usage.json`, or no `source-hashes.json`, must leave the run or the
   size out of the file (`null`), not fail the command.
+- **FBK-17** (deterministic) An `edits.json` that cannot be read, or of a later format, must fail the command with its
+  error, and write no file.
+- **FBK-18** (deterministic) An `--output` that names `.retrodoc/reviews.json`, `.retrodoc/edits.json` or a file under
+  `.retrodoc/cache/` must be refused, the file left as it was.
 
 ## Scenarios
 
@@ -63,8 +67,9 @@ the application and what the run cost, with nothing that names their application
   the application.
 - (FBK-3) Given no review, then the counts of reviews are zero and the rows empty, and the command succeeds.
 - (FBK-4) Given a review of a section the docs no longer hold, then it is neither a row nor counted.
-- (FBK-13) Given a run on a local model named `/home/me/models/qwen.gguf`, then the model is `qwen.gguf`; one named
-  `deepseek/deepseek-chat` is kept as is.
+- (FBK-13) Given a run on a local model named `/home/me/models/qwen.gguf`, `~/models/x/qwen.gguf` or
+  `models/x/qwen.gguf`, then the model is `qwen.gguf`; one named `deepseek/deepseek-chat` is kept as is.
+- (FBK-18) Given `--output .retrodoc/reviews.json`, then the command fails and the reviews are byte for byte the same.
 - (FBK-14) Given a repository never generated, then the command fails and no `feedback.json` is written.
 - (FBK-15) Given a `reviews.json` holding invalid JSON, then the command fails and no file is written.
 

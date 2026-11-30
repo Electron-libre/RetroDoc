@@ -96,3 +96,37 @@ Code review: no findings
 
 not verified: none.
 decisions needed: none.
+
+## Deliverable 3: fixes of the high review
+3. [x] Review fixes: `edits.json` unreadable fails the command (FBK-17), `--output` over the human work or the cache
+   refused (FBK-18), a model named by a relative or `~` path reduced (FBK-13 amended), calls without usage given
+   (FBK-6 amended). (autonomous)
+
+High review findings not fixed:
+- The run is the last `generate` of `usage.json`, a partial one or one evicted after 20 runs included: what FBK-6
+  states; worth a flag of the kind of run once testers' files show the confusion.
+- `.retrodoc/feedback.json` beside the versioned reviews: the default the user validated; the README says to read it
+  before attaching it.
+- `"comment": ""` with `--comments` on a review with none: kept, the row says the tester gave none.
+- Counts and rows from two views: both go through `sections_of` then `find_in` over the same shown sections, so they
+  agree; `outdated` judged twice per review is a cost of a command run once.
+
+## Summary of deliverable 3
+done: the four fixes above, the spec amended then `accepted` again, docs of the two crates.
+
+| check | result |
+|---|---|
+| tests | `feedback`: 9 passed, `feedback_export`: 7 passed; `project-check` passes |
+| lint | clippy pedantic clean |
+| specs | `check-specs` clean, FBK accepted |
+| docs | `docs/crates/docs.md`, `docs/crates/render-mcp-cli.md` |
+| code review | `/code-review low`: 1 finding, fixed |
+
+red: FBK-6, FBK-13: `struct feedback::ModelUse has no field named calls_without_usage`; FBK-17: `assertion failed:
+!output.status.success()`; FBK-18: the run on `.retrodoc/reviews.json` succeeded.
+
+Code review: 1 findings
+- nit, `.retrodoc` as a symbolic link escaped the cache check: the cache folder is now resolved itself. Fixed.
+
+not verified: none.
+decisions needed: none.

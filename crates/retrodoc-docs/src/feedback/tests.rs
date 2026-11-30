@@ -286,7 +286,7 @@ fn generate_run(models: &[&str]) -> RunUsage {
     let model = |name: &str| ModelRecord {
         model: name.into(),
         calls: 2,
-        calls_without_usage: 0,
+        calls_without_usage: 1,
         prompt_tokens: 100,
         completion_tokens: 10,
         cached_tokens: 50,
@@ -342,6 +342,7 @@ fn the_size_and_the_tokens_of_the_last_generate_are_given() {
     let used = |model: &str| ModelUse {
         model: model.into(),
         calls: 4,
+        calls_without_usage: 2,
         prompt_tokens: 200,
         completion_tokens: 20,
         cached_tokens: 100,
@@ -350,6 +351,22 @@ fn the_size_and_the_tokens_of_the_last_generate_are_given() {
         run.models,
         [used("deepseek/deepseek-chat"), used("qwen.gguf")]
     );
+}
+
+// spec: FBK-13 (internal: the names a local server can record, which a fake LLM of the tests does not take)
+#[test]
+fn a_model_named_by_a_file_path_is_reduced_to_its_file_name() {
+    for (model, name) in [
+        ("/home/me/models/qwen.gguf", "qwen.gguf"),
+        ("~/clients/bank/qwen.gguf", "qwen.gguf"),
+        ("./models/qwen.gguf", "qwen.gguf"),
+        ("models/clients/qwen.gguf", "qwen.gguf"),
+        ("C:\\models\\qwen.gguf", "qwen.gguf"),
+        ("deepseek/deepseek-chat", "deepseek/deepseek-chat"),
+        ("qwen3:8b", "qwen3:8b"),
+    ] {
+        assert_eq!(model_name(model), name, "{model}");
+    }
 }
 
 // spec: FBK-16 (internal: the artifacts missing, read model side; the command's success is FBK-H1)
