@@ -1,6 +1,6 @@
 ---
 id: CAP
-status: draft
+status: accepted
 adrs: [0015]
 ---
 

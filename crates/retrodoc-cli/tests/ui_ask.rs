@@ -115,6 +115,29 @@ impl Server {
         (head.lines().next().unwrap().to_string(), body.to_string())
     }
 
+    /// The head and body of `request` with `body`, sent with the session `cookie` when given.
+    fn send_in(&self, request: &str, body: &str, cookie: Option<&str>) -> (String, String) {
+        let host = self
+            .url
+            .strip_prefix("http://")
+            .unwrap()
+            .trim_end_matches('/');
+        let mut stream = TcpStream::connect(host).unwrap();
+        let cookie = cookie.map_or_else(String::new, |cookie| format!("Cookie: {cookie}\r\n"));
+        write!(
+            stream,
+            "{request} HTTP/1.1\r\nHost: {host}\r\nOrigin: http://{host}\r\nHX-Request: true\r\n{cookie}\
+             Content-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\n\
+             Connection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        let (head, body) = response.split_once("\r\n\r\n").unwrap();
+        (head.to_string(), body.to_string())
+    }
+
     /// Sends the server the signal of Ctrl-C.
     fn signal(&self) {
         let killed = Command::new("kill")
@@ -257,4 +280,35 @@ fn a_second_interrupt_drops_the_question_in_flight() {
         "the question was waited for"
     );
     assert!(out.contains("Ctrl+C again"), "{out}");
+}
+
+// spec: CAP-12
+#[test]
+fn once_the_token_cap_is_reached_each_question_is_refused_on_the_page() {
+    let llm =
+        FakeLlm::start(|_| "They are listed in `orders/list-orders`.".to_string()).reporting(5_000);
+    let dir = generated_repo(&llm_section(&llm));
+    let mut command = ui(dir.path(), true);
+    command.args(["--token-cap", "1000"]);
+    let server = Server::start(command);
+
+    let (head, _) = server.send_in("POST /ask", "question=How+are+orders+listed%3F", None);
+    let cookie = head
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("set-cookie: ")
+                .or_else(|| line.strip_prefix("Set-Cookie: "))
+        })
+        .and_then(|value| value.split(';').next())
+        .unwrap_or_else(|| panic!("no session cookie: {head}"))
+        .to_string();
+    let (_, first) = server.send_in("GET /ask/questions/1/events", "", Some(&cookie));
+    assert!(first.contains("orders/list-orders"), "{first}");
+
+    server.send_in("POST /ask", "question=And+by+whom%3F", Some(&cookie));
+    let (_, second) = server.send_in("GET /ask/questions/2/events", "", Some(&cookie));
+
+    assert!(second.contains("token cap stopped"), "{second}");
+    assert_eq!(llm.calls().len(), 1);
+    assert_eq!(server.send("GET /", "").0, "HTTP/1.1 200 OK");
 }

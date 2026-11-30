@@ -57,8 +57,8 @@ call, reserving room for the calls in flight; reaching it stops the command thro
    estimate and its error names the pass stopped in and the passes not reached (new `generate/cap.rs`, `mod.rs` over
    the file limit gets one call); verified by end-to-end tests through the binary against the fake server of
    `first_run_errors.rs`; makes true CAP-1, CAP-3, CAP-4, CAP-5, CAP-10, and CAP-7, CAP-11 (autonomous).
-3. [ ] `chat` ends on the cap, `ui --ask` refuses each question with the error on the page; verified by
-   `tests/chat.rs` and `tests/ui_ask.rs`; makes true CAP-9, CAP-12.
+3. [x] `chat` ends on the cap, `ui --ask` refuses each question with the error on the page; verified by
+   `tests/chat.rs` and `tests/ui_ask.rs`; makes true CAP-9, CAP-12 (autonomous).
 
 ## Decisions
 - Mode: autonomous
@@ -105,6 +105,27 @@ red: CAP-H1, CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-7, CAP-10, CAP-11: `error: u
 Code review: 1 finding
 - `refuse_past_estimate` refuses `generate --dry-run`: not fixed, a dry run still makes every LLM call (only the docs
   are not written, the cache is updated), so the cap applies to it.
+
+not verified: none
+
+decisions needed: none
+
+## Deliverable 3: summary
+done: `chat` ends on a refusal of the token cap (`LlmError::ends_the_capped_command`) after printing it, with its
+recap; `ui --ask` already showed the refusal on the page of each question asked after the cap, now proven; the spec
+is `accepted`.
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass (CAP accepted, every requirement traced) |
+| docs | `README.md`, `docs/crates/render-mcp-cli.md` |
+| code review | no findings |
+
+red: CAP-H2, CAP-9: `assertion left == right failed` (the refusal printed for each question left, the chat going on); CAP-12 passed at once (the page already showed any error of a question)
+
+Code review: no findings
 
 not verified: none
 

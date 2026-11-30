@@ -145,7 +145,7 @@ verification pass, and `llm.concurrency` parallelizes the use cases, the rules a
 To cap what a run spends, `--token-cap N` (or `token_cap` in `[llm]`; also on `ask`, `chat` and `ui --ask`) stops
 the command before its tokens, as the servers report them, pass N: a `generate` whose estimate passes N even at its
 low end does not start, and one stopped midway says the pass it stopped in and the passes left, and resumes there
-on the next run. A server that reports no token counts cannot be capped: the command stops at its first answer.
+on the next run; `chat` ends on the refusal, and `ui --ask` refuses each question asked after it on the page. A server that reports no token counts cannot be capped: the command stops at its first answer.
 
 ## Supported stacks
 

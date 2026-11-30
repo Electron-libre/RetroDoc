@@ -246,3 +246,26 @@ fn an_interrupt_ends_the_chat_with_the_recap_of_its_calls() {
         "{stdout}"
     );
 }
+
+// spec: CAP-H2, CAP-9
+#[test]
+fn a_chat_that_reaches_its_token_cap_ends_on_the_error_with_its_recap() {
+    let llm = answering().reporting(5_000);
+    let dir = generated_repo(&llm_section(&llm));
+
+    let out = success(&run_with_input(
+        dir.path(),
+        &["chat", "--token-cap", "1000"],
+        "And by whom?\nAnd when?\nNever asked\n",
+    ));
+
+    assert!(out.contains("About And by whom?"), "{out}");
+    // The session ends on the first refusal: the next questions are not asked, nor refused again.
+    assert_eq!(out.matches("token cap stopped").count(), 1, "{out}");
+    assert_eq!(llm.calls().len(), 1, "{out}");
+    assert!(
+        out.lines()
+            .any(|l| l.contains("ask") && l.contains("1 call")),
+        "{out}"
+    );
+}

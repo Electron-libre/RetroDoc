@@ -18,8 +18,8 @@ use super::workspace::Workspace;
 const EXIT: [&str; 2] = ["exit", "quit"];
 
 /// Answers each line of the standard input with the LLM settings of the `ask` pass, keeping the
-/// conversation; a failed question is printed and the next one asked; an interrupt ends it like the
-/// end of the input. Fails before any call when no `generate` saved the docs.
+/// conversation; a failed question is printed and the next one asked, unless the token cap refused
+/// it, which ends the chat; an interrupt ends it like the end of the input. Fails before any call when no `generate` saved the docs.
 pub async fn run(path: &Path, max_rounds: usize, tracker: &UsageTracker) -> anyhow::Result<()> {
     let workspace = Workspace::open(path)?;
     let docs = Arc::new(load_docs(&workspace)?);
@@ -55,7 +55,13 @@ pub async fn run(path: &Path, max_rounds: usize, tracker: &UsageTracker) -> anyh
         };
         match answer {
             Ok(answer) => println!("\n{}", answer.render()),
-            Err(error) => println!("\nThe question could not be answered: {error}\n"),
+            Err(error) => {
+                println!("\nThe question could not be answered: {error}\n");
+                // Every next question would be refused too (CAP-9).
+                if error.ends_the_capped_command() {
+                    break;
+                }
+            }
         }
     }
     println!();

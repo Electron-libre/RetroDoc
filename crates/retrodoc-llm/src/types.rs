@@ -236,6 +236,12 @@ impl LlmError {
                 | Self::NoUsageUnderCap { .. }
         )
     }
+
+    /// The token cap of the command refuses every call from now on: the command ends (CAP-9).
+    #[must_use]
+    pub fn ends_the_capped_command(&self) -> bool {
+        matches!(self, Self::TokenCap { .. } | Self::NoUsageUnderCap { .. })
+    }
 }
 
 /// The end of the message of a missing key that names the key of the other provider.
