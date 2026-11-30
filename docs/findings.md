@@ -1066,3 +1066,25 @@ cache counted.
 - **One technical domain** (`api-operations`, 65%): the error responses and the Swagger UI, two features and four
   use cases kept among the business domains; the service startup was set aside.
 - The paths of the routes are written in two forms (`/api/vets/:id` and `/api/vets/{vetId}`) within one run.
+
+### Miniflux (Go)
+
+- **A business resource fell into `uncategorized`, and its features were made twice.** The surface held 29
+  entities but 104 resources, many of them synonyms (`entry`, `entries`, `unread entry`, `feed entry`...). The
+  clustering answer was cut (`EOF while parsing a list` at 3,426 characters), its retry left 11 resources out,
+  `category` among them, and they went to `uncategorized`. Its 10 features (category management, marking as read,
+  feed refresh, the Fever and Google Reader APIs, OPML import...) repeat features of the named domains; their 26 use
+  cases, about an eighth of the run's, were generated and paid for, then left out of the Markdown, as that bucket
+  always is. The report lists their 16 files as undocumented code, and the web interface shows them with a broken
+  link to their domain, as on linkwarden.
+- **The routing files were handled**: the 68 routes that `internal/api/api.go` and `internal/ui/ui.go` declare for
+  their handler files were left out of the entry points as duplicates; of the routes held by no feature, 16 have no
+  same-named route held elsewhere.
+- **The content rewrite and scraper rules lost their entry points**: 8 public functions of `internal/reader` that no
+  route reaches (they run in the feed refresh) were left out, and the domain named after them
+  (`content-processing`) holds the CORS headers and the unimplemented Google Reader endpoints instead.
+- **Two long files were read only in part** for the entry points (`client/client.go`, the Google Reader handler,
+  1,354 lines); the Google Reader routes are declared at their top and were found.
+- **The estimate was low on the entry points**: 56 calls against 20 at the high end (Go handler files are many and
+  short); the run, 453 calls, stayed within its 177 to 1,743.
+- Two use case steps were dropped for naming no actor; a confidence answer was retried once.
