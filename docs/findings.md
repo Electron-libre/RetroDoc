@@ -1011,7 +1011,7 @@ pairs of the four runs audited into `matches.yaml`, then re-scored:
 ## 17. Three applications outside Ruby and Python (2026-11-30)
 
 Every real run before this one was on a Ruby or a Python application. Before a public beta, one `generate` on
-three public applications of other stacks (`issues/beta_on_other_stacks.md`), as a tester would run it: the
+three public applications of other stacks (`issues/done/beta_on_other_stacks.md`), as a tester would run it: the
 `retrodoc.toml` of `retrodoc init` with only the provider switched to DeepSeek (`deepseek-chat`, concurrency 4), the
 rules pass on, the repository's own docs read. Then `report`, and a crawl of every page of `retrodoc ui`. The
 estimate of a rerun gave 0 calls on each; the rerun itself was not run. Costs at the prices of `deepseek-chat`,

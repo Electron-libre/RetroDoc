@@ -55,7 +55,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   them with the prices of their own plan (ADR 0015).
 - State: in issues
 - Issues:
-  - [beta_on_other_stacks](issues/beta_on_other_stacks.md)
+  - [beta_on_other_stacks](issues/done/beta_on_other_stacks.md)
   - [token_cap](issues/token_cap.md)
   - [default_model_for_the_beta](issues/default_model_for_the_beta.md)
   - [prebuilt_binaries](issues/prebuilt_binaries.md)
