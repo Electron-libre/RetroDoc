@@ -12,17 +12,14 @@ manager (Django). Your figures will differ.
 You need:
 
 - a local clone of the repository to document, with its Git history (RetroDoc reads the commits);
-- a Rust toolchain ([rustup](https://rustup.rs)); the version is pinned in `rust-toolchain.toml` and installed on
-  the first build;
 - an API key for [OpenRouter](https://openrouter.ai) or [DeepSeek](https://platform.deepseek.com), or a local
   OpenAI-compatible server (Ollama, llama.cpp).
 
-Build the binary:
+Install the binary (Linux x86_64 or aarch64, macOS on Apple silicon; elsewhere, build it from source as the
+[README](../README.md#install) shows):
 
 ```sh
-git clone <the RetroDoc repository> && cd RetroDoc
-cargo build --release
-export PATH="$PWD/target/release:$PATH"   # or call target/release/retrodoc
+curl -fsSL https://raw.githubusercontent.com/Electron-libre/RetroDoc/main/install.sh | sh
 ```
 
 Every command takes `--path <repo>` (default: the current directory) and nothing else is required. In this

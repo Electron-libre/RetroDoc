@@ -56,8 +56,8 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
    targets on native runners, run `retrodoc --version`, package, `gh release create` with the notes of the version's
    `CHANGELOG.md` section; `workflow_dispatch` is a dry run uploading the archives as workflow artifacts, no release;
    verified by `just test-skill-scripts` and `actionlint` when available; makes true INS-10. (autonomous)
-4. [ ] Docs: README install in one command (and from source), `docs/dev/commands.md` (what the tag push publishes,
-   the dry run), the size and build time measured; verified by `skill:update-docs`.
+4. [x] Docs: README install in one command (and from source), `docs/dev/commands.md` (what the tag push publishes,
+   the dry run), the size and build time measured; verified by `skill:update-docs`. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -99,3 +99,20 @@ Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runn
 - Code review: 1 finding: `file!()` would point into the cache of rust-script, so `LICENSE` and `README.md` would not
   be found; not reproduced: run from another directory with a fresh build, the script finds them (rust-script
   compiles the script at its own path, as `scripts/screenshots.rs` relies on); not changed.
+
+## Deliverable 4: docs
+- done: README installs with `install.sh` (build from source kept for other platforms), tutorial §1 without the Rust
+  toolchain, `docs/dev/commands.md` (what the tag push publishes, the dry run, a local static build, size and build
+  time), ADR 0059 accepted, a row of `.claude/update-docs-map.md` for the install.
+- checks: `just check` green.
+- red: none (docs).
+- not verified: the one-line install until a first release is published (the README points to `releases/latest`).
+- `high` review of the issue: 7 findings, all nits:
+  - fixed: the build fails when `retrodoc --version` differs from the tag; the release step completes an existing
+    release (`upload --clobber`, `edit --draft=false`) so a re-run works; `install.sh` says when `curl` is missing and
+    removes its `.retrodoc.partial` on a failed copy; `docs/dev/commands.md` builds with `musl-gcc`, not the glibc
+    `gcc`.
+  - not fixed: the README points to a release not published yet: the first release follows the merge (the push of
+    the tag is the user's), the tutorial keeps the link to the build from source; `install.sh` under Rosetta on an
+    Apple silicon Mac refuses `Darwin x86_64`, as INS-6 states: a change of the spec, not of this issue.
+- Code review (`low`, deliverable 4): no findings.

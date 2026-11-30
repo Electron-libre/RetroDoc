@@ -55,6 +55,11 @@ jobs:
           bin=target/${{ matrix.target }}/release/retrodoc
           "$bin" --version
           ls -l "$bin"
+          # A tag whose version the workspace was not bumped to would publish a binary reporting another version.
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$("$bin" --version)" != "retrodoc ${GITHUB_REF_NAME#v}" ]; then
+            echo "retrodoc --version does not match the tag $GITHUB_REF_NAME: bump [workspace.package] version" >&2
+            exit 1
+          fi
           if [ "$RUNNER_OS" = Linux ]; then
             file "$bin"
             file "$bin" | grep -Eq 'static(-pie)? linked|statically linked' || { echo "not a static binary" >&2; exit 1; }
@@ -91,4 +96,11 @@ jobs:
       - name: Create the release with the archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "RetroDoc $GITHUB_REF_NAME" --notes-file notes.md
+        # A re-run after a partial failure completes the release the first run left instead of failing on it.
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "RetroDoc $GITHUB_REF_NAME" --notes-file notes.md
+          fi

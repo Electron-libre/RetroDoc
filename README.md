@@ -39,10 +39,21 @@ docs/
 
 ## Install
 
-RetroDoc is a Rust workspace; the toolchain is pinned in `rust-toolchain.toml` (rustup installs it on first build), bump it deliberately.
+On Linux (x86_64, aarch64) and macOS (Apple silicon), install the binary of the latest release, checked against its
+SHA-256, into `~/.local/bin`:
 
 ```sh
-git clone <this repo> && cd RetroDoc
+curl -fsSL https://raw.githubusercontent.com/Electron-libre/RetroDoc/main/install.sh | sh
+```
+
+`RETRODOC_VERSION=v0.15.0` installs another release, `RETRODOC_INSTALL_DIR=<dir>` another directory; the archives
+and their checksums are on the [releases page](https://github.com/Electron-libre/RetroDoc/releases).
+
+On another platform, or to work on RetroDoc, build it from source: it is a Rust workspace; the toolchain is pinned in
+`rust-toolchain.toml` (rustup installs it on first build), bump it deliberately.
+
+```sh
+git clone https://github.com/Electron-libre/RetroDoc && cd RetroDoc
 cargo build --release          # binary: target/release/retrodoc
 ```
 

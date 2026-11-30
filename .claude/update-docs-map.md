@@ -18,3 +18,4 @@ Read by `skill:update-docs`. Owned by the project: one row per kind of change, w
 | Benchmark inputs (`benchmark/<repo>/`: reference, pairs, `hidden.txt`) | `.claude/skills/quality-benchmark/SKILL.md` (what each repository has and how to read its figures), `docs/findings.md` when a measured figure moves |
 | Public Rust API added or changed | doc comments: `# Errors` section on `pub fn` returning `Result`, `#[must_use]` on pure getters (clippy pedantic) |
 | Release process (version, `CHANGELOG.md`, tag) | `docs/dev/commands.md` (release note) |
+| Release targets, archive layout or `install.sh` | `specs/install.md`, `README.md` (Install), `docs/tutorial.md` §1, `docs/dev/commands.md` (release note), ADR 0059 |

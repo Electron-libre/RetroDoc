@@ -1,6 +1,6 @@
 # 0059. Releases publish static binaries and an install script
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

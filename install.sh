@@ -28,6 +28,8 @@ case "$os-$arch" in
   *) fail "no prebuilt binary for $os $arch; build it from source: $repo#install" ;;
 esac
 
+command -v curl >/dev/null 2>&1 || fail "curl is needed to download the release: install it and run again"
+
 asset=retrodoc-$target.tar.gz
 if [ -n "$version" ]; then
   url=$base/download/$version/$asset
@@ -36,7 +38,8 @@ else
 fi
 
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+partial=
+trap 'rm -rf "$tmp" ${partial:+"$partial"}' EXIT
 trap 'exit 130' INT TERM
 
 fetch() {
@@ -61,9 +64,11 @@ tar -xzf "$tmp/$asset" -C "$tmp" "$top/retrodoc" || fail "$asset holds no $top/r
 
 mkdir -p "$dir"
 # Copied next to the target then renamed, so a failed copy leaves the installed binary as it was.
-cp "$tmp/$top/retrodoc" "$dir/.retrodoc.partial"
-chmod 755 "$dir/.retrodoc.partial"
-mv -f "$dir/.retrodoc.partial" "$dir/retrodoc"
+partial="$dir/.retrodoc.partial"
+cp "$tmp/$top/retrodoc" "$partial"
+chmod 755 "$partial"
+mv -f "$partial" "$dir/retrodoc"
+partial=
 
 echo "installed $dir/retrodoc: $("$dir/retrodoc" --version)"
 case ":$PATH:" in

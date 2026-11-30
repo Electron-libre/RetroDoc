@@ -33,7 +33,16 @@ measures already made and the runs to keep: read it before a replay, a benchmark
 Release: `just release <version>` writes the `CHANGELOG.md` section but not the version of the binary; set
 `[workspace.package] version` of `Cargo.toml` to `<version>` in the same commit (`cargo build` refreshes
 `Cargo.lock`), before `just release <version> --tag`. The test `crates/retrodoc-cli/tests/version.rs` fails while
-`retrodoc --version` differs from the newest `CHANGELOG.md` section.
+`retrodoc --version` differs from the newest `CHANGELOG.md` section. Pushing the tag runs
+`.github/workflows/release.yml` (ADR 0059): it builds `retrodoc` for `x86_64-unknown-linux-musl`,
+`aarch64-unknown-linux-musl` (static) and `aarch64-apple-darwin`, packages each with `scripts/package_release.rs` and
+publishes a GitHub release with the archives, their `.sha256` and the notes of the `CHANGELOG.md` section, which
+`install.sh` installs from (`specs/install.md`). Run by hand (`gh workflow run release.yml`), the workflow is a dry
+run that keeps the archives as workflow artifacts. A local static build, as the workflow makes it: `rustup target add
+x86_64-unknown-linux-musl`, then `LIBZ_SYS_STATIC=1 CC_x86_64_unknown_linux_musl=musl-gcc cargo build --release -p
+retrodoc-cli --target x86_64-unknown-linux-musl` (`musl-gcc` from the `musl-tools` or `musl` package; the glibc `gcc`
+links only where it does not fortify the sources by default). A clean release build with every grammar takes about 90 s on 24 cores; the stripped
+static binary weighs 55 MiB, 13 MiB gzipped.
 
 Scripts and dev commands are `just` recipes (`justfile`), `cardinal run` tools and `rust-script` files, not bash.
 
