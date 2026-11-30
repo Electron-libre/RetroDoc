@@ -14,6 +14,9 @@ their checksums, and the README installs RetroDoc in one command.
 * 2026-11-30: the CI (`.github/workflows/ci.yml`, `cardinal.yml`) runs checks only; `skill:release` leaves the push
   to the user.
 * 2026-11-30: the binary has never been built nor run on macOS (no record in the repository or the ledger).
+* 2026-11-30: a clean `cargo build --release -p retrodoc-cli` with every grammar takes 91 s on 24 cores (Linux
+  x86_64, glibc); the binary weighs 61 MiB, dynamically linked to libssl and libcrypto (default features of `git2`),
+  zlib, brotli and zstd (through OpenSSL).
 
 # Approach
 1. A workflow on a pushed tag: build `retrodoc` for Linux x86_64 and macOS arm64 at least (candidates to weigh:
@@ -31,3 +34,45 @@ A public beta
 
 # Hints
 * Native dependencies (tree-sitter grammars in C, TLS) decide whether a static Linux build is possible.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+A tag `v*` pushed publishes a GitHub release with static binaries (Linux x86_64 and aarch64 musl, macOS arm64) and
+their SHA-256; a POSIX `install.sh` installs one in one command (spec `specs/install.md`, ADR 0059). Out of scope:
+Windows, macOS Intel, Homebrew, `cargo binstall`, signatures. Means: native runners, no cross-compiling tool.
+
+## Plan
+1. [x] `git2` without default features: no OpenSSL nor libssh2 in the build, so the Linux musl build is static;
+   verified by `cargo tree -i openssl-sys` finding nothing, `just check` and a musl build of `retrodoc` run with
+   `ldd` reporting a static binary; makes the static target of ADR 0059 possible. (autonomous)
+2. [ ] `install.sh` at the root and its tests (`crates/retrodoc-cli/tests/install_script.rs`: fake releases served
+   from a `file://` base, `uname` stubbed on the `PATH`); verified by those tests; makes true INS-1 to INS-9, INS-11, INS-H1,
+   INS-H2.
+3. [ ] Release: `scripts/package_release.rs` (rust-script: the archive of INS-10 and its `.sha256` from a built
+   binary) with `scripts/test_package_release.rs`, and `.github/workflows/release.yml`: on a tag `v*` build the three
+   targets on native runners, run `retrodoc --version`, package, `gh release create` with the notes of the version's
+   `CHANGELOG.md` section; `workflow_dispatch` is a dry run uploading the archives as workflow artifacts, no release;
+   verified by `just test-skill-scripts` and `actionlint` when available; makes true INS-10.
+4. [ ] Docs: README install in one command (and from source), `docs/dev/commands.md` (what the tag push publishes,
+   the dry run), the size and build time measured; verified by `skill:update-docs`.
+
+## Decisions
+- Mode: autonomous
+- Base commit: c8a28e2c96416e97e123f6524518c57ddaeed4db
+- Targets: Linux x86_64 and aarch64 (musl, static), macOS arm64; no macOS Intel nor Windows.
+- Install: `install.sh` only, no `cargo binstall` metadata.
+- The workflow is tried first by its `workflow_dispatch` dry run, once `main` is pushed (no test release).
+- `repository` of `Cargo.toml` fixed to `https://github.com/Electron-libre/RetroDoc` in deliverable 2.
+
+## Deliverable 1: git2 without OpenSSL
+- done: `git2` built without its default features; `openssl-sys` and `libssh2-sys` leave the lock file.
+- checks: `just check` green; `cargo tree -i openssl-sys` finds nothing; a `x86_64-unknown-linux-musl` release build
+  (`LIBZ_SYS_STATIC=1`, else libz-sys links the host's dynamic zlib and the link fails) is `static-pie linked`, 60 MiB,
+  55 MiB stripped, 13 MiB gzipped, 31 s on top of the glibc build; it runs `init` and `scan` on a copy of the default
+  smoke repository.
+- red: none (no test: a build setting, checked by `cargo tree` and `ldd`).
+- not verified: the aarch64 and macOS builds (deliverable 3, on the runners).
+- Code review: no findings.
