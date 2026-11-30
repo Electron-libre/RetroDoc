@@ -11,8 +11,9 @@ use retrodoc_pipeline::Corrections;
 use super::force;
 use crate::commands::workspace::Workspace;
 
-/// Opens the repo, reads the human corrections (the estimate included), wipes the caches when asked (`force`, unless the run only `estimate`s), and walks
-/// it without the docs `generate` writes. Refuses a cache of another format first, the estimate
+/// Opens the repo, reads the human corrections (the estimate included), moves an older cache aside when
+/// asked (`force`, unless the run only `estimate`s; the results of the passes are removed later, once the
+/// token cap let the run start, CAP-5), and walks it without the docs `generate` writes. Refuses a cache of another format first, the estimate
 /// included (it would count the units of a run that is refused): an older one unless `force`
 /// rewrites it (a rerun would keep its saved units), a later or unreadable one always (CFV-4, CFV-5).
 pub(super) fn open_workspace(
@@ -31,7 +32,6 @@ pub(super) fn open_workspace(
     let corrections = super::corrections::load(&workspace.repo_root)?;
     if force && !estimate {
         force::set_aside_older(&workspace.repo_root)?;
-        force::clear_caches(&workspace.repo_root)?;
     }
     let mut ingest = workspace.ingest()?;
     ingest.existing_docs =

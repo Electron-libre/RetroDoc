@@ -59,6 +59,10 @@ call, reserving room for the calls in flight; reaching it stops the command thro
    `first_run_errors.rs`; makes true CAP-1, CAP-3, CAP-4, CAP-5, CAP-10, and CAP-7, CAP-11 (autonomous).
 3. [x] `chat` ends on the cap, `ui --ask` refuses each question with the error on the page; verified by
    `tests/chat.rs` and `tests/ui_ask.rs`; makes true CAP-9, CAP-12 (autonomous).
+4. [x] Fixes of the `high` review of the issue: the `--force` wipe after the check of CAP-5, a call past the cap
+   waits for the calls in flight, an answer of zero tokens gives no reserve, the gate closed after an answer without
+   usage, the pass of the refusal kept, the messages worded for the commands without the flag, the heartbeat under
+   the usage counter; verified by unit tests of `usage/cap.rs` and `tests/token_cap.rs`; amends CAP-5, CAP-6, CAP-8 (autonomous).
 
 ## Decisions
 - Mode: autonomous
@@ -128,5 +132,35 @@ red: CAP-H2, CAP-9: `assertion left == right failed` (the refusal printed for ea
 Code review: no findings
 
 not verified: none
+
+decisions needed: none
+
+## Deliverable 4: summary
+done: the fixes of the `high` review of `724d8d97..0ab00ad6` (8 findings).
+
+| finding | outcome |
+|---|---|
+| `generate --force` wiped the caches before the refusal of CAP-5 | fixed: `force::clear_caches` runs after the check (`open.rs` keeps the move of an older cache) |
+| a call past the cap refused while calls are in flight, a later call then dropped in flight | fixed: it waits, refused only with none in flight (CAP-6 amended) |
+| `ui --ask` kept sending calls after an answer without usage | fixed: the gate closes, every next call refused unsent (CAP-8 amended) |
+| an answer of zero tokens gave a reserve of zero | fixed: it gives none, the calls stay one at a time |
+| the error of CAP-4 could name the wrong pass | fixed: the pass is kept at the refusal (`refused_pass`) |
+| the messages named `--token-cap` for commands without it | fixed: worded by where the cap is set |
+| `ui --token-cap` without `--ask` accepted | not fixed: no LLM call to cap, the flag is harmless there |
+| calls held by the cap logged as a slow LLM | fixed: `UsageProvider` now wraps `HeartbeatProvider` |
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass (CAP accepted, CAP-5, CAP-6, CAP-8 amended) |
+| docs | `docs/crates/llm.md`, `docs/crates/render-mcp-cli.md`, `docs/ARCHITECTURE.md` (wrapper order) |
+| code review | no findings |
+
+red: CAP-4, CAP-5, CAP-6, CAP-8: `left: Some("features") right: None`, `Err(TokenCap { used: 6000, cap: 10000 })`, starts `[0ns, 10ms, 10ms]` instead of `[0ns, 10ms, 20ms]`, `left: 2 right: 1` calls sent after an answer without usage, `--force removed the saved results of a refused run`
+
+Code review: no findings
+
+not verified: no run against a real provider (DeepSeek, OpenRouter): the cap is proven against the fake server only.
 
 decisions needed: none

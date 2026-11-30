@@ -45,7 +45,7 @@ pub(super) fn explain(
             Some(LlmError::TokenCap { .. })
         )
     });
-    let Some(stopped) = tracker.last_pass().filter(|_| capped) else {
+    let Some(stopped) = tracker.refused_pass().filter(|_| capped) else {
         return error;
     };
     let entered: Vec<String> = tracker

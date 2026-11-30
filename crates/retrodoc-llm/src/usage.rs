@@ -190,8 +190,6 @@ struct Inner {
     current: Option<(usize, Instant)>,
     /// The token cap of the command, when it has one.
     gate: Option<cap::Gate>,
-    /// Index of the pass entered last, open or closed.
-    last: Option<usize>,
 }
 
 impl Inner {
@@ -202,6 +200,14 @@ impl Inner {
             .flat_map(|pass| pass.models.values())
             .map(|totals| totals.prompt_tokens + totals.completion_tokens)
             .sum()
+    }
+
+    /// The name of the open pass, [`UNLABELLED_PASS`] when none is.
+    fn current_pass(&self) -> String {
+        self.current.map_or_else(
+            || UNLABELLED_PASS.to_string(),
+            |(index, _)| self.passes[index].name.clone(),
+        )
     }
 
     fn close_current(&mut self, now: Instant) {
@@ -221,7 +227,6 @@ impl Inner {
                 self.passes.len() - 1
             });
         self.current = Some((index, now));
-        self.last = Some(index);
         index
     }
 }
@@ -268,18 +273,11 @@ impl UsageTracker {
         result
     }
 
-    /// The pass entered last, even closed since: the one a failed command stopped in.
-    #[must_use]
-    pub fn last_pass(&self) -> Option<String> {
-        let inner = self.lock();
-        inner.last.map(|index| inner.passes[index].name.clone())
-    }
-
     /// Counts one answered call in the current pass.
     pub fn record(&self, model: &str, usage: Option<Usage>) {
         let mut inner = self.lock();
         if let Some(gate) = inner.gate.as_mut() {
-            gate.answered(usage);
+            gate.answered(model, usage);
         }
         let index = match inner.current {
             Some((index, _)) => index,

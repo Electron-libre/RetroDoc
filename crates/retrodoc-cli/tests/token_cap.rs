@@ -196,3 +196,24 @@ fn a_cap_that_is_not_a_positive_integer_is_refused_before_any_call() {
     }
     assert!(llm.calls().is_empty(), "a call was made");
 }
+
+// spec: CAP-5
+#[test]
+fn a_forced_run_the_cap_refuses_keeps_the_saved_results() {
+    let llm = shop_llm();
+    let dir = support::repo(SHOP, &llm);
+    let output = generate(dir.path(), &[]);
+    assert!(output.status.success(), "{}", text(&output));
+    let features = dir.path().join(".retrodoc/cache/features.yaml");
+    assert!(features.is_file());
+
+    let output = generate(dir.path(), &["--force", "--token-cap", "1"]);
+
+    let all = text(&output);
+    assert!(!output.status.success(), "the run went on:\n{all}");
+    assert!(all.contains("low bound"), "{all}");
+    assert!(
+        features.is_file(),
+        "--force removed the saved results of a refused run"
+    );
+}

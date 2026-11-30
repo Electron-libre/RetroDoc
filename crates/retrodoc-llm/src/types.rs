@@ -206,13 +206,13 @@ pub enum LlmError {
     /// The next call would take the tokens of the command past its cap (CAP-2).
     #[error(
         "the token cap stopped the command: {used} tokens used, and the next call would pass the cap of {cap} \
-         (`--token-cap`, or `token_cap` in `[llm]` of `retrodoc.toml`)"
+         (set by `token_cap` in `[llm]` of `retrodoc.toml`, or by `--token-cap` on the commands that take it)"
     )]
     TokenCap { used: u64, cap: u64 },
     /// Under a cap, a server answered `model` without token counts (CAP-8).
     #[error(
-        "the server answering {model} reports no token counts, so the token cap cannot hold: remove \
-         `--token-cap` and `token_cap` in `[llm]` of `retrodoc.toml` to run on this server"
+        "the server answering {model} reports no token counts, so the token cap cannot hold: remove the cap \
+         (`token_cap` in `[llm]` of `retrodoc.toml`, and `--token-cap`) to run on this server"
     )]
     NoUsageUnderCap { model: String },
     #[error("network call to the LLM provider failed: {0}")]

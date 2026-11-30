@@ -149,6 +149,9 @@ async fn generate(
         return Ok(());
     }
     cap::refuse_past_estimate(config, tracker, estimate)?;
+    if force {
+        force::clear_caches(repo_root)?;
+    }
     // Before the first artifact, so a run stopped midway leaves it too (CFV-6).
     cache_format::record(repo_root).context("could not record the format of the cache")?;
     // The whole walk, before the budget: the only files a path of a saved artifact may read.

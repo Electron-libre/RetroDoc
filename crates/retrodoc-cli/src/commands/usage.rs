@@ -1,5 +1,6 @@
 //! Token accounting of the commands that call the LLM: the provider they
-//! share (heartbeat over the usage counter over `OpenRouter`) and the recap
+//! share (the usage counter over the heartbeat over `OpenRouter`, so a call
+//! the token cap holds back is not logged as a slow LLM) and the recap
 //! printed and saved when the command ends.
 
 use std::path::Path;
@@ -19,13 +20,13 @@ use retrodoc_pipeline::{InLanguage, WRITING_PASSES};
 pub fn provider(
     config: &LlmConfig,
     tracker: &UsageTracker,
-) -> anyhow::Result<HeartbeatProvider<UsageProvider<OpenRouterProvider>>> {
+) -> anyhow::Result<UsageProvider<HeartbeatProvider<OpenRouterProvider>>> {
     let inner =
         OpenRouterProvider::from_config(config).context("could not initialize the LLM provider")?;
-    Ok(HeartbeatProvider::new(UsageProvider::new(
-        inner,
+    Ok(UsageProvider::new(
+        HeartbeatProvider::new(inner),
         tracker.clone(),
-    )))
+    ))
 }
 
 /// The provider of every pass, sharing one when two passes have the same
