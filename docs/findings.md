@@ -1080,7 +1080,7 @@ cache counted.
   cases, about an eighth of the run's, were generated and paid for, then left out of the Markdown, as that bucket
   always is. The report lists their 16 files as undocumented code, and the web interface shows them with a broken
   link to their domain, as on linkwarden.
-  Replays of the domains pass alone on the frozen surface (106 resources, `issues/business_resource_left_uncategorized.md`):
+  Replays of the domains pass alone on the frozen surface (106 resources, `issues/done/business_resource_left_uncategorized.md`):
   5 answers, none cut, left 1, 0, 0, 1, 0 resources out (`category (label)` once), so the 11 came from the retry of
   the cut answer, not from the clustering as such. That answer ended mid-JSON, though not at the completion limit
   (no `finish_reason=length`, 3,426 characters under the 8,192-token cap): what cut it is not known. Since then a second call places the
@@ -1105,7 +1105,7 @@ cache counted.
 
 No stack broke the pipeline: the three runs finished with exit code 0, wrote docs a reader can follow, and their
 defects are the pipeline's, not a stack's (`issues/done/readme_of_any_case.md`,
-`issues/uncategorized_domain_in_the_web_ui.md`, `issues/business_resource_left_uncategorized.md`). The resolved
+`issues/uncategorized_domain_in_the_web_ui.md`, `issues/done/business_resource_left_uncategorized.md`). The resolved
 references of Ruby and Python were not needed to reach those figures. The stacks of the reference set of
 `specs/language-agnostic.md`, by evidence:
 
