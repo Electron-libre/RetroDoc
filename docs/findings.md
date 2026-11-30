@@ -1096,7 +1096,7 @@ cache counted.
 ### What the beta can announce
 
 No stack broke the pipeline: the three runs finished with exit code 0, wrote docs a reader can follow, and their
-defects are the pipeline's, not a stack's (`issues/readme_of_any_case.md`,
+defects are the pipeline's, not a stack's (`issues/done/readme_of_any_case.md`,
 `issues/uncategorized_domain_in_the_web_ui.md`, `issues/business_resource_left_uncategorized.md`). The resolved
 references of Ruby and Python were not needed to reach those figures. The stacks of the reference set of
 `specs/language-agnostic.md`, by evidence:

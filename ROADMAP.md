@@ -62,7 +62,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [first_run_without_the_repo](issues/done/first_run_without_the_repo.md)
   - [export_the_reviews_as_feedback](issues/done/export_the_reviews_as_feedback.md)
   - [beta_readme_and_feedback_channel](issues/done/beta_readme_and_feedback_channel.md)
-  - [readme_of_any_case](issues/readme_of_any_case.md)
+  - [readme_of_any_case](issues/done/readme_of_any_case.md)
   - [uncategorized_domain_in_the_web_ui](issues/uncategorized_domain_in_the_web_ui.md)
   - [business_resource_left_uncategorized](issues/business_resource_left_uncategorized.md)
   - [remote_images_in_the_web_ui](issues/remote_images_in_the_web_ui.md)
