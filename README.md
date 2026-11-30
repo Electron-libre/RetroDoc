@@ -170,8 +170,16 @@ rules pass on, the repository's own docs read:
 |---|---|---|---|---|
 | 95 to 700 | 95 to 453 | 0.3M to 2.3M | 27k to 172k | 2 to 11 minutes |
 
-Multiply the tokens in and out by the prices of your plan for the cost of a run (a share of the tokens in is
-usually billed at the cached price). `generate --estimate` gives the range for your repository before any call, and
+With the model `retrodoc init` writes for each provider, the same model under two names:
+
+| `init --provider` | Model | Cost of those runs | Source |
+|---|---|---|---|
+| `deepseek` | `deepseek-chat` | $0.09 to $0.61 | measured, prices of 2026-11-30, cached tokens counted |
+| `openrouter` (default) | `deepseek/deepseek-v4.1-flash` | about $0.03 to $0.22 | not measured through OpenRouter: the tokens above at its listed prices of 2026-11-30, no cache counted |
+
+Every benchmark and figure of this project ran on that model; another model is your choice in `retrodoc.toml`, at
+a quality and a cost not measured. For another plan, multiply the tokens in and out by its prices (a share of the
+tokens in is usually billed at the cached price). `generate --estimate` gives the range for your repository before any call, and
 the recap at the end gives what the run used, per pass. A rerun with nothing changed makes no call; a rerun after a
 change asks again only the units it touches. On a large application, `domains_from = "contexts"` documents it a
 bounded context at a time, each run within `--max-files` (see [Configuration](#configuration)). A slower local model

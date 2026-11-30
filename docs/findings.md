@@ -1134,3 +1134,20 @@ answered 404), a 402 (no empty account; both providers document one), macOS (no 
 
 The key is never printed; DeepSeek masks it in its own message (`****0000`). Still printed twice: a pipeline error of
 the LLM shows the provider's message once in its own line and once as its cause, as every LLM error did before.
+
+## 19. The model `init` writes for the beta (2026-11-30)
+
+`issues/default_model_for_the_beta.md`. Before, `init` wrote `anthropic/claude-sonnet-4.5` on OpenRouter, a model
+no measure ever ran on; every figure of the ledger since 2026-10-09 is `deepseek-chat` on the DeepSeek API.
+
+| Fact (2026-11-30) | Source |
+|---|---|
+| The DeepSeek API lists `deepseek-flash` (DeepSeek-V4.1-Flash, effort `high` by default) and `deepseek-v4-pro`, no longer `deepseek-chat`, which still answers as `deepseek-flash` | `GET /models` of the DeepSeek API, the served model of the runs |
+| Its OpenRouter id is `deepseek/deepseek-v4.1-flash`: $0.051/M in, $0.567/M out, structured outputs and tools | the public model list of OpenRouter |
+| The runs of section 17 cost $0.09 to $0.61 on the DeepSeek API; their tokens at the OpenRouter prices, no cache: about $0.03 to $0.22 | ledger, computed |
+| `anthropic/claude-sonnet-4.5` ($3/M in, $15/M out) would bill the largest of those runs about $9.5 | computed, not measured |
+
+Decision: `init --provider deepseek` writes `deepseek-chat`, the name of every measure; `init` (OpenRouter)
+writes `deepseek/deepseek-v4.1-flash`, the same model, not measured through OpenRouter's routing. Left open: the
+alias `deepseek-chat` may be retired (then `deepseek-flash`, whose default effort may think and spend more tokens:
+to measure first), and a run through OpenRouter to confirm its tokens and quality.

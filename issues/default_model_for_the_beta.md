@@ -45,9 +45,9 @@ default `anthropic/claude-sonnet-4.5` was never measured. Out of scope: a model 
 1. [x] `init --provider`: `init` writes the recommended model, provider and key variable of the named provider and
    prints the variable; a config with no `model` reads the model of its provider; verified by CLI tests of `init`
    and config tests; makes true SET-10, SET-11, SET-12, SET-H1, SET-H2 (spec `accepted`). (autonomous)
-2. [ ] Figures and docs: README (config block, cost of a typical run per provider from the ledger's tokens and the
+2. [x] Figures and docs: README (config block, cost of a typical run per provider from the ledger's tokens and the
    prices of 2026-11-30), `PRODUCT.md` (the hosted default no longer an open question), `docs/findings.md`;
-   verified by reading; makes true the Goal's "with its figures and typical token volume in the README".
+   verified by reading; makes true the Goal's "with its figures and typical token volume in the README". (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -81,5 +81,28 @@ Code review: 1 findings
 - `for_pass` resets `api_key_env` to `OPENROUTER_API_KEY` when a pass switches to `deepseek`: not a bug,
   `OpenRouterProvider::from_config` reads `DEEPSEEK_API_KEY` for `deepseek` when `api_key_env` is that default
   (`crates/retrodoc-llm/src/openrouter/mod.rs`); not fixed.
+
+decisions needed: none.
+
+## Summary of deliverable 2
+
+done: README "A typical run" gives the model `init` writes per provider and the cost of the measured runs (DeepSeek
+measured, OpenRouter computed from its listed prices); `PRODUCT.md` keeps only the local default open;
+`docs/findings.md` section 19 records the facts and the decision.
+
+| check | result |
+|---|---|
+| tests | pass (no code change) |
+| lint | pass |
+| specs | n/a |
+| docs | README, `PRODUCT.md`, `docs/findings.md` |
+| code review | no findings |
+
+red: none
+
+Code review: no findings
+
+not verified:
+- the OpenRouter cost range: computed, no run through OpenRouter (question 3 b).
 
 decisions needed: none.
