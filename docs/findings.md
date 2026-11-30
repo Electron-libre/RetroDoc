@@ -1088,3 +1088,22 @@ cache counted.
 - **The estimate was low on the entry points**: 56 calls against 20 at the high end (Go handler files are many and
   short); the run, 453 calls, stayed within its 177 to 1,743.
 - Two use case steps were dropped for naming no actor; a confidence answer was retried once.
+
+### What the beta can announce
+
+No stack broke the pipeline: the three runs finished with exit code 0, wrote docs a reader can follow, and their
+defects are the pipeline's, not a stack's (`issues/readme_of_any_case.md`,
+`issues/uncategorized_domain_in_the_web_ui.md`, `issues/business_resource_left_uncategorized.md`). The resolved
+references of Ruby and Python were not needed to reach those figures. The stacks of the reference set of
+`specs/language-agnostic.md`, by evidence:
+
+| Status | Stacks | Evidence |
+|---|---|---|
+| Supported: a real application measured end to end | Ruby (Rails), Python (Django), TypeScript (Next.js), Java (Spring Boot), Go (`net/http`) | the benchmark of linkding and Lobsters (§9, §16) and the smoke runs; the three runs above |
+| Tried: a minimal application through the whole pipeline with a fake LLM | JavaScript (Express), TypeScript (NestJS), Python (Flask, FastAPI), Kotlin (Spring Boot, Ktor), C# (ASP.NET Core), PHP (Laravel, Symfony), Rust (Axum, Actix), Swift (Vapor), Scala (Play) | `crates/retrodoc-cli/tests/reference_frameworks.rs` (LNG-9) |
+| Unsupported: no reader nor grammar, only the generic path | any other language (C and C++ have a grammar but no framework) | LNG-1: `generate` finishes, not measured on a real application |
+
+For the README of the beta: a run of an application of 100 to 700 source files took 95 to 453 calls, 0.3M to 2.3M
+tokens in and 27k to 172k tokens out, 2 to 11 minutes, with `deepseek-chat` at concurrency 4. The estimate held the
+whole run within its range on all three, but was low on the entry points of the Go and the TypeScript applications
+(56 and 52 calls against 20 and 37 at its high end).

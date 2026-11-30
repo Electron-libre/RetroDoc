@@ -53,10 +53,10 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
    pass, duration); makes true the Goal for this stack. (autonomous)
 2. [x] Application 2, spring-petclinic-rest (Java, Spring Boot): same steps, findings appended to §17. (autonomous)
 3. [x] Application 3, Miniflux (Go): same steps, findings appended to §17. (autonomous)
-4. [ ] Synthesis: the support statement (supported / tried / unsupported per stack of the reference set of
+4. [x] Synthesis: the support statement (supported / tried / unsupported per stack of the reference set of
    `specs/language-agnostic.md`) at the end of §17, one issue per defect worth fixing before the beta
    (`skill:create-issue`, milestone "A public beta"), the ledger's planned measures updated; verified by
-   `cardinal run check-issues` and `just check`.
+   `cardinal run check-issues` and `just check`. (autonomous)
 
 ## Decisions
 - Mode: autonomous (the paid runs still wait for the user's go after each estimate)
@@ -85,3 +85,13 @@ beta, and the support statement the beta README will take. No fix of RetroDoc he
 - Code review: no findings
 - not verified: as in deliverable 1.
 - decisions needed: none.
+
+## Deliverable 4 summary
+- done: the support statement and the figures for the beta README at the end of `docs/findings.md` §17; issues
+  `readme_of_any_case` (high), `uncategorized_domain_in_the_web_ui` (medium), `business_resource_left_uncategorized`
+  (medium), all in the milestone "A public beta"; the ledger's planned measures (G11).
+- red: none (a measure, no test).
+- Code review: no findings
+- not verified: none beyond deliverable 1.
+- decisions needed: none. Follow-ups for other issues (not edited here): `token_cap` may use the low entry points
+  estimate on Go and TypeScript; `default_model_for_the_beta` meets the two DeepSeek refusal warnings on every run.
