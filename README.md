@@ -193,8 +193,8 @@ takes longer: no full run of a benchmark application on a local model has finish
   next run resumes where it stopped. The cap counts the tokens the servers report: a call larger than every one
   before it can pass it by its excess.
 - **Resources left `uncategorized`**: when neither the domains call nor the placement call that follows it place some resources, their features and use
-  cases are generated, then left out of the Markdown; the debt report lists their files as undocumented code and the
-  web interface links them to a domain page that does not exist.
+  cases are generated, then left out of the docs, the web interface and the MCP answers included; the debt report
+  lists their files as undocumented code.
 - **A warning that the server refused the JSON schema** is expected with `deepseek-chat`: the run goes on with plain
   JSON answers, and `llm.structured_output = false` silences it.
 - **Only the author has run RetroDoc so far**, on Linux; the released binaries for macOS have not been tried on a

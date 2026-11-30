@@ -287,6 +287,9 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-124** (deterministic) Every page must show the RetroDoc logo then the name "RetroDoc" before the name of
   the application in its header and declare the RetroDoc logo as its icon, both served from `/assets/` as
   `image/svg+xml`.
+- **WEB-125** (deterministic) The features of the domain that gathers what no domain claimed (`uncategorized`),
+  their use cases and their business rules must be shown on no page and linked from none, as the Markdown docs leave
+  them out (EDM): no page of the interface links to a path it answers with the status 404.
 
 ## Scenarios
 
@@ -403,6 +406,9 @@ over browses its domains, features and use cases rather than reading the Markdow
   (`<ada@example.org>`), then it stays a `mailto:` link.
 - (WEB-123) Given a run with no reconciliation of the collected docs, then the links still resolve from the docs dir
   of the config.
+- (WEB-125) Given a run whose `uncategorized` domain holds a feature with a use case and a rule, then neither the
+  rules, actors, glossary, debt, files and code pages nor the search list them, and a crawl of every page from the
+  home page meets no 404; `/domains/uncategorized` answers 404 (WEB-25).
 
 ## Non-goals
 

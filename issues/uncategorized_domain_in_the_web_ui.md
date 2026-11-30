@@ -33,3 +33,43 @@ A public beta
 * `crates/retrodoc-web`, `crates/retrodoc-docs` (the read model), `crates/retrodoc-render` (how the bucket is left
   out), `docs/findings.md` §17.
 * The saved runs `beta_on_other_stacks-e1381bc-miniflux` and `-linkwarden` of the runs directory.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-11-30
+
+## Understanding
+The Markdown leaves the `uncategorized` bucket out on purpose (its features are generated but never documented:
+`placement.rs`, LOR, EDM); the read model keeps them, so the web pages list and link them. Leave the bucket's
+features, use cases and rules out of the read model at load, so every reader (web, MCP, ask, report) agrees with the
+Markdown; its code stays on the debt page as code no domain holds. Out of scope: giving the bucket a page.
+
+## Plan
+1. [x] Bucket left out of the read model: `GeneratedDocs::load_with_edits` drops the features of `uncategorized`,
+   their use cases and rules; verified by a web test that crawls every page of a run with a bucket and meets no 404
+   nor any bucket item, and a replay of the crawl on the saved Miniflux run; makes true WEB-125. (autonomous)
+
+## Decisions
+- Mode: autonomous
+- Base commit: f4f731ef8dc68258ebcaed6886f93157f1a64fc1
+- Rule: the bucket is left out of the web interface too (1 a).
+- The split of `specs/web-ui.md` (over its bounds, no Behaviour section) goes to an issue of its own (2 a):
+  `issues/split_the_web_ui_spec.md`.
+
+## Summary of deliverable 1
+- done: `GeneratedDocs::load_with_edits` drops the features of `uncategorized`, their use cases and rules; the
+  bucket's files stay on the debt page as code no domain holds.
+
+| check | result |
+|---|---|
+| tests | `cardinal run project-check` passes; new `crates/retrodoc-web/tests/uncategorized.rs` crawls every page |
+| lint | clippy pedantic clean |
+| specs | WEB-125 traced, `specs/web-ui.md` back to `accepted` |
+| docs | README (known limitation reworded), `docs/crates/docs.md`, doc comment of `load` |
+| replay | crawl of `retrodoc ui` on the saved Miniflux (2827 pages) and linkwarden (2877 pages) runs: no 404 (one each before) |
+
+- red: WEB-125: `/actors shows \`Night reader\`` (the actor of the bucket's use case)
+- not verified: the snapshots of the run history saved before this change still hold the bucket's features: the
+  history page shows them removed once, at the next run.
+- Code review: no findings
+- decisions needed: none

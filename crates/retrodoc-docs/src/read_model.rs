@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use retrodoc_core::artifacts::domains::UNCATEGORIZED_SLUG;
 use retrodoc_core::artifacts::{BehaviourCoverage, DomainMap, Glossary, Scope};
 use retrodoc_core::cache::format::{self as cache_format, FormatError};
 use retrodoc_core::model::{BusinessRule, Domain, Feature, RuleEvidence, UseCase};
@@ -210,7 +211,8 @@ impl GeneratedDocs {
 
     /// Reads what the last `generate` saved under `.retrodoc/cache/` plus the
     /// collected `docs`, with the edits of `.retrodoc/edits.json` shown over it (none, with a
-    /// warning, when the file can't be read). `None` before a first `generate` (no features saved);
+    /// warning, when the file can't be read), the features of the "uncategorized" bucket, their use
+    /// cases and rules left out as the Markdown leaves them out. `None` before a first `generate` (no features saved);
     /// use cases not saved yet count as none. The items are not reconciled with
     /// the docs: [`Self::reconciled`] does it.
     ///
@@ -234,13 +236,23 @@ impl GeneratedDocs {
         edits: Edits,
     ) -> Result<Option<Self>, FormatError> {
         cache_format::check(repo_root)?;
-        let Some(features) = retrodoc_core::artifacts::load_features(repo_root) else {
+        let Some(mut features) = retrodoc_core::artifacts::load_features(repo_root) else {
             return Ok(None);
         };
-        let use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
+        // The features of the bucket are never documented: the Markdown leaves them out, so do
+        // the readers of the docs, with their use cases and rules (WEB-125).
+        let bucket: Vec<String> = features
+            .iter()
+            .filter(|f| f.domain_slug == UNCATEGORIZED_SLUG)
+            .map(|f| f.slug.clone())
+            .collect();
+        features.retain(|f| f.domain_slug != UNCATEGORIZED_SLUG);
+        let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
+        use_cases.retain(|u| !bucket.contains(&u.feature_slug));
         let map = DomainMap::load(repo_root).unwrap_or_default();
         let glossary = Glossary::load(repo_root).unwrap_or_default();
-        let rules = retrodoc_core::artifacts::load_rules(repo_root).unwrap_or_default();
+        let mut rules = retrodoc_core::artifacts::load_rules(repo_root).unwrap_or_default();
+        rules.retain(|r| !bucket.iter().any(|s| r.belongs_to_feature(s)));
         let uncovered = Uncovered {
             reconciliation: None,
             no_domain: map.uncategorized_paths().cloned().collect(),
