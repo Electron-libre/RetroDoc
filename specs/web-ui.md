@@ -59,44 +59,24 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-36** (deterministic) withdrawn: moved to WCD-12 (`specs/web-code.md`).
 - **WEB-37** (deterministic) Every page must link to the files page.
 - **WEB-38** (deterministic) withdrawn: moved to WCD-13 (`specs/web-code.md`).
-- **WEB-39** (deterministic) Every page must show a search box that sends its query to `/search?q=<query>` on
-  submit, and as an `htmx` request while it is typed, 300 ms after the last change, the answer to a request still
-  running replaced by that of the last one.
-- **WEB-40** (deterministic) The search page must show the hits the index of `search_docs` returns for the query, by
-  the same relevance rule (DSR-1, DSR-2), at most 10, grouped by kind in the order domain, feature, use case, rule,
-  concept, collected doc, best first within a kind.
-- **WEB-41** (deterministic) Each hit must show its title, its confidence when it has one, and be a link to its page:
-  a domain, a feature or a use case to its page, a rule to its item on the page of its feature (`#rule-<slug>`), a concept to
-  `/glossary#<anchor of its name>`, a collected doc to `/docs/<path>`.
-- **WEB-42** (deterministic) With no hit, the search page must say the topic is not documented, give the number of
-  entries DSR-2 left out when there are any, and name the words of the query no entry has (DSR-4, DSR-5).
-- **WEB-43** (deterministic) A search request with the header `HX-Request` and without `HX-History-Restore-Request`
-  must be answered with the hits panel of WEB-109 alone, without the layout of the page, empty when the query holds
-  fewer than 2 characters once trimmed; any other with the full page, which shows the results of WEB-40 to WEB-42 in
-  its content.
+- **WEB-39** (deterministic) withdrawn: moved to WSR-1 (`specs/web-search.md`).
+- **WEB-40** (deterministic) withdrawn: moved to WSR-2 (`specs/web-search.md`).
+- **WEB-41** (deterministic) withdrawn: moved to WSR-3 (`specs/web-search.md`).
+- **WEB-42** (deterministic) withdrawn: moved to WSR-7 (`specs/web-search.md`).
+- **WEB-43** (deterministic) withdrawn: moved to WSR-8 (`specs/web-search.md`).
 - **WEB-44** (deterministic) Every page must link to the glossary page.
-- **WEB-45** (deterministic) The glossary page, `/glossary`, must list every concept of the glossary of the last run,
-  sorted by name ignoring case, each with its definition, under a heading whose anchor is `anchor` of its name.
-- **WEB-46** (deterministic) Each concept of the glossary page must list the use cases that use it, each a link to
-  its page: a use case uses a concept when one of its steps cites a file the
-  concept was read from, or when a business rule that applies to the use case names the concept.
+- **WEB-45** (deterministic) withdrawn: moved to WSR-5 (`specs/web-search.md`).
+- **WEB-46** (deterministic) withdrawn: moved to WSR-6 (`specs/web-search.md`).
 - **WEB-47** (deterministic) withdrawn: moved to WCD-8 (`specs/web-code.md`).
 - **WEB-48** (deterministic) withdrawn: moved to WCD-15 (`specs/web-code.md`).
 - **WEB-49** (deterministic) withdrawn: moved to WCD-16 (`specs/web-code.md`).
 - **WEB-50** (deterministic) withdrawn: moved to WCD-17 (`specs/web-code.md`).
 - **WEB-51** (deterministic) withdrawn: moved to WCD-18 (`specs/web-code.md`).
 - **WEB-52** (deterministic) Every page must link to the rules page and to the actors page.
-- **WEB-53** (deterministic) The rules page, `/rules`, must list every business rule of the last run, in the order of
-  the run, each with its statement, its kind, its confidence, its evidence as on the page of its feature (WCD-7), and
-  a link to its item on the page of its feature (`#rule-<slug>`) labelled with the feature and its domain.
-- **WEB-54** (deterministic) The rules page must keep only the rules of the kind `?kind=<kind>` (`validation`,
-  `permission`, `state_transition`, `limit`, `computation`), of the domain `?domain=<slug>` and of the feature
-  `?feature=<slug>`, each given, all of them when several are, and say no rule matches when none does.
-- **WEB-55** (deterministic) The rules page must show a form whose choices are the kinds, the domains and the
-  features of the run (each feature labelled with its domain), the ones of the query selected, in the shape of
-  WEB-107, that asks the page again with them.
-- **WEB-56** (deterministic) A rules request with the header `HX-Request` and without `HX-History-Restore-Request` must
-  be answered with the list of the rules alone, without the layout of the page; any other with the full page.
+- **WEB-53** (deterministic) withdrawn: moved to WRL-1 (`specs/web-rules.md`).
+- **WEB-54** (deterministic) withdrawn: moved to WRL-2 (`specs/web-rules.md`).
+- **WEB-55** (deterministic) withdrawn: moved to WRL-3 (`specs/web-rules.md`).
+- **WEB-56** (deterministic) withdrawn: moved to WRL-4 (`specs/web-rules.md`).
 - **WEB-57** (deterministic) withdrawn: moved to WAC-1 and WAC-6 (`specs/web-actors.md`).
 - **WEB-58** (deterministic) withdrawn: moved to WAC-3, the matrix dropped (WAC-8).
 - **WEB-59** (deterministic) withdrawn: moved to WAC-3.
@@ -166,27 +146,19 @@ over browses its domains, features and use cases rather than reading the Markdow
   its swap with the header `HX-Reswap` (WEB-105, WAK-40), and show any other error answer in a notice of the page
   that names its status, and its text when it is not HTML, leaving the form as it was; a request sent clears the
   errors of the form that sends it.
-- **WEB-107** (deterministic) The filter forms of the debt (DBT-10) and rules (WEB-55) pages must offer the kinds as
+- **WEB-107** (deterministic) The filter forms of the debt (DBT-10) and rules (WRL-3) pages must offer the kinds as
   a group of radio choices (`fieldset`), the first "All" with an empty value, the kind of the query checked, "All"
   when the query gives none or an empty one; the domains and the features as selects whose first choice "All" has
   an empty value. The form asks the page again on any change (`hx-trigger="change"`, its URL pushed), and its submit
   button is inside `<noscript>`.
 - **WEB-108** (deterministic) The list of the debt and rules pages, in the page and in the fragment of DBT-12 and
-  WEB-56, must say how many filters the query gives a non-empty value (`1 active filter`, `2 active filters`) with a
+  WRL-4, must say how many filters the query gives a non-empty value (`1 active filter`, `2 active filters`) with a
   link that resets them, to the page with no query; with no active filter it shows neither.
 
-- **WEB-109** (deterministic) The hits panel must list the hits of WEB-40 in its order, each with its title, the
-  name of its kind, its confidence when it has one and the link of WEB-41, then a link to the search page of the
-  query; with no hit, it says the topic is not documented, with the link to the search page.
-- **WEB-110** (deterministic) The search box must be a combobox: `role="combobox"`, `aria-autocomplete="list"`,
-  `aria-controls` naming the hits panel, `aria-expanded` true while the panel shows an answer; the panel a
-  `role="listbox"` whose hits and link to the search page are each a `role="option"` with an `id` of its own.
-- **WEB-111** (deterministic) On every page, the key `/` pressed outside a field (an input, a text area, a select,
-  an editable element) must put the focus in the search box and select its text, and not be typed.
-- **WEB-112** (deterministic) In the search box, the keys must drive the panel: the arrows Down and Up move its
-  active option (`aria-activedescendant`, `aria-selected`), from the last to the first and back; Enter follows the
-  link of the active option, and with none submits the box; Escape, and a click outside the box and the panel, close
-  the panel.
+- **WEB-109** (deterministic) withdrawn: moved to WSR-4 (`specs/web-search.md`).
+- **WEB-110** (deterministic) withdrawn: moved to WSR-9 (`specs/web-search.md`).
+- **WEB-111** (deterministic) withdrawn: moved to WSR-10 (`specs/web-search.md`).
+- **WEB-112** (deterministic) withdrawn: moved to WSR-11 (`specs/web-search.md`).
 
 - **WEB-113** (deterministic) withdrawn: moved to SFM-6 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-114** (deterministic) withdrawn: moved to SFM-2 (`specs/section-form.md`), one form to review and edit a section.
@@ -226,25 +198,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-24) Given a client whose `Accept-Encoding` does not name gzip, then the script, stored compressed, is refused
   with the status 406.
 
-- (WEB-40) Given an empty query, then the search page shows the box and no result, nor the not-documented answer.
-- (WEB-40) Given more than 10 hits, then the 10 best are shown: the same as `retrodoc search` with its default limit.
-- (WEB-41) Given a rule or a use case whose feature is not in the run (artifacts of an older run), then it is shown
-  without a link.
-- (WEB-10, WEB-42) Given a query `<script>`, then the words it names are shown as text.
-- (WEB-45) Given a repository with no glossary saved, then the page says no concept was found.
-- (WEB-46) Given a concept no use case uses, then it is listed with no use case.
-- (WEB-43) Given a repository with no run yet, then an `htmx` search gets a fragment that says to run `generate`.
-- (WEB-43) Given the query `a`, then an `htmx` search gets an empty answer, and a submit the search page.
-- (WEB-43, WEB-109) Given a box emptied, then the `htmx` search gets an empty answer and the panel closes.
-- (WEB-109) Given more than 10 hits, then the panel shows the 10 of the search page and its link to the full page.
-- (WEB-112) Given the last option active, when Down is pressed, then the first is active.
-- (WEB-111) Given the focus in the question field of the ask page, when `/` is pressed, then it is typed there.
-- (WEB-53) Given a rule whose feature is not in the run (artifacts of an older run), then it is listed without a link,
-  and no `?domain=` keeps it.
-- (WEB-53) Given a run with no business rule, then the page says none was found rather than that none matches.
-- (WEB-54) Given a filter whose value names no kind, domain or feature of the run, then no rule matches.
-- (WEB-54) Given an empty filter value (`?kind=`), then it filters nothing, as when it is absent.
-- (WEB-53) Given a repository with no run yet, then the rules page says to run `retrodoc generate`.
+- (WEB-10, WSR-7) Given a query `<script>`, then the words it names are shown as text.
 - (WEB-62) Given `name = "  "` under `[project]`, then the name is that of the repository's directory.
 - (WEB-63) Given a repository with no run yet, then the page that says to run `retrodoc generate` names the
   application too.
@@ -263,13 +217,8 @@ over browses its domains, features and use cases rather than reading the Markdow
 
 ## Non-goals
 
-- No synonym matching nor matching of a word being typed: the search, also as it is typed, is that of
-  `retrodoc search` (`specs/docs-search.md`); a word is matched once typed whole.
-- The delay of the search as it is typed is not adapted to the size of the run.
-- The glossary shows no attributes nor associations of a concept, and has no page per concept.
 - The diagram is drawn by the browser: whether `mermaid` succeeds on an LLM-written diagram is not required, only that
   its source stays in the page.
-- The rules page has no free-text filter: the search covers the rules (WEB-40).
 - No authentication nor several repositories: the server is for the local user (a hosted mode needs its own ADR).
 - No LLM call without `--ask` (ADR 0048, `specs/web-ask.md`): a review records a judgement and leaves the docs as they are; an edit (`specs/section-form.md`) is an overlay over the
   generated text, which the artifacts keep (`specs/section-edit.md`).

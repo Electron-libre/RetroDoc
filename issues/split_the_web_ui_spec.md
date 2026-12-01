@@ -68,8 +68,8 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
    (autonomous)
 3. [x] Same move for the code, files and collected docs pages (`specs/web-code.md`, WCD); verified by
    `cardinal run project-check`. (autonomous)
-4. [ ] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
-   (`specs/web-rules.md`, WRL); verified by `cardinal run project-check`.
+4. [x] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
+   (`specs/web-rules.md`, WRL); verified by `cardinal run project-check`. (autonomous)
 5. [ ] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
    layout, 1–3 happy paths cited by their tests; verified by `cardinal run project-check` (no warning left on
    `web-ui.md`: bounds, behaviour, happy path).
@@ -137,6 +137,26 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 | size | within the limit; no file over 800 lines |
 
 - red: WCD-H1, WCD-H2, WCD-H3: none, they trace behaviour the pages already have.
+- Code review: no findings.
+- not verified: none.
+- decisions needed: none.
+
+## Deliverable 4: search, glossary and rules (`specs/web-search.md`, WSR; `specs/web-rules.md`, WRL)
+
+- done: 11 requirements of the search and the glossary moved to `specs/web-search.md` (WSR-1 to WSR-6 Behaviour,
+  WSR-7 to WSR-11 Contract) and 4 of the rules page to `specs/web-rules.md` (WRL-1 to WRL-3 Behaviour, WRL-4
+  Contract), with their 16 scenarios and 4 non-goals, the WEB ids left `withdrawn: moved to ...`, their citations
+  retargeted; happy paths WSR-H1, WSR-H2 and WRL-H1 cited by the existing tests that drive those flows.
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass, `web-search.md` and `web-rules.md` accepted, every requirement and happy path traced |
+| docs | n/a: no doc names these ids |
+| size | 288 changed lines; no file over 800 lines |
+
+- red: WSR-H1, WSR-H2, WRL-H1: none, cited by existing tests of behaviour the pages already have.
 - Code review: no findings.
 - not verified: none.
 - decisions needed: none.

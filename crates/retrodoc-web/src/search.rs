@@ -74,7 +74,7 @@ pub struct HitRow {
     pub confidence: Option<Confidence>,
 }
 
-/// The fewest characters of a query searched as it is typed (WEB-43).
+/// The fewest characters of a query searched as it is typed (WSR-8).
 pub const PANEL_MIN_CHARS: usize = 2;
 
 /// Whether the panel answers `query`: it holds [`PANEL_MIN_CHARS`] once trimmed.

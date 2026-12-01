@@ -44,7 +44,7 @@ concepts and the actors they share.
 - **WHM-11** (deterministic) The map page, `/map`, must keep the source of a graph with a node per domain of the last
   run, labelled with its name and its numbers of features and use cases, and an edge between two domains that share
   a concept, labelled with the names of the concepts they share, the first 3 by name then the number of the others.
-  A domain uses a concept when one of the use cases of its features uses it (WEB-46).
+  A domain uses a concept when one of the use cases of its features uses it (WSR-6).
 - **WHM-12** (deterministic) The map of a domain, `/map/<domain>`, must keep the source of a graph with a node per
   feature of the domain, labelled with its name and its number of use cases, a node per human actor of their use
   cases with an edge to each feature it starts a use case of (solid) or only takes part in (dotted), and a node per

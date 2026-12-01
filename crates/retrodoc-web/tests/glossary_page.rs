@@ -171,7 +171,7 @@ async fn every_page_links_to_the_glossary() {
     }
 }
 
-// spec: WEB-45
+// spec: WSR-5
 #[tokio::test]
 async fn the_glossary_lists_every_concept_by_name_with_its_definition() {
     let repo = generated_repo();
@@ -185,7 +185,7 @@ async fn the_glossary_lists_every_concept_by_name_with_its_definition() {
     assert!(concept(&page, "Zone").contains("Where orders go"));
 }
 
-// spec: WEB-45
+// spec: WSR-5
 #[tokio::test]
 async fn a_repository_with_no_glossary_says_no_concept_was_found() {
     let repo = generated_repo();
@@ -194,7 +194,7 @@ async fn a_repository_with_no_glossary_says_no_concept_was_found() {
     assert!(page.contains("No concept"), "{page}");
 }
 
-// spec: WEB-46
+// spec: WSR-6, WSR-H2
 #[tokio::test]
 async fn each_concept_lists_the_use_cases_that_use_it() {
     let repo = generated_repo();
