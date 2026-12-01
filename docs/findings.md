@@ -1160,7 +1160,7 @@ writes `deepseek/deepseek-v4.1-flash`, the same model, not measured through Open
 alias `deepseek-chat` may be retired (then `deepseek-flash`, whose default effort may think and spend more tokens:
 to measure first), and a run through OpenRouter to confirm its tokens and quality.
 
-The effort of `deepseek-flash` (2026-12-01, `issues/deepseek_flash_before_the_alias_goes.md`): one structured call
+The effort of `deepseek-flash` (2026-12-01, `issues/done/deepseek_flash_before_the_alias_goes.md`): one structured call
 (a JSON object, temperature 0, the same 2 messages) under each name and effort on the DeepSeek API, under $0.01.
 
 | asked | `reasoning_effort` | prompt tokens | reasoning tokens | completion tokens | seconds |
