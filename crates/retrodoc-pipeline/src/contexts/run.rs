@@ -44,6 +44,24 @@ pub struct RunSlice {
     pub reads: BTreeMap<String, Vec<PathBuf>>,
 }
 
+impl RunSlice {
+    /// The contexts whose domain the docs publish after this run (`specs/featureless-domains.md`,
+    /// EDM-11): those of the run, the done ones, and the pending ones that hold a saved feature
+    /// (`with_features`, the domain slugs of `features.yaml`), whose features the run keeps. The
+    /// contexts of the run first, then the done ones, then the pending ones, each in the order of
+    /// the map.
+    #[must_use]
+    pub fn published<'a>(&self, with_features: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+        let saved: BTreeSet<&str> = with_features.into_iter().collect();
+        self.contexts
+            .iter()
+            .chain(&self.done)
+            .chain(self.pending.iter().filter(|s| saved.contains(s.as_str())))
+            .cloned()
+            .collect()
+    }
+}
+
 /// The hash of a context: its files, the files read for it, and their content.
 fn context_hash(repo_root: &Path, context: &ResolvedContext, read: &[PathBuf]) -> String {
     let mut files: Vec<&PathBuf> = context.files.iter().chain(read).collect();

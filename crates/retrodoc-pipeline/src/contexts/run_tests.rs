@@ -202,6 +202,44 @@ fn a_context_is_done_until_one_of_its_files_changes_and_a_done_one_is_skipped() 
     assert_eq!(changed.done, Vec::<String>::new());
 }
 
+// spec: EDM-11 (internal: a contexts run through the binary needs a fake LLM scripted for two contexts over every pass; `generate` saves the domains of these slugs)
+#[test]
+fn a_pending_context_with_saved_features_keeps_its_domain() {
+    let repo = repo();
+    for slug in ["contracts", "invoices"] {
+        mark_done(
+            repo.dir.path(),
+            &repo.map,
+            &repo.sources,
+            &repo.seeds,
+            &repo.roles,
+            slug,
+        )
+        .unwrap();
+    }
+    for file in [
+        "app/models/contract_part_2.rb",
+        "app/models/invoice_part_2.rb",
+    ] {
+        std::fs::write(repo.dir.path().join(file), "class changed\nend\n").unwrap();
+    }
+
+    let slice = plan(&repo, &[], 5).unwrap();
+    assert_eq!(slice.contexts, ["contracts"]);
+    assert_eq!(slice.pending, ["invoices", "users"]);
+
+    assert_eq!(
+        slice.published(["contracts", "invoices"]),
+        ["contracts", "invoices"],
+        "the edited context not taken keeps its domain, the one never documented gets none"
+    );
+    assert_eq!(
+        slice.published(["contracts"]),
+        ["contracts"],
+        "a pending context with no saved feature gets no domain"
+    );
+}
+
 #[test]
 fn a_file_read_for_a_context_but_outside_it_makes_it_pending_again_when_edited() {
     let repo = repo();
