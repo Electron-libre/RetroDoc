@@ -53,7 +53,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 - Why: only the author has run and read RetroDoc; the feedback of users outside the project is the next evidence the
   claims of `PRODUCT.md` need, and the testers pay their own LLM calls: RetroDoc gives tokens, each tester converts
   them with the prices of their own plan (ADR 0015).
-- State: in issues
+- State: done
 - Issues:
   - [beta_on_other_stacks](issues/done/beta_on_other_stacks.md)
   - [token_cap](issues/done/token_cap.md)
@@ -69,5 +69,5 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [pass_keeps_the_key_variable_of_its_provider](issues/done/pass_keeps_the_key_variable_of_its_provider.md)
   - [deepseek_flash_before_the_alias_goes](issues/done/deepseek_flash_before_the_alias_goes.md)
   - [readers_name_features_no_domain_publishes](issues/done/readers_name_features_no_domain_publishes.md)
-  - [pending_context_keeps_its_domain](issues/pending_context_keeps_its_domain.md)
+  - [pending_context_keeps_its_domain](issues/done/pending_context_keeps_its_domain.md)
   - [split_the_web_ui_spec](issues/done/split_the_web_ui_spec.md)
