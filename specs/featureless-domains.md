@@ -39,6 +39,10 @@ domain: no reader names a feature whose domain the docs don't publish.
 - **EDM-10** (deterministic) The debt view (`/debt` of `retrodoc ui`) must list the source files of a feature left
   out because `domains.yaml` lacks its domain, or is missing, among the files with no domain.
 
+- **EDM-11** (deterministic) A `generate` with `domains_from = "contexts"` must save in `domains.yaml` the domain
+  of every context of the map that holds a feature of `features.yaml`, a context neither done nor in the run
+  included, so that its features stay shown until a run documents the context again.
+
 ### Contract
 
 - **EDM-9** (deterministic) Loading the docs of a run whose `features.yaml` holds features of no published domain
@@ -61,6 +65,11 @@ domain: no reader names a feature whose domain the docs don't publish.
   with no domain, each once.
 - (EDM-7) Given a `domains.yaml` that lacks the domain of one feature (out of step with `features.yaml`), when the
   docs are read, then that feature, its use cases and rules are left out and the others are shown.
+- (EDM-11) Given the contexts `orders` and `riders`, both documented then a file of each edited, when `generate`
+  runs with a budget that takes `orders` only, then `domains.yaml` holds the domains `orders` and `riders`, and the
+  features of `riders` are still shown.
+- (EDM-11) Given a context of the map never documented, when a contexts run documents another one, then
+  `domains.yaml` holds no domain for it.
 - (EDM-8) Given a rule of a bucket feature listed in `keep_rules`, when the debt report is written, then it is
   listed neither as set aside nor as put back.
 
@@ -74,5 +83,7 @@ domain: no reader names a feature whose domain the docs don't publish.
   the next `retrodoc generate` writes the domains again.
 - The snapshots of the run history saved before EDM-7 keep the features of a domain `domains.yaml` lacked: the
   history page lists them removed once, against the first run saved after it.
+- Keeping the domain of a context the map no longer has (a map redone with `--force`): its features stay in
+  `features.yaml` and are left out by EDM-7 until a run documents their files again.
 - Moving a feature of an unpublished domain to another domain: it stays in `features.yaml` as the features pass
   wrote it.

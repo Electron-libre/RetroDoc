@@ -143,7 +143,7 @@ async fn document(
         .await?;
     // Read before the passes: a file edited during the run then reads as modified later.
     let source_hashes = retrodoc_pipeline::hash_paths(repo_root, &documented_files(repo));
-    let (in_run, everywhere) = domains(repo, &glossary, &entry_points);
+    let (in_run, everywhere) = domains(repo_root, repo, &glossary, &entry_points);
     everywhere
         .save(repo_root)
         .context("could not save the domains")?;
@@ -263,21 +263,18 @@ fn report_entries_by_context(
 }
 
 /// The domains of the contexts of this run, and those of every context documented so far (the
-/// ones the docs gather).
+/// ones the docs gather): a pending context whose features are saved keeps its domain, so that
+/// its docs stay shown until a run takes it again (`specs/featureless-domains.md`, EDM-11).
 fn domains(
+    repo_root: &Path,
     repo: &Repo<'_>,
     glossary: &Glossary,
     entry_points: &EntryPoints,
 ) -> (DomainMap, DomainMap) {
     let resolved = repo.map.resolve(repo.sources, repo.seeds);
     let slice = repo.slice;
-    let documented: Vec<String> = repo
-        .map
-        .contexts
-        .iter()
-        .map(|c| c.slug.clone())
-        .filter(|slug| slice.contexts.contains(slug) || slice.done.contains(slug))
-        .collect();
+    let saved = retrodoc_core::artifacts::load_features(repo_root).unwrap_or_default();
+    let documented = slice.published(saved.iter().map(|f| f.domain_slug.as_str()));
     let of = |slugs: &[String]| {
         retrodoc_pipeline::domains_from_contexts(
             &resolved,

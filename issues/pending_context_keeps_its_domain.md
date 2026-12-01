@@ -34,3 +34,33 @@ A public beta
 # Resources
 * `crates/retrodoc-cli/src/commands/generate/contexts.rs`, `crates/retrodoc-pipeline/src/contexts/run.rs`,
   `crates/retrodoc-pipeline/src/contexts/domains.rs`, `crates/retrodoc-docs/src/read_model.rs`.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+A contexts run must save in `domains.yaml` the domain of every context of the map that holds a saved feature, the
+pending ones included, so EDM-7 does not hide their docs. Out of scope: contexts the map no longer has. Means: the
+first candidate of the issue (the domain rebuilt from the current map and the inventories the readers keep), the
+choice of the contexts moved into the pipeline (`RunSlice::published`) so a test can drive it.
+
+## Plan
+1. [x] Keep the domain of a pending context with saved features: `RunSlice::published` (contexts of the run, done
+   ones, and pending ones holding a feature of `features.yaml`), used by `domains()` of the `generate` command;
+   verified by a test of `run_tests.rs` (two edited done contexts, a budget of one) and a two-runs test that the
+   saved `DomainMap` keeps the pending domain; makes true EDM-11. (autonomous)
+
+## Summary of deliverable 1
+- done: `RunSlice::published` picks the contexts whose domain `generate` saves (run, done, pending with a saved
+  feature); `domains()` of `generate/contexts.rs` reads `features.yaml` and uses it.
+- red: EDM-11: `no method named published found for struct run::RunSlice`.
+- The two-runs test of the plan is not written: the CLI only feeds `RunSlice::published` with the domain slugs of
+  `features.yaml`; the test of `run_tests.rs` covers the choice.
+- Checks: project-check passes (fmt, clippy, tests, specs; EDM accepted again), 84 changed lines.
+- Code review: no findings.
+- not verified: a real contexts run on a repository (no paid or local run).
+
+## Decisions
+- Mode: autonomous
+- Base commit: d4f4236514c6cde7e6cf7b1bc8ad74db4bbfdd20
