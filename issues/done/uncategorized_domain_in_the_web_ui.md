@@ -89,7 +89,7 @@ Markdown; its code stays on the debt page as code no domain holds. Out of scope:
 - Code review: 4 findings
   - history snapshots keep the bucket's sections (important): not fixed, stated as a non-goal of `specs/web-ui.md`:
     the snapshots record what earlier versions showed; rewriting them would falsify the history.
-  - coverage report still names bucket features (nit): moved to `issues/readers_name_features_no_domain_publishes.md`,
+  - coverage report still names bucket features (nit): moved to `issues/done/readers_name_features_no_domain_publishes.md`,
     README reworded.
   - crawl could skip the pages it claims (nit): fixed, the test asserts each page was reached.
   - features of a domain missing from `domains.yaml` link to a 404 (pre-existing): moved to the same issue; WEB-125

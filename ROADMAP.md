@@ -68,5 +68,6 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [remote_images_in_the_web_ui](issues/done/remote_images_in_the_web_ui.md)
   - [pass_keeps_the_key_variable_of_its_provider](issues/done/pass_keeps_the_key_variable_of_its_provider.md)
   - [deepseek_flash_before_the_alias_goes](issues/done/deepseek_flash_before_the_alias_goes.md)
-  - [readers_name_features_no_domain_publishes](issues/readers_name_features_no_domain_publishes.md)
+  - [readers_name_features_no_domain_publishes](issues/done/readers_name_features_no_domain_publishes.md)
+  - [pending_context_keeps_its_domain](issues/pending_context_keeps_its_domain.md)
   - [split_the_web_ui_spec](issues/done/split_the_web_ui_spec.md)

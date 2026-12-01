@@ -3,7 +3,7 @@
 //! into HTML pages (ADR 0039). Loaded once from what the last `generate` saved, the human edits
 //! applied over the sections (`specs/section-edit.md`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use retrodoc_core::artifacts::domains::UNCATEGORIZED_SLUG;
@@ -56,7 +56,8 @@ pub struct Uncovered {
     /// Where the items stand against the collected docs, from the saved verdicts (no LLM call);
     /// `None` when there is no collected doc to compare them with.
     pub reconciliation: Option<Reconciliation>,
-    /// Source files the clustering left in no domain.
+    /// Source files the clustering left in no domain, and those of the features left out for a
+    /// domain `domains.yaml` lacks (EDM-10).
     pub no_domain: Vec<PathBuf>,
     /// Source files the file budget left out, in path order.
     pub skipped: Vec<PathBuf>,
@@ -211,8 +212,9 @@ impl GeneratedDocs {
 
     /// Reads what the last `generate` saved under `.retrodoc/cache/` plus the
     /// collected `docs`, with the edits of `.retrodoc/edits.json` shown over it (none, with a
-    /// warning, when the file can't be read), the features of the "uncategorized" bucket, their use
-    /// cases and rules left out as the Markdown leaves them out. `None` before a first `generate` (no features saved);
+    /// warning, when the file can't be read), the features of no published domain (the
+    /// "uncategorized" bucket's, those of a domain `domains.yaml` lacks or of no `domains.yaml`),
+    /// their use cases and rules left out as the Markdown leaves them out. `None` before a first `generate` (no features saved);
     /// use cases not saved yet count as none. The items are not reconciled with
     /// the docs: [`Self::reconciled`] does it.
     ///
@@ -236,26 +238,51 @@ impl GeneratedDocs {
         edits: Edits,
     ) -> Result<Option<Self>, FormatError> {
         cache_format::check(repo_root)?;
-        let Some(mut features) = retrodoc_core::artifacts::load_features(repo_root) else {
+        let Some(features) = retrodoc_core::artifacts::load_features(repo_root) else {
             return Ok(None);
         };
-        // The features of the bucket are never documented: the Markdown leaves them out, so do
-        // the readers of the docs, with their use cases and rules (WEB-125).
-        let bucket: Vec<String> = features
-            .iter()
-            .filter(|f| f.domain_slug == UNCATEGORIZED_SLUG)
-            .map(|f| f.slug.clone())
-            .collect();
-        features.retain(|f| f.domain_slug != UNCATEGORIZED_SLUG);
-        let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
-        use_cases.retain(|u| !bucket.contains(&u.feature_slug));
+        // A feature is documented only under a published domain: the Markdown leaves the others
+        // out (the bucket's, those of a domain `domains.yaml` lacks), so do the readers of the
+        // docs, with their use cases and rules (WEB-125, EDM-7).
         let map = DomainMap::load(repo_root).unwrap_or_default();
+        let (features, left_out): (Vec<Feature>, Vec<Feature>) = features
+            .into_iter()
+            .partition(|f| map.without_uncategorized().any(|d| d.slug == f.domain_slug));
+        let unpublished = left_out
+            .iter()
+            .filter(|f| f.domain_slug != UNCATEGORIZED_SLUG)
+            .count();
+        if unpublished > 0 {
+            static WARNED: std::sync::Once = std::sync::Once::new();
+            WARNED.call_once(|| {
+                tracing::warn!(
+                    "{unpublished} feature(s) belong to no published domain of `domains.yaml`: they \
+                     are left out of the docs until a `retrodoc generate` writes their domain (EDM-9)"
+                );
+            });
+        }
+        // Their files are code no published domain holds (EDM-10).
+        let mut no_domain: Vec<PathBuf> = map.uncategorized_paths().cloned().collect();
+        let mut seen: HashSet<PathBuf> = no_domain.iter().cloned().collect();
+        for path in left_out.iter().flat_map(|f| &f.source_paths) {
+            if seen.insert(PathBuf::from(path)) {
+                no_domain.push(PathBuf::from(path));
+            }
+        }
+        let left_out: HashSet<String> = left_out.into_iter().map(|f| f.slug).collect();
+        let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
+        use_cases.retain(|u| !left_out.contains(&u.feature_slug));
         let glossary = Glossary::load(repo_root).unwrap_or_default();
         let mut rules = retrodoc_core::artifacts::load_rules(repo_root).unwrap_or_default();
-        rules.retain(|r| !bucket.iter().any(|s| r.belongs_to_feature(s)));
+        // A rule is `<feature-slug>-<n>`.
+        rules.retain(|r| {
+            !r.slug
+                .rsplit_once('-')
+                .is_some_and(|(f, _)| left_out.contains(f) && r.belongs_to_feature(f))
+        });
         let uncovered = Uncovered {
             reconciliation: None,
-            no_domain: map.uncategorized_paths().cloned().collect(),
+            no_domain,
             skipped: Scope::load(repo_root)
                 .map(|s| s.skipped)
                 .unwrap_or_default(),

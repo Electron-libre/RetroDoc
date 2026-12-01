@@ -566,7 +566,7 @@ async fn an_actor_of_a_use_case_whose_feature_is_not_in_the_run_is_left_out() {
 
 // spec: WAC-3
 #[tokio::test]
-async fn a_domain_the_run_does_not_list_is_named_without_a_link() {
+async fn a_feature_of_a_domain_the_run_does_not_list_is_not_shown() {
     let repo = generated_repo();
     DomainMap {
         domains: vec![DomainCluster {
@@ -578,12 +578,8 @@ async fn a_domain_the_run_does_not_list_is_named_without_a_link() {
     .save(repo.path())
     .unwrap();
     let clerk = actor(repo.path(), "actor-clerk").await;
-    assert!(
-        text(&clerk).contains("shipping 1 feature · 1 use case"),
-        "{clerk}"
-    );
-    assert!(!clerk.contains("href=\"/domains/shipping\""), "{clerk}");
-    assert!(clerk.contains(SHIP), "{clerk}");
+    assert!(!text(&clerk).contains("shipping"), "{clerk}");
+    assert!(!clerk.contains(SHIP), "{clerk}");
 }
 
 // spec: WAC-7

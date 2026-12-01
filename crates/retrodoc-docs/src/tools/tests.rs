@@ -329,17 +329,7 @@ fn the_saved_artifacts_are_loaded_and_navigable() {
         &[use_case("pay-by-card", "pay-invoice", "Pay by card", "x")],
     )
     .unwrap();
-    DomainMap {
-        domains: vec![retrodoc_core::artifacts::DomainCluster {
-            slug: "billing".into(),
-            name: "Billing".into(),
-            description: "Invoices".into(),
-            paths: vec![],
-            ..retrodoc_core::artifacts::DomainCluster::default()
-        }],
-    }
-    .save(dir.path())
-    .unwrap();
+    save_billing_domain(dir.path());
 
     let docs = Docs::load(dir.path(), &[]).unwrap().unwrap();
     assert!(docs.get_domain("billing").contains("`billing/pay-invoice`"));
@@ -672,9 +662,11 @@ fn the_saved_rules_are_loaded_with_the_docs() {
     )
     .unwrap();
     retrodoc_core::artifacts::save_rules(dir.path(), &rules()[..1]).unwrap();
+    save_billing_domain(dir.path());
     let docs = Docs::load(dir.path(), &[]).unwrap().unwrap();
     assert!(docs.get_feature("pay-invoice").contains("`pay-invoice-1`"));
-    assert_eq!(docs.index().len(), 2);
+    // The domain, the feature and its rule.
+    assert_eq!(docs.index().len(), 3);
 }
 
 /// `docs()` over a temporary repository whose `.retrodoc/reviews.json` holds `reviews` (JSON
@@ -1002,4 +994,20 @@ fn an_edit_that_changes_no_shown_field_gives_no_edit_line() {
         "{feature}"
     );
     assert!(!feature.contains("### Name"), "{feature}");
+}
+
+/// Saves the domain `billing` the features of the fixtures belong to: a feature of no published
+/// domain is not loaded (EDM-7).
+fn save_billing_domain(root: &std::path::Path) {
+    DomainMap {
+        domains: vec![retrodoc_core::artifacts::DomainCluster {
+            slug: "billing".into(),
+            name: "Billing".into(),
+            description: "Invoices".into(),
+            paths: vec![],
+            ..retrodoc_core::artifacts::DomainCluster::default()
+        }],
+    }
+    .save(root)
+    .unwrap();
 }
