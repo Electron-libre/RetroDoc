@@ -28,6 +28,9 @@ report and to the read model whatever the state of `domains.yaml`.
 # Specs
 * `specs/web-ui.md` (WEB-125), `specs/debt-view.md` or the spec of the coverage report.
 
+# Milestone
+A public beta
+
 # Resources
 * `crates/retrodoc-docs/src/read_model.rs`, `crates/retrodoc-docs/src/report.rs`, `crates/retrodoc-core/src/report/`,
   `crates/retrodoc-web/tests/uncategorized.rs` (the crawl to reuse).

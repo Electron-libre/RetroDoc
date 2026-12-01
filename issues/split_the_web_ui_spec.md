@@ -27,6 +27,9 @@ resolving from their old ids.
 # Specs
 * `specs/web-ui.md` and the new specs the cut creates.
 
+# Milestone
+A public beta
+
 # Resources
 * `specs/README.md` (format, bounds, moves), `specs/web-actors.md` (an earlier move), `.claude/skills/write-spec`.
 
