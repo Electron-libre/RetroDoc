@@ -45,7 +45,7 @@ struct Home<'a> {
 }
 
 /// The primary button of the home page: the debt while it has items, else the map; none with no
-/// domain, whose empty state says what to run (WEB-116).
+/// domain, whose empty state says what to run (WHM-5).
 struct MainAction {
     href: &'static str,
     label: String,

@@ -102,7 +102,7 @@ fn opening(form: &str) -> &str {
 }
 
 /// Asserts that `form` holds an indicator saying `text`, that `htmx` shows while it is sent: the
-/// form's, or that of its search box, which sends as it is typed (WEB-39).
+/// form's, or that of its search box, which sends as it is typed (WSR-1).
 fn assert_indicator(form: &str, text: &str) {
     let search_box = form
         .find("<input type=\"search\"")

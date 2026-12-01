@@ -291,7 +291,7 @@ fn assert_in_order(text: &str, parts: &[&str]) {
     }
 }
 
-// spec: WEB-15, WEB-18
+// spec: WIT-1, WIT-11
 #[tokio::test]
 async fn the_domain_page_shows_its_sections_in_the_order_of_the_markdown_page() {
     let repo = generated_repo();
@@ -322,7 +322,7 @@ async fn the_domain_page_shows_its_sections_in_the_order_of_the_markdown_page() 
     assert!(!main_of(&page).contains("Feature assign-rider"), "{page}");
 }
 
-// spec: WEB-15
+// spec: WIT-1
 #[tokio::test]
 async fn a_domain_with_no_back_office_feature_has_no_technical_section() {
     let repo = generated_repo();
@@ -333,7 +333,7 @@ async fn a_domain_with_no_back_office_feature_has_no_technical_section() {
     assert!(!page.contains("<h2>Existing documentation</h2>"), "{page}");
 }
 
-// spec: WEB-19
+// spec: WIT-4
 #[tokio::test]
 async fn the_domain_page_has_a_breadcrumb_to_the_home_page() {
     let repo = generated_repo();
@@ -343,7 +343,7 @@ async fn the_domain_page_has_a_breadcrumb_to_the_home_page() {
     assert_in_order(crumbs, &["href=\"/\"", "Billing"]);
 }
 
-// spec: WEB-23
+// spec: WIT-15
 #[tokio::test]
 async fn the_existing_docs_are_links_to_their_section_with_what_they_state_otherwise() {
     let repo = generated_repo();
@@ -362,7 +362,7 @@ async fn the_existing_docs_are_links_to_their_section_with_what_they_state_other
     );
 }
 
-// spec: WEB-25
+// spec: WIT-16
 #[tokio::test]
 async fn an_unknown_domain_is_the_not_found_page() {
     let repo = generated_repo();
@@ -371,7 +371,7 @@ async fn an_unknown_domain_is_the_not_found_page() {
     assert!(page.contains("<h1>Not found</h1>"), "{page}");
 }
 
-// spec: WEB-16, WEB-18
+// spec: WIT-2, WIT-11
 #[tokio::test]
 async fn the_feature_page_shows_its_sections_in_the_order_of_the_markdown_page() {
     let repo = generated_repo();
@@ -413,7 +413,7 @@ async fn the_feature_page_shows_its_sections_in_the_order_of_the_markdown_page()
     assert!(!main_of(&page).contains("back-office"), "{page}");
 }
 
-// spec: WEB-16
+// spec: WIT-2
 #[tokio::test]
 async fn a_feature_with_no_use_case_says_none_could_be_derived() {
     let repo = generated_repo();
@@ -424,7 +424,7 @@ async fn a_feature_with_no_use_case_says_none_could_be_derived() {
     );
 }
 
-// spec: WEB-19
+// spec: WIT-4
 #[tokio::test]
 async fn the_feature_page_has_a_breadcrumb_to_its_domain() {
     let repo = generated_repo();
@@ -449,7 +449,7 @@ fn sequence(page: &str) -> &str {
     })
 }
 
-// spec: WEB-68
+// spec: WIT-5
 #[tokio::test]
 async fn a_use_case_links_to_the_previous_and_next_use_cases_of_its_feature() {
     let repo = generated_repo();
@@ -472,7 +472,7 @@ async fn a_use_case_links_to_the_previous_and_next_use_cases_of_its_feature() {
     );
 }
 
-// spec: WEB-68
+// spec: WIT-5
 #[tokio::test]
 async fn the_single_use_case_of_a_feature_has_neither_previous_nor_next() {
     let repo = generated_repo();
@@ -480,7 +480,7 @@ async fn the_single_use_case_of_a_feature_has_neither_previous_nor_next() {
     assert_eq!(sequence(&page), "", "{page}");
 }
 
-// spec: WEB-20
+// spec: WIT-12
 #[tokio::test]
 async fn a_feature_citing_a_file_changed_since_the_run_is_flagged_stale_with_the_file() {
     let repo = generated_repo();
@@ -492,7 +492,7 @@ async fn a_feature_citing_a_file_changed_since_the_run_is_flagged_stale_with_the
     assert!(!flag.contains("app/invoice.rb"), "{flag}");
 }
 
-// spec: WEB-20
+// spec: WIT-12
 #[tokio::test]
 async fn a_cited_file_with_no_recorded_hash_does_not_flag_the_feature() {
     let repo = generated_repo();
@@ -502,7 +502,7 @@ async fn a_cited_file_with_no_recorded_hash_does_not_flag_the_feature() {
     assert!(!page.contains("badge stale"), "{page}");
 }
 
-// spec: WEB-21
+// spec: WIT-13
 #[tokio::test]
 async fn a_back_office_feature_is_flagged_on_its_page() {
     let repo = generated_repo();
@@ -522,7 +522,7 @@ async fn a_back_office_feature_is_flagged_on_its_page() {
     );
 }
 
-// spec: WEB-25
+// spec: WIT-16
 #[tokio::test]
 async fn a_feature_asked_under_another_domain_or_unknown_is_the_not_found_page() {
     let repo = generated_repo();
@@ -548,7 +548,7 @@ fn saved_use_case(root: &Path, slug: &str) -> UseCase {
 
 const PAY_BY_CARD: &str = "/domains/billing/pay-invoice/pay-by-card";
 
-// spec: WEB-17, WEB-18
+// spec: WIT-3, WIT-11
 #[tokio::test]
 async fn the_use_case_page_shows_its_sections_in_the_order_of_the_markdown_page() {
     let repo = generated_repo();
@@ -592,7 +592,7 @@ async fn the_use_case_page_shows_its_sections_in_the_order_of_the_markdown_page(
     assert!(!page.contains("unbacked"), "{page}");
 }
 
-// spec: WEB-17
+// spec: WIT-3
 #[tokio::test]
 async fn a_use_case_with_no_narrative_shows_its_steps_without_a_narrative_section() {
     let repo = generated_repo();
@@ -606,7 +606,7 @@ async fn a_use_case_with_no_narrative_shows_its_steps_without_a_narrative_sectio
     assert_in_order(main_of(&page), &["<h2>Steps</h2>", "Submits the card"]);
 }
 
-// spec: WEB-19
+// spec: WIT-4
 #[tokio::test]
 async fn the_use_case_page_has_a_breadcrumb_to_its_domain_and_feature() {
     let repo = generated_repo();
@@ -625,7 +625,7 @@ async fn the_use_case_page_has_a_breadcrumb_to_its_domain_and_feature() {
     );
 }
 
-// spec: WEB-20
+// spec: WIT-12
 #[tokio::test]
 async fn a_use_case_citing_a_file_changed_since_the_run_is_flagged_stale_with_the_file() {
     let repo = generated_repo();
@@ -638,7 +638,7 @@ async fn a_use_case_citing_a_file_changed_since_the_run_is_flagged_stale_with_th
     assert!(!flag.contains("app/invoice.rb"), "{flag}");
 }
 
-// spec: WEB-22
+// spec: WIT-14
 #[tokio::test]
 async fn a_narrative_judged_unsupported_is_flagged_unbacked_with_the_rationale() {
     let repo = generated_repo();
@@ -727,7 +727,7 @@ async fn the_source_of_a_diagram_is_escaped() {
     assert!(page.contains("&#60;/pre&#62;&#60;script&#62;"), "{page}");
 }
 
-// spec: WEB-25
+// spec: WIT-16
 #[tokio::test]
 async fn a_use_case_unknown_or_asked_under_another_feature_is_the_not_found_page() {
     let repo = generated_repo();
@@ -742,7 +742,7 @@ async fn a_use_case_unknown_or_asked_under_another_feature_is_the_not_found_page
     }
 }
 
-// spec: WEB-18
+// spec: WIT-11
 #[tokio::test]
 async fn a_rule_is_shown_with_the_rationale_of_its_confidence() {
     let repo = generated_repo();
@@ -763,7 +763,7 @@ async fn a_rule_is_shown_with_the_rationale_of_its_confidence() {
     }
 }
 
-// spec: WEB-23
+// spec: WIT-15
 #[tokio::test]
 async fn the_path_of_a_doc_link_is_encoded() {
     let repo = generated_repo();
@@ -920,7 +920,7 @@ async fn the_pages_of_the_items_and_of_reference_are_in_french() {
     }
 }
 
-// spec: WEB-118
+// spec: WIT-8
 #[tokio::test]
 async fn the_narrative_of_a_use_case_is_rendered_as_markdown_its_raw_html_as_text() {
     let repo = generated_repo();
@@ -942,6 +942,6 @@ async fn the_narrative_of_a_use_case_is_rendered_as_markdown_its_raw_html_as_tex
         "{narrative}"
     );
     assert!(!narrative.contains("javascript:"), "{narrative}");
-    // No collected doc at the path it resolves to (WEB-123).
+    // No collected doc at the path it resolves to (WIT-27).
     assert!(narrative.contains(" the guide</p>"), "{narrative}");
 }

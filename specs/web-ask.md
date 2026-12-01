@@ -30,8 +30,8 @@ leaving the browser; without `--ask` the interface calls no LLM (ADR 0048).
 - **WAK-8** (deterministic) The page `/ask` must show the exchanges of the session, oldest first, each with its
   question, then the text of its answer, then its sources, then its warnings.
 - **WAK-9** (deterministic) The text of an answer must be rendered from its Markdown as a collected doc is, its raw
-  HTML shown as text (WEB-49) and a link with a scheme other than `http`, `https` or `mailto` shown as its text alone
-  (WEB-50).
+  HTML shown as text (WCD-16) and a link with a scheme other than `http`, `https` or `mailto` shown as its text alone
+  (WCD-17).
 - **WAK-10** (deterministic) Each source of an answer must be labelled with its kind and id, and be a link to its
   page: a domain to `/domains/<domain>`, a feature to `/domains/<domain>/<feature>`, a use case to
   `/domains/<domain>/<feature>/<use case>`, a file to `/code/<path>`.
@@ -66,7 +66,7 @@ leaving the browser; without `--ask` the interface calls no LLM (ADR 0048).
   must start no session: the page shows no exchange and sets no cookie.
 - **WAK-26** (deterministic) While a question of a session runs, the page `/ask` of that session must be answered
   without waiting for the model.
-- **WAK-27** (deterministic) A file source must link to `/code/<path>` with its path percent-encoded as WEB-23 encodes
+- **WAK-27** (deterministic) A file source must link to `/code/<path>` with its path percent-encoded as WIT-15 encodes
   the path of a doc.
 - **WAK-28** (deterministic) A second interrupt must stop `retrodoc ui` at once, a question in flight dropped, with
   the recap of WAK-23.

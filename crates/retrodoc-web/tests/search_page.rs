@@ -153,7 +153,7 @@ fn hit<'a>(results: &'a str, href: &str) -> &'a str {
     &rest[..rest.find("</li>").unwrap()]
 }
 
-// spec: WEB-39
+// spec: WSR-1
 #[tokio::test]
 async fn every_page_shows_a_search_box_sending_to_the_search_page() {
     let repo = generated_repo();
@@ -181,7 +181,7 @@ async fn every_page_shows_a_search_box_sending_to_the_search_page() {
     }
 }
 
-// spec: WEB-40
+// spec: WSR-2
 #[tokio::test]
 async fn the_hits_are_grouped_by_kind_in_a_fixed_order() {
     let repo = generated_repo();
@@ -218,7 +218,7 @@ async fn the_hits_are_grouped_by_kind_in_a_fixed_order() {
     }
 }
 
-// spec: WEB-40
+// spec: WSR-2
 #[tokio::test]
 async fn the_hits_are_those_of_the_index_up_to_its_limit() {
     let repo = generated_repo();
@@ -241,7 +241,7 @@ async fn the_hits_are_those_of_the_index_up_to_its_limit() {
     }
 }
 
-// spec: WEB-41
+// spec: WSR-3
 #[tokio::test]
 async fn each_hit_shows_its_title_and_confidence_with_a_link() {
     let repo = generated_repo();
@@ -258,7 +258,7 @@ async fn each_hit_shows_its_title_and_confidence_with_a_link() {
     assert!(hit(found, "/docs/docs/invoice%20fees.md").contains(">Invoice fees</a>"));
 }
 
-// spec: WEB-42
+// spec: WSR-7
 #[tokio::test]
 async fn no_hit_says_not_documented_with_the_words_no_entry_has() {
     let repo = generated_repo();
@@ -279,7 +279,7 @@ async fn no_hit_says_not_documented_with_the_words_no_entry_has() {
     assert!(!found.contains("<li"), "{found}");
 }
 
-// spec: WEB-42
+// spec: WSR-7
 #[tokio::test]
 async fn the_words_of_the_query_are_shown_as_text() {
     let repo = generated_repo();
@@ -288,7 +288,7 @@ async fn the_words_of_the_query_are_shown_as_text() {
     assert!(results(&page).contains("Not documented"), "{page}");
 }
 
-// spec: WEB-40
+// spec: WSR-2
 #[tokio::test]
 async fn an_empty_query_shows_no_result() {
     let repo = generated_repo();
@@ -303,7 +303,7 @@ async fn an_empty_query_shows_no_result() {
     }
 }
 
-// spec: WEB-43
+// spec: WSR-8
 #[tokio::test]
 async fn an_htmx_request_gets_the_panel_alone() {
     let repo = generated_repo();
@@ -319,7 +319,7 @@ async fn an_htmx_request_gets_the_panel_alone() {
     assert!(page.contains("<html"), "{page}");
 }
 
-// spec: WEB-43
+// spec: WSR-8
 #[tokio::test]
 async fn an_htmx_query_under_two_characters_gets_an_empty_answer() {
     let repo = generated_repo();
@@ -332,7 +332,7 @@ async fn an_htmx_query_under_two_characters_gets_an_empty_answer() {
     assert!(page.contains("<section class=\"results\""), "{page}");
 }
 
-// spec: WEB-109
+// spec: WSR-4, WSR-H1
 #[tokio::test]
 async fn the_panel_lists_each_hit_with_its_kind_then_the_search_page() {
     let repo = generated_repo();
@@ -368,7 +368,7 @@ async fn the_panel_lists_each_hit_with_its_kind_then_the_search_page() {
     assert!(all.contains(" href=\"/search?q=invoice\""), "{all}");
 }
 
-// spec: WEB-109
+// spec: WSR-4
 #[tokio::test]
 async fn the_panel_shows_the_hits_of_the_search_page() {
     let repo = generated_repo();
@@ -391,7 +391,7 @@ async fn the_panel_shows_the_hits_of_the_search_page() {
     );
 }
 
-// spec: WEB-109
+// spec: WSR-4
 #[tokio::test]
 async fn the_panel_with_no_hit_says_not_documented() {
     let repo = generated_repo();
@@ -406,7 +406,7 @@ async fn the_panel_with_no_hit_says_not_documented() {
     );
 }
 
-// spec: WEB-43
+// spec: WSR-8
 #[tokio::test]
 async fn an_htmx_history_restore_gets_the_full_search_page() {
     let repo = generated_repo();
@@ -429,7 +429,7 @@ async fn an_htmx_history_restore_gets_the_full_search_page() {
     assert!(page.contains("<html"), "{page}");
 }
 
-// spec: WEB-41
+// spec: WSR-3
 #[tokio::test]
 async fn a_rule_whose_feature_is_not_in_the_run_has_no_link() {
     let repo = generated_repo();
@@ -451,7 +451,7 @@ async fn a_rule_whose_feature_is_not_in_the_run_has_no_link() {
     assert!(found.contains("<li>A refund is approved</li>"), "{found}");
 }
 
-// spec: WEB-43
+// spec: WSR-8
 #[tokio::test]
 async fn the_search_page_shows_its_results_in_its_content() {
     let repo = generated_repo();
@@ -469,7 +469,7 @@ async fn the_search_page_shows_its_results_in_its_content() {
     );
 }
 
-// spec: WEB-43
+// spec: WSR-8
 #[tokio::test]
 async fn an_htmx_search_with_no_run_gets_a_fragment() {
     let response = retrodoc_web::router(
@@ -501,7 +501,7 @@ async fn an_htmx_search_with_no_run_gets_a_fragment() {
     );
 }
 
-// spec: WEB-110
+// spec: WSR-9
 #[tokio::test]
 async fn the_answer_with_no_hit_is_an_option_the_arrows_skip() {
     let repo = generated_repo();
@@ -519,7 +519,7 @@ async fn the_answer_with_no_hit_is_an_option_the_arrows_skip() {
     );
 }
 
-// spec: WEB-110
+// spec: WSR-9
 #[tokio::test]
 async fn the_search_box_is_a_combobox_over_the_panel() {
     let repo = generated_repo();
@@ -556,7 +556,7 @@ async fn the_search_box_is_a_combobox_over_the_panel() {
     );
 }
 
-// spec: WEB-111, WEB-112 (internal: the keys run in the browser, the test reads what it is served)
+// spec: WSR-10, WSR-11 (internal: the keys run in the browser, the test reads what it is served)
 #[tokio::test]
 async fn the_keys_of_the_search_box_are_in_its_script() {
     let repo = generated_repo();

@@ -8,7 +8,7 @@ use axum::http::{Request, StatusCode};
 use retrodoc_core::artifacts::{DomainCluster, DomainMap};
 use retrodoc_core::model::{Feature, UseCase};
 use retrodoc_docs::edits::{self, Edit, Fields};
-use retrodoc_docs::reviews::{Section, SectionKind};
+use retrodoc_docs::reviews::{self, Section, SectionKind, Status};
 use retrodoc_docs::{ExistingDoc, GeneratedDocs};
 use retrodoc_render::DocLinks;
 use retrodoc_web::Project;
@@ -125,7 +125,7 @@ fn edit_block(page: &str) -> Option<&str> {
     Some(&page[start..end])
 }
 
-// spec: WEB-91
+// spec: WIT-7
 #[tokio::test]
 async fn the_page_of_an_edited_section_says_it_holds_a_human_edit() {
     let repo = generated_repo();
@@ -161,8 +161,40 @@ async fn the_page_of_an_edited_section_says_it_holds_a_human_edit() {
     assert_eq!(edit_block(&refund), None, "{refund}");
 }
 
-// spec: WEB-92
-// spec: WEB-118
+// spec: WIT-H2
+#[tokio::test]
+async fn the_page_of_a_use_case_shows_its_edit_then_its_review() {
+    let repo = generated_repo();
+    let root = repo.path();
+    let section = Section::new(SectionKind::UseCase, "pay-invoice/pay-by-card");
+    let fields = Fields {
+        narrative: Some("The clerk scans the card.".into()),
+        ..Fields::default()
+    };
+    edit(root, &section, fields);
+    let docs = GeneratedDocs::load(root, &[]).unwrap().unwrap();
+    reviews::record(root, &docs, &section, Status::Wrong, "Misses the refunds").unwrap();
+
+    let page = get(root, "/domains/billing/pay-invoice/pay-by-card").await;
+
+    let block = edit_block(&page).unwrap_or_else(|| panic!("no edit block in {page}"));
+    assert!(block.contains("Human edit"), "{block}");
+    assert!(block.contains("narrative"), "{block}");
+    assert!(block.contains("by Ada"), "{block}");
+    let start = page.find("<section class=\"review\"").expect(&page);
+    let review = &page[start..start + page[start..].find("</section>").unwrap()];
+    assert!(review.contains(">Wrong</span>"), "{review}");
+    assert!(review.contains("Misses the refunds"), "{review}");
+    assert!(review.contains("Ada"), "{review}");
+    assert!(
+        page.find("<section class=\"edit\"").unwrap() < start,
+        "the edit before the review: {page}"
+    );
+    assert!(page.contains("The clerk scans the card."), "{page}");
+}
+
+// spec: WIT-22
+// spec: WIT-8
 #[tokio::test]
 async fn an_outdated_edit_is_flagged_with_the_new_generated_text() {
     let repo = generated_repo();
@@ -275,7 +307,7 @@ async fn an_edit_from_another_site_is_refused() {
     assert_eq!(saved(root), Vec::new());
 }
 
-// spec: WEB-92
+// spec: WIT-22
 #[tokio::test]
 async fn the_generated_text_is_folded_under_an_edit_that_is_not_outdated() {
     let repo = generated_repo();
@@ -312,7 +344,7 @@ async fn the_generated_text_is_folded_under_an_edit_that_is_not_outdated() {
     assert!(block.contains("<dd>Pay the invoice</dd>"), "{block}");
 }
 
-// spec: WEB-100
+// spec: WIT-23
 #[tokio::test]
 async fn the_lists_mark_an_edited_section() {
     let repo = generated_repo();
@@ -392,7 +424,7 @@ fn preview_block(page: &str) -> Option<&str> {
     Some(&page[start..start + page[start..].find("</div>").unwrap()])
 }
 
-// spec: WEB-119
+// spec: WIT-24
 #[tokio::test]
 async fn the_form_of_a_use_case_previews_its_narrative_as_it_is_typed() {
     let repo = generated_repo();
@@ -435,7 +467,7 @@ async fn the_form_of_a_use_case_previews_its_narrative_as_it_is_typed() {
     }
 }
 
-// spec: WEB-120
+// spec: WIT-25
 #[tokio::test]
 async fn the_preview_renders_the_narrative_sent_and_writes_nothing() {
     let repo = generated_repo();
@@ -499,7 +531,7 @@ async fn the_back_button_asks_for_a_confirmation() {
     assert!(!button.contains("hx-post"), "{button}");
 }
 
-// spec: WEB-122
+// spec: WIT-26
 #[tokio::test]
 async fn the_headings_of_a_narrative_sit_under_its_section_with_no_id() {
     let repo = generated_repo();
@@ -551,7 +583,7 @@ async fn the_headings_of_a_narrative_sit_under_its_section_with_no_id() {
     assert!(!answer.body.contains(" id="), "{}", answer.body);
 }
 
-// spec: WEB-123
+// spec: WIT-27
 #[tokio::test]
 async fn a_relative_link_of_a_narrative_leads_to_the_collected_doc_it_resolves_to() {
     // The page of the use case: docs/functional/billing/use-cases/pay-invoice/pay-by-card.md.

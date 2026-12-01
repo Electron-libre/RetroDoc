@@ -38,7 +38,7 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
   section; an item of a rule, a folder or a section the run does not have offers none.
 - **SFM-8** (deterministic) The page of a section asked with `?saved=1` must show in its form a notice that says the
   section is saved (`role="status"`); another value of `saved`, or none, shows no notice, nor does a form whose
-  reviews cannot be read (WEB-87).
+  reviews cannot be read (WIT-19).
 
 - **SFM-17** (deterministic) The form of a section whose edit is outdated (SED-34, SED-35) must hold an unchecked
   checkbox `confirm` that says, in the language of the interface, that the edited text still holds over the new
@@ -127,10 +127,10 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
 - No lock across the two files: a save that fails writing the review after its edit keeps the edit (the two stores
   each write whole files, SED-12).
 - No form under `/edit`: the former path of the edit form serves no page; the preview of a narrative keeps its own
-  path (WEB-119, WEB-120).
+  path (WIT-24, WIT-25).
 - No authentication of the reviewer: the author of the review and of the edit is the `user.name` of the repository
   (REV-4, SED-6).
 - No word of an outdated review in the form, and of an outdated edit only its confirmation (SFM-17): the page shows
-  them above it (WEB-89, WEB-92).
+  them above it (WIT-20, WIT-22).
 - No mark of which field of an outdated edit is stale: the page shows the generated text beside each field the edit
-  changes (WEB-92).
+  changes (WIT-22).

@@ -25,7 +25,7 @@ it and no `generate` loses it.
   section (SED-23): the team decides whether to update or drop it.
 - **SED-38** (deterministic) The Markdown page of an edited domain, feature or use case must hold, on the line under
   its heading, the mark of its human edit: the fields it changes, its author when it has one and its date (SED-7), in
-  the docs language and in the words of its web page (WEB-91); a section with no edit, or whose edit changes no field
+  the docs language and in the words of its web page (WIT-7); a section with no edit, or whose edit changes no field
   the readers show (SED-33), holds none.
 - **SED-27** (deterministic) `retrodoc ui` must serve, from the first request after `.retrodoc/edits.json` changed,
   the pages and the search with the edits the file holds then, without a restart.
@@ -161,7 +161,7 @@ it and no `generate` loses it.
   both.
 - The form that writes an edit: `specs/section-form.md`.
 - No mark of an edit in the lists of sections of the Markdown (a domain's features, `llms.txt`), and no word of an
-  outdated edit there: the web page shows both (WEB-92, WEB-100).
+  outdated edit there: the web page shows both (WIT-22, WIT-23).
 - No merge of an outdated edit with the new generated text: the team rewrites or drops it, the new text written
   with the edit as guidance (`specs/human-corrections.md`).
 - No new verdict of the reconciliation on the edited text: an edit renames an item of the debt report, it does not

@@ -1,7 +1,7 @@
-// The search box as a combobox over its hits panel (specs/web-ui.md, WEB-110 to WEB-112): `/` puts
+// The search box as a combobox over its hits panel (specs/web-search.md, WSR-9 to WSR-11): `/` puts
 // the focus in the box from any page, outside a field; in the box, the arrows move the active hit,
 // Enter follows it (with none, the box is submitted to the search page), Escape and a click outside
-// close the panel. htmx fills the panel as the query is typed (WEB-39).
+// close the panel. htmx fills the panel as the query is typed (WSR-1).
 (function () {
   "use strict";
 

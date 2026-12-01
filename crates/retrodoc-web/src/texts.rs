@@ -51,9 +51,9 @@ pub struct WebTexts {
     pub start_here: &'static str,
     pub start_intro: &'static str,
     pub domains: &'static str,
-    /// Why the last run has no domain and what to run (WEB-117), HTML.
+    /// Why the last run has no domain and what to run (WHM-10), HTML.
     pub no_domain_generated: &'static str,
-    /// The main action of the home page: the debt, by its count of items (WEB-116).
+    /// The main action of the home page: the debt, by its count of items (WHM-5).
     pub review_debt: fn(usize) -> String,
     /// The main action of the home page with no debt: the map.
     pub read_map: &'static str,

@@ -152,7 +152,7 @@ fn row<'a>(page: &'a str, path: &str) -> &'a str {
     &page[start..end]
 }
 
-// spec: WEB-34
+// spec: WCD-1
 #[tokio::test]
 async fn the_files_page_shows_the_tree_with_the_share_of_cited_files() {
     let repo = generated_repo();
@@ -178,7 +178,7 @@ async fn the_files_page_shows_the_tree_with_the_share_of_cited_files() {
     assert!(order.is_sorted(), "{page}");
 }
 
-// spec: WEB-34
+// spec: WCD-1
 #[tokio::test]
 async fn a_cited_file_whose_hash_was_not_recorded_is_in_the_tree() {
     let repo = generated_repo();
@@ -187,7 +187,7 @@ async fn a_cited_file_whose_hash_was_not_recorded_is_in_the_tree() {
     assert!(!page.contains("./app"), "{page}");
 }
 
-// spec: WEB-35
+// spec: WCD-2
 #[tokio::test]
 async fn a_cited_file_links_to_its_page() {
     let repo = generated_repo();
@@ -198,7 +198,7 @@ async fn a_cited_file_links_to_its_page() {
     );
 }
 
-// spec: WEB-36
+// spec: WCD-12
 #[tokio::test]
 async fn a_file_no_doc_cites_is_flagged_with_no_link() {
     let repo = generated_repo();

@@ -286,7 +286,37 @@ fn node_of(source: &str, name: &str) -> String {
         )
 }
 
-// spec: WEB-70
+// spec: WHM-H2
+#[tokio::test]
+async fn a_reader_follows_the_map_to_the_map_of_a_domain() {
+    let repo = generated_repo();
+    let map = page(repo.path(), "/map").await;
+    assert!(
+        source(&map).contains("\"Billing<br>2 features, 3 use cases\""),
+        "{map}"
+    );
+    let domains = list(&map);
+    assert!(domains.contains("href=\"/glossary#zone\""), "{domains}");
+    let at = domains.find("href=\"/map/billing\"").expect(domains);
+    let href = &domains[at + "href=\"".len()..];
+    let href = &href[..href.find('"').unwrap()];
+
+    let billing = page(repo.path(), href).await;
+    assert!(
+        source(&billing).contains("\"Feature pay-invoice<br>2 use cases\""),
+        "{billing}"
+    );
+    let features = list(&billing);
+    for part in [
+        "href=\"/domains/billing/pay-invoice\"",
+        ">Clerk<",
+        "href=\"/glossary#invoice\"",
+    ] {
+        assert!(features.contains(part), "{part}: {features}");
+    }
+}
+
+// spec: WHM-11
 #[tokio::test]
 async fn the_map_draws_a_node_per_domain_with_its_counts() {
     let repo = generated_repo();
@@ -301,7 +331,7 @@ async fn the_map_draws_a_node_per_domain_with_its_counts() {
     }
 }
 
-// spec: WEB-70
+// spec: WHM-11
 #[tokio::test]
 async fn two_domains_that_share_concepts_are_linked_by_the_first_three_and_a_count() {
     let repo = generated_repo();
@@ -317,7 +347,7 @@ async fn two_domains_that_share_concepts_are_linked_by_the_first_three_and_a_cou
     assert!(!source.contains("Plan"), "{source}");
 }
 
-// spec: WEB-70
+// spec: WHM-11
 #[tokio::test]
 async fn a_single_domain_is_a_node_and_no_edge() {
     let repo = generated_repo();
@@ -327,7 +357,7 @@ async fn a_single_domain_is_a_node_and_no_edge() {
     assert!(!source.contains("---"), "{source}");
 }
 
-// spec: WEB-71
+// spec: WHM-6
 #[tokio::test]
 async fn the_map_lists_each_domain_with_the_concepts_it_shares_with_each_other() {
     let repo = generated_repo();
@@ -363,7 +393,7 @@ async fn each_actor_of_the_map_of_a_domain_links_to_its_page() {
     }
 }
 
-// spec: WEB-74
+// spec: WHM-13
 #[tokio::test]
 async fn each_node_of_the_map_is_the_link_of_its_item_in_the_list() {
     let repo = generated_repo();
@@ -383,7 +413,7 @@ async fn each_node_of_the_map_is_the_link_of_its_item_in_the_list() {
     );
 }
 
-// spec: WEB-75, WEB-10
+// spec: WHM-14, WEB-10
 #[tokio::test]
 async fn a_double_quote_of_a_name_stays_inside_its_label() {
     let repo = generated_repo();
@@ -407,7 +437,7 @@ async fn the_map_loads_the_scripts_that_draw_it() {
     assert!(page.contains("src=\"/assets/diagrams.js\""), "{page}");
 }
 
-// spec: WEB-70
+// spec: WHM-11
 #[tokio::test]
 async fn with_no_run_the_map_says_to_run_generate() {
     let repo = tempfile::tempdir().unwrap();
@@ -417,7 +447,7 @@ async fn with_no_run_the_map_says_to_run_generate() {
     assert!(page.contains("retrodoc generate"), "{page}");
 }
 
-// spec: WEB-72
+// spec: WHM-12
 #[tokio::test]
 async fn the_map_of_a_domain_draws_its_features_with_their_use_case_counts() {
     let repo = generated_repo();
@@ -432,7 +462,7 @@ async fn the_map_of_a_domain_draws_its_features_with_their_use_case_counts() {
     assert!(!source.contains("assign-rider"), "{source}");
 }
 
-// spec: WEB-72
+// spec: WHM-12
 #[tokio::test]
 async fn an_actor_is_linked_solid_to_what_it_starts_and_dotted_to_what_it_only_takes_part_in() {
     let repo = generated_repo();
@@ -470,7 +500,7 @@ async fn an_actor_is_linked_solid_to_what_it_starts_and_dotted_to_what_it_only_t
     assert!(!source.contains("\"System"), "{source}");
 }
 
-// spec: WEB-72
+// spec: WHM-12
 #[tokio::test]
 async fn a_concept_is_linked_to_each_feature_that_uses_it() {
     let repo = generated_repo();
@@ -487,7 +517,7 @@ async fn a_concept_is_linked_to_each_feature_that_uses_it() {
     assert!(!source.contains("Unused"), "{source}");
 }
 
-// spec: WEB-73
+// spec: WHM-7
 #[tokio::test]
 async fn the_map_of_a_domain_lists_its_features_with_their_actors_and_concepts() {
     let repo = generated_repo();
@@ -505,7 +535,7 @@ async fn the_map_of_a_domain_lists_its_features_with_their_actors_and_concepts()
     assert!(!pay.contains("/glossary#plan"), "{pay}");
 }
 
-// spec: WEB-74
+// spec: WHM-13
 #[tokio::test]
 async fn each_node_of_the_map_of_a_domain_is_the_link_of_its_item_in_the_list() {
     let repo = generated_repo();
@@ -526,7 +556,7 @@ async fn each_node_of_the_map_of_a_domain_is_the_link_of_its_item_in_the_list() 
     );
 }
 
-// spec: WEB-75
+// spec: WHM-14
 #[tokio::test]
 async fn a_double_quote_of_a_feature_name_stays_inside_its_label() {
     let repo = generated_repo();
@@ -537,7 +567,7 @@ async fn a_double_quote_of_a_feature_name_stays_inside_its_label() {
     assert!(source.contains("\"a#quot;] --> x[#quot;b"), "{source}");
 }
 
-// spec: WEB-25
+// spec: WIT-16
 #[tokio::test]
 async fn the_map_of_an_unknown_domain_is_the_not_found_page() {
     let repo = generated_repo();
@@ -546,7 +576,7 @@ async fn the_map_of_an_unknown_domain_is_the_not_found_page() {
     assert!(page.contains("<h1>Not found</h1>"), "{page}");
 }
 
-// spec: WEB-72
+// spec: WHM-12
 #[tokio::test]
 async fn with_no_run_the_map_of_a_domain_says_to_run_generate() {
     let repo = tempfile::tempdir().unwrap();
@@ -556,7 +586,7 @@ async fn with_no_run_the_map_of_a_domain_says_to_run_generate() {
     assert!(page.contains("retrodoc generate"), "{page}");
 }
 
-// spec: WEB-76
+// spec: WHM-8
 #[tokio::test]
 async fn the_page_of_a_domain_links_to_its_map() {
     let repo = generated_repo();
@@ -565,7 +595,7 @@ async fn the_page_of_a_domain_links_to_its_map() {
     assert!(main.contains("href=\"/map/billing\""), "{main}");
 }
 
-// spec: WEB-73
+// spec: WHM-7
 #[tokio::test]
 async fn the_actors_of_a_feature_are_sorted_by_name_ignoring_case() {
     let repo = generated_repo();
@@ -576,7 +606,7 @@ async fn the_actors_of_a_feature_are_sorted_by_name_ignoring_case() {
     assert!(buyer < clerk, "{list}");
 }
 
-// spec: WEB-75
+// spec: WHM-14
 #[tokio::test]
 async fn a_hash_of_a_name_is_no_entity_of_its_label() {
     let repo = generated_repo();
@@ -587,7 +617,7 @@ async fn a_hash_of_a_name_is_no_entity_of_its_label() {
     assert!(source.contains("\"Ticket #35;12;<br>"), "{source}");
 }
 
-// spec: WEB-72
+// spec: WHM-12
 #[tokio::test]
 async fn a_primary_actor_the_steps_name_a_system_and_a_blank_human_are_no_nodes() {
     let repo = generated_repo();

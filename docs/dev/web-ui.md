@@ -1,7 +1,8 @@
 # The look of the web interface
 
 How to check a change of the look of `retrodoc ui` (`crates/retrodoc-web`), and the states each form must show.
-The behaviour of the pages is in `specs/web-ui.md` and `specs/web-ask.md`; this file is about what they look like.
+The behaviour of the pages is in the `specs/web-*.md` specs (`web-ui.md` for what every page shares, one spec per page or
+part of the interface, `web-ask.md` for the ask page); this file is about what they look like.
 
 ## Screenshots before and after
 

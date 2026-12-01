@@ -17,7 +17,7 @@ saved (`specs/run-history.md`), so the same reader sees whether the docs get bet
 
 - **AUD-1** (deterministic) The audit page, `/audit`, must show the overall confidence and the overall business
   language of the run, as the debt report of `retrodoc report` computes them, each flagged low below
-  `LOW_CONFIDENCE_THRESHOLD` (WEB-6), each shown when the run has it, whether or not it has the other.
+  `LOW_CONFIDENCE_THRESHOLD` (WIT-9), each shown when the run has it, whether or not it has the other.
 - **AUD-2** (deterministic) The audit page must show the coverage of the entry points from
   `.retrodoc/cache/behaviour-coverage.yaml`: the entry points held by a feature out of those of the bounded contexts,
   and the entry points cited by a use case out of those of the features, each as a count and a percentage; only the

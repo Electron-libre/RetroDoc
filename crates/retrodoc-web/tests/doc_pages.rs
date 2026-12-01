@@ -82,7 +82,7 @@ fn article(page: &str) -> &str {
     &page[start..start + page[start..].find("</article>").unwrap()]
 }
 
-// spec: WEB-47
+// spec: WCD-8, WCD-H3
 #[tokio::test]
 async fn a_collected_doc_is_rendered_as_html_even_with_no_run() {
     let (status, page) = get("/docs/docs/guide.md").await;
@@ -99,7 +99,7 @@ async fn a_collected_doc_is_rendered_as_html_even_with_no_run() {
     );
 }
 
-// spec: WEB-48
+// spec: WCD-15
 #[tokio::test]
 async fn each_heading_carries_the_anchor_the_doc_links_point_to() {
     let (_, page) = get("/docs/docs/guide.md").await;
@@ -107,7 +107,7 @@ async fn each_heading_carries_the_anchor_the_doc_links_point_to() {
     assert_eq!(article(&page).matches(&id).count(), 2, "{page}");
 }
 
-// spec: WEB-49
+// spec: WCD-16
 #[tokio::test]
 async fn the_raw_html_of_a_doc_is_shown_as_text() {
     let (_, page) = get("/docs/docs/guide.md").await;
@@ -121,7 +121,7 @@ async fn the_raw_html_of_a_doc_is_shown_as_text() {
     );
 }
 
-// spec: WEB-50
+// spec: WCD-17
 #[tokio::test]
 async fn a_link_with_an_unsafe_scheme_is_shown_as_its_text() {
     let (_, page) = get("/docs/docs/guide.md").await;
@@ -140,7 +140,7 @@ async fn a_link_with_an_unsafe_scheme_is_shown_as_its_text() {
     }
 }
 
-// spec: WEB-51
+// spec: WCD-18
 #[tokio::test]
 async fn a_path_that_is_not_a_collected_doc_is_not_found() {
     for path in ["/docs/docs/missing.md", "/docs/docs", "/docs/src/main.rs"] {
@@ -150,7 +150,7 @@ async fn a_path_that_is_not_a_collected_doc_is_not_found() {
     }
 }
 
-// spec: WEB-47
+// spec: WCD-8
 #[tokio::test]
 async fn the_front_matter_and_an_empty_heading_are_not_the_title() {
     let docs = vec![ExistingDoc {
@@ -177,7 +177,7 @@ async fn the_front_matter_and_an_empty_heading_are_not_the_title() {
     assert!(!article(&page).contains("layout"), "{page}");
 }
 
-// spec: WEB-126
+// spec: WCD-19
 #[tokio::test]
 async fn a_remote_image_is_shown_as_a_link_with_its_alt_text() {
     let (_, page) = get("/docs/docs/badges.md").await;

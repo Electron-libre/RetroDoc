@@ -29,7 +29,7 @@ application of any size, the use cases one click away.
   page opens, each a link to its page, in the order of the run, those it starts first and marked.
 - **WAC-4** (deterministic) The page of an actor must list after its domains the permission rules that apply to one
   of its use cases, each a link to its item on the page of its feature.
-- **WAC-5** (deterministic) The map of a domain (`/map/<domain>`, WEB-73) must link each of its actors to the page of
+- **WAC-5** (deterministic) The map of a domain (`/map/<domain>`, WHM-7) must link each of its actors to the page of
   that actor.
 
 ### Contract

@@ -171,7 +171,7 @@ async fn every_page_links_to_the_rules_page() {
     }
 }
 
-// spec: WEB-53
+// spec: WRL-1
 #[tokio::test]
 async fn the_rules_page_lists_every_rule_in_the_order_of_the_run() {
     let repo = generated_repo();
@@ -194,7 +194,7 @@ async fn the_rules_page_lists_every_rule_in_the_order_of_the_run() {
     assert!(list.contains("refuses an order with no address"), "{list}");
 }
 
-// spec: WEB-53
+// spec: WRL-1
 #[tokio::test]
 async fn a_rule_of_a_feature_not_in_the_run_is_listed_without_a_link() {
     let repo = generated_repo();
@@ -207,7 +207,7 @@ async fn a_rule_of_a_feature_not_in_the_run_is_listed_without_a_link() {
     assert!(!shown(&page).contains(&"A forgotten rule"));
 }
 
-// spec: WEB-54
+// spec: WRL-2, WRL-H1
 #[tokio::test]
 async fn the_filters_keep_the_rules_of_a_kind_a_domain_and_a_feature() {
     let repo = generated_repo();
@@ -231,7 +231,7 @@ async fn the_filters_keep_the_rules_of_a_kind_a_domain_and_a_feature() {
     assert!(list(&page).contains("No rule matches"), "{page}");
 }
 
-// spec: WEB-54
+// spec: WRL-2
 #[tokio::test]
 async fn an_empty_filter_filters_nothing_and_an_unknown_one_keeps_no_rule() {
     let repo = generated_repo();
@@ -243,7 +243,7 @@ async fn an_empty_filter_filters_nothing_and_an_unknown_one_keeps_no_rule() {
     }
 }
 
-// spec: WEB-55
+// spec: WRL-3
 #[tokio::test]
 async fn the_form_offers_the_kinds_domains_and_features_with_the_query_selected() {
     let repo = generated_repo();
@@ -333,7 +333,7 @@ async fn the_list_counts_the_active_filters_and_links_their_reset() {
     );
 }
 
-// spec: WEB-56
+// spec: WRL-4
 #[tokio::test]
 async fn an_htmx_request_gets_the_list_alone() {
     let repo = generated_repo();
@@ -345,7 +345,7 @@ async fn an_htmx_request_gets_the_list_alone() {
     assert_eq!(shown(&fragment), ["An order needs an address"]);
 }
 
-// spec: WEB-53
+// spec: WRL-1
 #[tokio::test]
 async fn with_no_run_the_rules_page_says_to_run_generate() {
     let dir = tempfile::tempdir().unwrap();
@@ -354,7 +354,7 @@ async fn with_no_run_the_rules_page_says_to_run_generate() {
     assert!(page.contains("retrodoc generate"), "{page}");
 }
 
-// spec: WEB-56
+// spec: WRL-4
 #[tokio::test]
 async fn an_htmx_history_restore_gets_the_full_page() {
     let repo = generated_repo();
@@ -368,7 +368,7 @@ async fn an_htmx_history_restore_gets_the_full_page() {
     assert!(page.contains("<form class=\"filters\""), "{page}");
 }
 
-// spec: WEB-55
+// spec: WRL-3
 #[tokio::test]
 async fn each_feature_choice_names_its_domain() {
     let repo = generated_repo();
@@ -379,7 +379,7 @@ async fn each_feature_choice_names_its_domain() {
     );
 }
 
-// spec: WEB-53
+// spec: WRL-1
 #[tokio::test]
 async fn a_run_with_no_rule_says_so() {
     let repo = generated_repo();

@@ -213,7 +213,49 @@ fn cited_lines(page: &str) -> Vec<usize> {
         .collect()
 }
 
-// spec: WEB-26
+/// The `href` of the first link of `page` whose text is `label`.
+fn href_of<'a>(page: &'a str, label: &str) -> &'a str {
+    let at = page
+        .find(&format!("\">{label}</a>"))
+        .unwrap_or_else(|| panic!("no link {label:?} in {page}"));
+    let start = page[..at].rfind("href=\"").unwrap() + "href=\"".len();
+    let href = &page[start..at];
+    &href[..href.find('"').unwrap_or(href.len())]
+}
+
+// spec: WCD-H1
+#[tokio::test]
+async fn a_reader_follows_a_file_of_the_files_page_to_its_lines_history_and_citers() {
+    let (_dir, root) = generated_repo();
+    let files = page(&root, "/files").await;
+    let href = href_of(&files, "invoice.rb").to_owned();
+
+    let file = page(&root, &href).await;
+    assert_eq!(shown_lines(&file).first(), Some(&1), "{file}");
+    assert!(file.contains("charge late invoices"), "{file}");
+    for citer in [
+        ">Pay an invoice</a>",
+        ">Pay by card</a>",
+        "A late invoice is charged",
+    ] {
+        assert!(file.contains(citer), "{citer}: {file}");
+    }
+}
+
+// spec: WCD-H2
+#[tokio::test]
+async fn a_reader_follows_a_cited_line_of_a_use_case_to_the_lines_it_names() {
+    let (_dir, root) = generated_repo();
+    let use_case = page(&root, "/domains/billing/pay-invoice/pay-by-card").await;
+    let href = href_of(&use_case, "<code>app/invoice.rb:40-42</code>").replace("&amp;", "&");
+
+    let file = page(&root, &href).await;
+    assert_eq!(cited_lines(&file), vec![40, 41, 42], "{file}");
+    let shown = shown_lines(&file);
+    assert!(shown.contains(&30) && shown.contains(&52), "{shown:?}");
+}
+
+// spec: WCD-3
 #[tokio::test]
 async fn a_cited_file_shows_its_first_200_lines_numbered_and_long_lines_cut() {
     let (_dir, root) = generated_repo();
@@ -228,7 +270,7 @@ async fn a_cited_file_shows_its_first_200_lines_numbered_and_long_lines_cut() {
     assert_eq!(cited_lines(&page), Vec::<usize>::new());
 }
 
-// spec: WEB-27
+// spec: WCD-4
 #[tokio::test]
 async fn the_cited_lines_are_marked_with_ten_lines_around_them() {
     let (_dir, root) = generated_repo();
@@ -245,7 +287,7 @@ async fn the_cited_lines_are_marked_with_ten_lines_around_them() {
     assert_eq!(cited_lines(&page), vec![1, 2, 3]);
 }
 
-// spec: WEB-27
+// spec: WCD-4
 #[tokio::test]
 async fn lines_that_are_no_range_show_the_file_from_the_top_with_nothing_marked() {
     let (_dir, root) = generated_repo();
@@ -257,7 +299,7 @@ async fn lines_that_are_no_range_show_the_file_from_the_top_with_nothing_marked(
     }
 }
 
-// spec: WEB-28
+// spec: WCD-5
 #[tokio::test]
 async fn the_page_of_a_file_lists_its_commits_without_their_author() {
     let (_dir, root) = generated_repo();
@@ -292,7 +334,7 @@ async fn the_page_of_a_file_marks_the_commit_that_renamed_it() {
     assert!(page.contains("add invoices"), "{page}");
 }
 
-// spec: WEB-28
+// spec: WCD-5
 #[tokio::test]
 async fn a_repository_with_no_history_still_shows_the_lines() {
     let (_dir, root) = generated_repo();
@@ -302,7 +344,7 @@ async fn a_repository_with_no_history_still_shows_the_lines() {
     assert!(page.contains("invoice line 2"), "{page}");
 }
 
-// spec: WEB-29
+// spec: WCD-6
 #[tokio::test]
 async fn the_page_of_a_file_lists_what_cites_it() {
     let (_dir, root) = generated_repo();
@@ -321,7 +363,7 @@ async fn the_page_of_a_file_lists_what_cites_it() {
     assert!(!card.contains("A late invoice is charged"), "{card}");
 }
 
-// spec: WEB-61
+// spec: WCD-14
 #[tokio::test]
 async fn a_rule_that_cites_the_file_links_to_its_item_on_the_page_of_its_feature() {
     let (_dir, root) = generated_repo();
@@ -334,7 +376,7 @@ async fn a_rule_that_cites_the_file_links_to_its_item_on_the_page_of_its_feature
     );
 }
 
-// spec: WEB-30
+// spec: WCD-9
 #[tokio::test]
 async fn a_file_changed_since_the_run_is_flagged_stale() {
     let (_dir, root) = generated_repo();
@@ -347,7 +389,7 @@ async fn a_file_changed_since_the_run_is_flagged_stale() {
     assert!(!card.contains("badge stale"), "{card}");
 }
 
-// spec: WEB-31
+// spec: WCD-10
 #[tokio::test]
 async fn a_path_no_doc_cites_or_outside_the_repository_is_not_found() {
     let (_dir, root) = generated_repo();
@@ -368,7 +410,7 @@ async fn a_path_no_doc_cites_or_outside_the_repository_is_not_found() {
     }
 }
 
-// spec: WEB-32
+// spec: WCD-11
 #[tokio::test]
 async fn a_cited_file_that_cannot_be_shown_says_why_and_shows_no_line() {
     let (_dir, root) = generated_repo();
@@ -386,7 +428,7 @@ async fn a_cited_file_that_cannot_be_shown_says_why_and_shows_no_line() {
     }
 }
 
-// spec: WEB-33
+// spec: WCD-7
 #[tokio::test]
 async fn cited_lines_source_files_and_code_evidence_link_to_the_code() {
     let (_dir, root) = generated_repo();
@@ -414,7 +456,7 @@ async fn cited_lines_source_files_and_code_evidence_link_to_the_code() {
     );
 }
 
-// spec: WEB-32
+// spec: WCD-11
 #[tokio::test]
 async fn a_range_just_past_the_end_or_on_an_empty_file_is_refused() {
     let (_dir, root) = generated_repo();
@@ -430,7 +472,7 @@ async fn a_range_just_past_the_end_or_on_an_empty_file_is_refused() {
     assert!(past.contains("line 5 is past the end"), "{past}");
 }
 
-// spec: WEB-38
+// spec: WCD-13
 #[tokio::test]
 async fn a_window_before_the_end_links_to_the_next_lines() {
     let (_dir, root) = generated_repo();
