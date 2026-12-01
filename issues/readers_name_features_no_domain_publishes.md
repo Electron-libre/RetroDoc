@@ -65,7 +65,7 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
 - Mode: autonomous
 - Base commit: cefdad601022f2375a7864a4bef6bfe143560fd8
 - `high` review, important findings (answered `ok`): the contexts run that drops the domain of a pending context
-  becomes an issue of the pipeline; the files of the features left out join the files with no domain (deliverable 4).
+  becomes the issue `issues/pending_context_keeps_its_domain.md`; the files of the features left out join the files with no domain (deliverable 4).
 - A missing or stale `domains.yaml`: the features of no published domain are left out with a warning, the cache is not refused (answer 1 a).
 
 ## Deliverable 1 summary
