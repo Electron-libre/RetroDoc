@@ -50,10 +50,10 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
    `domains.yaml`", with one warning giving the count; verified by the crawl of `crates/retrodoc-web/tests/uncategorized.rs`
    rerun with `domains.yaml` removed and with a map out of step (no feature listed, no 404), and a warning test;
    makes true EDM-7, EDM-9. (autonomous)
-2. [ ] Debt report: filter the inputs of `GeneratedDocs::debt_report` (`SetAside` features and rules,
+2. [x] Debt report: filter the inputs of `GeneratedDocs::debt_report` (`SetAside` features and rules,
    `coverage.by_feature`, technical features by the domains of the map other than the bucket); verified by a test of
    the report on a run whose bucket feature was set aside, has a dropped rule in `keep_rules` and uncovered entry
-   points; makes true EDM-8, EDM-H1.
+   points; makes true EDM-8, EDM-H1. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -69,3 +69,12 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
 - Code review: no findings.
 - file size: `crates/retrodoc-docs/src/tools/tests.rs` (1013) and `crates/retrodoc-web/tests/debt_page.rs` (912) were
   already over 800; they grow by one fixture each, a split by responsibility is a move of its own, out of this issue.
+
+## Deliverable 2 summary
+- done: `GeneratedDocs::debt_report` keeps the features set aside by the rules pass, their dropped rules and the
+  coverage per feature to the features the docs hold, and the technical features set aside to the domains of the map
+  but the bucket; spec EDM set `accepted`; README no longer says the coverage report may name bucket features.
+- checks: tests pass, lint clean, `check-specs` clean, docs `README.md` and `docs/crates/docs.md` updated.
+- red: EDM-H1, EDM-8: `the report names \`read-entry\`` (the report listed the bucket feature, its rule, its entry
+  point and its technical feature).
+- Code review: no findings.

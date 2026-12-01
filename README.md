@@ -197,7 +197,7 @@ takes longer: no full run of a benchmark application on a local model has finish
   before it can pass it by its excess.
 - **Resources left `uncategorized`**: when neither the domains call nor the placement call that follows it place some resources, their features and use
   cases are generated, then left out of the Markdown pages, the web interface and the MCP answers; the debt report
-  lists their files as undocumented code, and the coverage report may still name them.
+  lists their files as undocumented code but names none of their features.
 - **A warning that the server refused the JSON schema** is expected with the DeepSeek API: the run goes on with plain
   JSON answers, and `llm.structured_output = false` silences it.
 - **Only the author has run RetroDoc so far**, on Linux; the released binaries for macOS have not been tried on a

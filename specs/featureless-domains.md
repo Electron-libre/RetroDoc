@@ -1,6 +1,6 @@
 ---
 id: EDM
-status: draft
+status: accepted
 adrs: [0020]
 ---
 
