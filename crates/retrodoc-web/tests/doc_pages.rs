@@ -27,11 +27,27 @@ Click [here](javascript:alert(2)) or [there]( JavaScript:alert(3)).
 ## Paying **now** `card`
 ";
 
+const BADGES: &str = "\
+# Badges
+
+![build](https://ci.example/badge.svg) ![](HTTP://ci.example/blank.svg)
+
+[![coverage](https://cov.example/badge.svg)](https://cov.example/job)
+
+![cdn](//cdn.example/a.png) ![slash](/\\cdn.example/b.png) ![tab](\t//cdn.example/c.png)
+
+![diagram](img/flow.png) ![root](/img/root.png)
+";
+
 fn collected() -> Vec<ExistingDoc> {
     vec![
         ExistingDoc {
             path: PathBuf::from("docs/guide.md"),
             content: GUIDE.into(),
+        },
+        ExistingDoc {
+            path: PathBuf::from("docs/badges.md"),
+            content: BADGES.into(),
         },
         ExistingDoc {
             path: PathBuf::from("README.md"),
@@ -157,4 +173,28 @@ async fn the_front_matter_and_an_empty_heading_are_not_the_title() {
     let page = String::from_utf8(body.to_vec()).unwrap();
     assert!(page.contains("<title>Setup · Shop</title>"), "{page}");
     assert!(!article(&page).contains("layout"), "{page}");
+}
+
+// spec: WEB-126
+#[tokio::test]
+async fn a_remote_image_is_shown_as_a_link_with_its_alt_text() {
+    let (_, page) = get("/docs/docs/badges.md").await;
+    let doc = article(&page);
+    for remote in ["ci.example", "cov.example/badge", "cdn.example"] {
+        assert!(!doc.contains(&format!("src=\"https://{remote}")), "{doc}");
+    }
+    assert!(!doc.contains("cdn.example/a.png\" alt"), "{doc}");
+    for shown in [
+        "<a href=\"https://ci.example/badge.svg\">build</a>",
+        "<a href=\"HTTP://ci.example/blank.svg\">HTTP://ci.example/blank.svg</a>",
+        "<a href=\"https://cov.example/job\">coverage</a>",
+        "<a href=\"//cdn.example/a.png\">cdn</a>",
+        "<a href=\"/%5Ccdn.example/b.png\">slash</a>",
+        "<a href=\"//cdn.example/c.png\">tab</a>",
+        "<img src=\"img/flow.png\" alt=\"diagram\" />",
+        "<img src=\"/img/root.png\" alt=\"root\" />",
+    ] {
+        assert!(doc.contains(shown), "{shown} missing: {doc}");
+    }
+    assert_eq!(doc.matches("<img").count(), 2, "{doc}");
 }

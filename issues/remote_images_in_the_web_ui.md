@@ -28,3 +28,26 @@ A public beta
 
 # Resources
 * `crates/retrodoc-web/src/collected.rs`, `docs/crates/render-mcp-cli.md`, `README.md` ("What leaves your machine").
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+The web interface must make no request outside the machine: a remote image (`http`, `https`, `//host`) of any Markdown
+it renders (collected docs, narratives, ask answers and proposals) becomes a link with its alt text (WEB-126), and every
+response carries a Content-Security-Policy that keeps the browser on the server (WEB-127). Both, as defence in depth.
+Out of scope: the links a reader clicks; the split of `specs/web-ui.md` (`issues/split_the_web_ui_spec.md`).
+
+## Plan
+1. [x] Remote images as links: `render` of `collected.rs` turns a remote image into a link (its alt text inside a
+   link), the README drops the exception; verified by tests of `tests/doc_pages.rs` and of the ask page; makes true WEB-126. (autonomous)
+2. [ ] Content-Security-Policy: a layer of the router sets the header on every response, the README says so; verified
+   by a test of `tests/content_policy.rs` (a page, an asset, a 404, a refused request) and a headless Chrome check
+   that the diagrams and `htmx` still work with no CSP violation in the console; makes true WEB-127, spec `accepted`.
+
+## Decisions
+- Mode: autonomous
+- Base commit: d017cc5acea02d728299b74e0e6cae5e796befa9
+- Both measures, the links and the policy (answer 1 a).
+- No split of `specs/web-ui.md` here: only WEB-126 and WEB-127 added (answer 2 a); the split is `issues/split_the_web_ui_spec.md`.

@@ -77,7 +77,8 @@ What the requests hold is **your application's code and history**, in pieces:
 | `init`, `scan`, `surface`, `render`, `report`, `search`, `mcp`, `ui`, `feedback`, `benchmark` (without `--judge`), `benchmark-table` | nothing: no LLM call |
 
 The web interface of `retrodoc ui` listens on `127.0.0.1` unless `--bind` says otherwise, and serves its own script and
-styles; an image that the project's own docs link by URL (a CI badge) is fetched by the browser when its page is shown. The generated docs, the
+styles; an image that the project's own docs link by URL (a CI badge) is shown as a link you open on purpose, never
+fetched by the browser. The generated docs, the
 caches and the reviews stay in the analyzed repository (`docs/`, `.retrodoc/`). `retrodoc feedback` writes a file and
 sends nothing; you choose to attach it.
 

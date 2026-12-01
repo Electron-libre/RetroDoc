@@ -1,6 +1,6 @@
 ---
 id: WEB
-status: accepted
+status: draft
 adrs: [0039, 0044, 0048]
 ---
 
@@ -290,6 +290,17 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-125** (deterministic) The features of the domain that gathers what no domain claimed (`uncategorized`),
   their use cases and their business rules must be shown on no page of the last run and linked from none, as the
   Markdown docs leave them out (EDM): no page links to `/domains/uncategorized` nor to an item under it.
+- **WEB-126** (deterministic) A remote image of a collected doc, of a narrative (WEB-118) or of an answer or a proposal
+  of the ask page (`specs/web-ask.md`) must be shown as its alt text (its URL when the alt text is blank), as the text of a link
+  to its URL, or alone inside a link, and never as an `<img>`. An image is
+  remote when its URL has the scheme `http` or `https`, or opens on two characters each `/` or `\` (a URL of the
+  scheme of the page), the blanks and control characters ignored as WEB-50 ignores them; any other image of a safe
+  URL stays an `<img>`.
+- **WEB-127** (deterministic) Every response of the server must carry the header `Content-Security-Policy` with the
+  value `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri
+  'none'; form-action 'self'`: the browser loads the scripts, the styles, the images, the fonts and the connections of
+  a page from the server alone (inline styles and `data:` images allowed, the diagrams of `mermaid` and the styles
+  of `htmx` need them).
 
 ## Scenarios
 
@@ -410,6 +421,16 @@ over browses its domains, features and use cases rather than reading the Markdow
   rules, actors, glossary, debt, files and code pages nor the search list them, and a crawl of every page from the
   home page meets no 404; `/domains/uncategorized` answers 404 (WEB-25).
 
+- (WEB-126) Given `![build](https://ci.example/badge.svg)` in a collected doc, then the page shows a link `build` to
+  that URL and no `<img>`; given `![](https://ci.example/badge.svg)`, then the text of the link is the URL.
+- (WEB-126) Given `[![build](https://ci.example/badge.svg)](https://ci.example/job)`, then the page shows one link
+  `build` to the job, no link nested in it.
+- (WEB-126) Given `![logo](//cdn.example/logo.png)` or `![logo](/\cdn.example/logo.png)`, then it is a remote image;
+  given `![diagram](img/flow.png)`, then it stays an `<img>`.
+- (WEB-126) Given an answer of the ask page holding `![x](https://evil.example/?q=secret)`, then the answer shows a link,
+  which the browser does not follow until the reader clicks it.
+- (WEB-127) Given a page, an asset, the not-found page or a refused request, then its response carries the policy.
+
 ## Non-goals
 
 - No resolution of a link of a narrative to another generated page (a feature, a use case): it is shown as its text
@@ -451,3 +472,5 @@ over browses its domains, features and use cases rather than reading the Markdow
 - The maps draw no use case: a domain of a large application has hundreds; they are counted on their feature. Nor do
   they draw use cases that call one another: the docs hold no such link.
 - The layout of a map is that of `mermaid`, drawn by the browser: how it reads is checked by eye, not by a test.
+- The browser enforces the policy of WEB-127: a test checks the header, not what a browser blocks. A link of a doc
+  (`http`, `https`, `mailto`) is followed only when the reader clicks it: the policy doesn't cover a navigation.
