@@ -2,6 +2,8 @@
 //! `generate` write in `_retrodoc/coverage-report.md` (`specs/section-edit.md`, SED-39), built from
 //! the loaded [`GeneratedDocs`] so that no reader assembles its own.
 
+use std::collections::HashSet;
+
 use retrodoc_core::config::RulesConfig;
 use retrodoc_core::reconcile::ItemKind;
 use retrodoc_core::report::{build_report, DebtReport, MarkedWrong};
@@ -33,10 +35,18 @@ impl GeneratedDocs {
     /// bucket (EDM-8).
     #[must_use]
     pub fn debt_report(&self, inputs: &ReportInputs) -> DebtReport {
+        let documented: HashSet<&str> = self
+            .generated()
+            .features
+            .iter()
+            .map(|f| f.slug.as_str())
+            .collect();
         let mut report = build_report(self.domain_map(), self.features(), self.use_cases());
         report.skipped_files.clone_from(&self.uncovered().skipped);
         report.with_behaviour_coverage(self.uncovered().coverage.clone().map(|mut coverage| {
-            coverage.by_feature.retain(|slug, _| self.documents(slug));
+            coverage
+                .by_feature
+                .retain(|slug, _| documented.contains(slug.as_str()));
             coverage
         }));
         if let Some(reviews) = inputs.reviews {
@@ -57,20 +67,18 @@ impl GeneratedDocs {
         );
         if let Some(put_back) = inputs.put_back {
             let mut set_aside = retrodoc_core::artifacts::SetAside::load(root).unwrap_or_default();
-            set_aside.features.retain(|f| self.documents(&f.slug));
-            set_aside.rules.retain(|r| self.documents(&r.feature));
+            set_aside
+                .features
+                .retain(|f| documented.contains(f.slug.as_str()));
+            set_aside
+                .rules
+                .retain(|r| documented.contains(r.feature.as_str()));
             report.with_set_aside(set_aside, put_back, self.rules());
         }
         if let Some(collected) = inputs.collected {
             report.with_reconciliation(self.reconcile(root, collected));
         }
         report
-    }
-
-    /// Whether the docs hold the feature `slug`: the report names no feature they leave out
-    /// (EDM-8).
-    fn documents(&self, slug: &str) -> bool {
-        self.generated().features.iter().any(|f| f.slug == slug)
     }
 }
 

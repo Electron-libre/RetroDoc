@@ -125,7 +125,10 @@ fn reading_a_run_whose_domains_are_missing_warns_of_the_features_left_out() {
     assert_eq!(warnings.len(), 1, "{report}");
     assert!(warnings[0].contains("WARN"), "{report}");
     assert!(warnings[0].contains("1 feature(s)"), "{report}");
-    assert!(warnings[0].contains("retrodoc generate"), "{report}");
+    assert!(
+        warnings[0].contains("`retrodoc generate` writes their domain"),
+        "{report}"
+    );
     assert!(!report.contains("| orders |"), "{report}");
 }
 

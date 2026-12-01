@@ -40,8 +40,8 @@ domain: no reader names a feature whose domain the docs don't publish.
 ### Contract
 
 - **EDM-9** (deterministic) Loading the docs of a run whose `features.yaml` holds features of no published domain
-  other than the bucket's must log one warning that gives their number and says they are left out until the next
-  `retrodoc generate`.
+  other than the bucket's must log one warning per process that gives their number and says they are left out until
+  a `retrodoc generate` writes their domain.
 
 ## Scenarios
 
@@ -68,5 +68,7 @@ domain: no reader names a feature whose domain the docs don't publish.
 - The "uncategorized" bucket: it is already left out of the docs.
 - Refusing the cache when `domains.yaml` is missing or out of step: the readers show what the Markdown docs show, and
   the next `retrodoc generate` writes the domains again.
+- The snapshots of the run history saved before EDM-7 keep the features of a domain `domains.yaml` lacked: the
+  history page lists them removed once, against the first run saved after it.
 - Moving a feature of an unpublished domain to another domain: it stays in `features.yaml` as the features pass
   wrote it.

@@ -3,7 +3,7 @@
 //! into HTML pages (ADR 0039). Loaded once from what the last `generate` saved, the human edits
 //! applied over the sections (`specs/section-edit.md`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use retrodoc_core::artifacts::domains::UNCATEGORIZED_SLUG;
@@ -252,17 +252,25 @@ impl GeneratedDocs {
             .filter(|f| f.domain_slug != UNCATEGORIZED_SLUG)
             .count();
         if unpublished > 0 {
-            tracing::warn!(
-                "{unpublished} feature(s) belong to no published domain of `domains.yaml`: they are \
-                 left out of the docs until the next `retrodoc generate` (EDM-9)"
-            );
+            static WARNED: std::sync::Once = std::sync::Once::new();
+            WARNED.call_once(|| {
+                tracing::warn!(
+                    "{unpublished} feature(s) belong to no published domain of `domains.yaml`: they \
+                     are left out of the docs until a `retrodoc generate` writes their domain (EDM-9)"
+                );
+            });
         }
-        let left_out: Vec<String> = left_out.into_iter().map(|f| f.slug).collect();
+        let left_out: HashSet<String> = left_out.into_iter().map(|f| f.slug).collect();
         let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
         use_cases.retain(|u| !left_out.contains(&u.feature_slug));
         let glossary = Glossary::load(repo_root).unwrap_or_default();
         let mut rules = retrodoc_core::artifacts::load_rules(repo_root).unwrap_or_default();
-        rules.retain(|r| !left_out.iter().any(|s| r.belongs_to_feature(s)));
+        // A rule is `<feature-slug>-<n>`.
+        rules.retain(|r| {
+            !r.slug
+                .rsplit_once('-')
+                .is_some_and(|(f, _)| left_out.contains(f) && r.belongs_to_feature(f))
+        });
         let uncovered = Uncovered {
             reconciliation: None,
             no_domain: map.uncategorized_paths().cloned().collect(),

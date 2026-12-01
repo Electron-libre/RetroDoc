@@ -55,6 +55,10 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
    the report on a run whose bucket feature was set aside, has a dropped rule in `keep_rules` and uncovered entry
    points; makes true EDM-8, EDM-H1. (autonomous)
 
+3. [x] Review fixes of the `high` review: the EDM-9 warning once per process and worded for a domain a later run
+   writes, the filters on sets, the history snapshots as a non-goal; verified by the EDM tests and `project-check`.
+   (autonomous)
+
 ## Decisions
 - Mode: autonomous
 - Base commit: cefdad601022f2375a7864a4bef6bfe143560fd8
@@ -78,3 +82,15 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
 - red: EDM-H1, EDM-8: `the report names \`read-entry\`` (the report listed the bucket feature, its rule, its entry
   point and its technical feature).
 - Code review: no findings.
+
+## Deliverable 3 summary (fixes of the `high` review)
+- done: warning once per process (`Once`, as REC-17) and reworded "until a `retrodoc generate` writes their domain";
+  the left out features and the documented ones as `HashSet`s (a rule matched by its `<feature>-<n>` prefix); EDM
+  non-goal on the history snapshots saved before EDM-7; EDM-9 reworded.
+- checks: tests pass, lint clean, `check-specs` clean.
+- red: none (no new behaviour; the EDM-9 test checks the new wording).
+- `high` review findings: 5. Fixed: the double warning (nit), the nested scans (nit), the history diff (nit, a
+  non-goal). Left for the user (important): a `contexts` run whose budget leaves out an edited context drops its
+  domain from `domains.yaml` while `features.yaml` keeps its features, so they leave the web UI and MCP as they had
+  already left the Markdown; the features left out leave no trace in the debt report but the warning.
+- Code review (`low`): 1 finding, not fixed: a rule slug off the `<feature>-<n>` form would escape the filter; `belongs_to_feature` already demands `<feature>-<digits>`, and digits hold no `-`, so the split at the last `-` is the same test.
