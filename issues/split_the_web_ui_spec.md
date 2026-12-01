@@ -15,7 +15,7 @@ resolving from their old ids.
 * 2026-11-30, `cardinal run check-specs` at `f4f731ef`: `specs/web-ui.md` holds 102 live requirements over the 40 of
   `spec_max_requirements` and about 40 KB over the 25 KB of `spec_max_bytes`; it has no `### Behaviour` and no happy
   path. `specs/web-actors.md` already took the actors page out of it (WEB-57 to WEB-60 withdrawn).
-* Left out of `issues/uncategorized_domain_in_the_web_ui.md`, which only added WEB-125 (decision recorded there).
+* Left out of `issues/done/uncategorized_domain_in_the_web_ui.md`, which only added WEB-125 (decision recorded there).
 
 # Approach
 1. Group the requirements by the page or concern they describe; propose the cut (spec names, ids moved) for

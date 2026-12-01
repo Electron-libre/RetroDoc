@@ -11,7 +11,7 @@ no published domain holds: the coverage report, and every reader when `domains.y
 report and to the read model whatever the state of `domains.yaml`.
 
 # Findings
-* 2026-12-01, `high` review of `issues/uncategorized_domain_in_the_web_ui.md` (code read, not reproduced on a run):
+* 2026-12-01, `high` review of `issues/done/uncategorized_domain_in_the_web_ui.md` (code read, not reproduced on a run):
   `GeneratedDocs::debt_report` (`crates/retrodoc-docs/src/report.rs`) feeds `load_technical_features`,
   `SetAside::load` and `coverage.by_feature` unfiltered, so `_retrodoc/coverage-report.md` can list a bucket feature
   as set aside by the rules pass and advise to put it back with `keep_features`; a bucket rule in `keep_rules` is no
