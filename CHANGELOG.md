@@ -4,6 +4,106 @@ The notable changes of each version, newest first ([Keep a Changelog](https://ke
 [Semantic Versioning](https://semver.org/)). Each section is written by `cardinal run release <version>` from the commits,
 then reread before the release is committed.
 
+## [0.15.0] - 2026-12-01
+
+### Milestones
+
+- A public beta
+
+### Added
+
+- show the RetroDoc logo in the header and as the page icon
+- name RetroDoc in the header and scroll wide tables in place
+- read the actors page actor by actor
+- link each actor of a domain map to its section
+- measure the mix of codegraph edges and the lexical follow
+- resolve the references of Python files
+- resolve the references of Ruby files
+- follow the resolved references in slices
+- cut the slices of the passes along resolved references
+- give each actor a page of its own
+- take the sections a human settled out of the debt
+- list the sections a human settled under "Fixed"
+- give the use cases pass the human corrections
+- give the features pass the human corrections
+- give the domains pass the human corrections
+- save the edit and the review of a section together
+- review and correct a section in one form
+- unfold the text of a section marked wrong
+- keep the saved slug of a use case written again
+- keep the saved slug of a feature written again
+- keep the saved slug of a domain written again
+- settle a disputed section and propose a verdict
+- settle a section with the agent from its form
+- fill the section form with the verdict the agent proposes
+- estimate the units a review marked wrong asks again
+- count the units pending reviews ask in the estimate
+- confirm an outdated edit from the form of its section
+- write the proposal of a settling for the reader
+- log the calls and tokens of each settling question
+- log the tool calls of each settling question
+- let a settling propose in the last request of a question
+- propose a corrected section as validated
+- say under the statuses of a form what each one means
+- accept a partial correction proposed as wrong
+- log why each proposal of a settling question was refused
+- state the rules of a proposal in the schema of its tool
+- let the comment of a proposal hold 600 characters
+- keep and print the judge's rating of each batch
+- mark a rating of the narratives off the self-rated score
+- rate again a batch of narratives flipped to technical
+- count the reviews of a tester as anonymous feedback
+- write the reviews as feedback with retrodoc feedback
+- install a released retrodoc in one command with install.sh
+- say what to do on a missing, refused or broke API key
+- stop the run on a refused key or no credit left
+- refuse a directory that is not the root of a Git repository
+- hold each call to a token cap set on the tracker
+- cap the tokens of a command with --token-cap or token_cap
+- end a chat on the refusal of its token cap
+- write the measured model of the provider at init
+- place the resources the domains left out in a domain
+- write deepseek-flash with its thinking off at init
+
+### Fixed
+
+- list only the actors of the use cases of the run
+- resolve wildcard imports and name modules without guessing
+- settle the review of the page of an actor
+- compare the dates of a review and an edit as instants
+- keep the corrections of features under --force
+- compare the section form with the text its page showed
+- match saved slugs only to the same section
+- show settling refusals and keep the settled section in view
+- settle the review findings of the estimate of reviews
+- keep the outdated mark of a field a save leaves untouched
+- keep an edit another page saved when a field is left untouched
+- source a proposal from its evidence, log each settle question
+- end the last request of a settling on the demand of the verdict
+- unfold the fields of a section when validated is chosen
+- log a refused proposal as its call was checked
+- name the runs whose rating of the narratives is left out
+- settle the high review of the re-rating of a flipped batch
+- settle the high review of the hidden runs with lists
+- refuse feedback over unreadable edits or the human work
+- settle the review of the first-run errors
+- settle the review of the token cap
+- read a configured docs path whatever the case of its name
+- read every case variant of a configured docs path
+- name the key, model and provider of the other provider in hints
+- place what the model leaves in its own bucket too
+- leave the uncategorized bucket out of the readers of the docs
+- scope the uncategorized rule to the pages of the last run
+- show the remote images of the docs as links
+- set a Content-Security-Policy on every response
+- keep the ask page and the remote images whole under the policy
+- keep the filled-in effort with the model it goes with
+- keep the key variable of [llm] for a pass on its provider
+- make the key variable of a pass follow its endpoint
+- send no key of [llm] to the own server of another provider
+- keep the domain of a pending context with saved features
+- keep the domain of edited contexts only, once each
+
 ## [0.14.0] - 2026-11-23
 
 ### Milestones

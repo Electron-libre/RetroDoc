@@ -386,3 +386,31 @@ The released milestones, moved out of the roadmap by `release`, oldest first.
   - [read_time_computations_out_of_the_pipeline](issues/done/read_time_computations_out_of_the_pipeline.md)
   - [run_history_out_of_the_pipeline](issues/done/run_history_out_of_the_pipeline.md)
   - [docs_crate_out_of_the_mcp_crate](issues/done/docs_crate_out_of_the_mcp_crate.md)
+
+## A public beta
+
+- Goal: RetroDoc tried by a wide public with their own LLM key: installed without Rust, the token volume of a run
+  known and capped before it starts, the stacks it supports stated, and the reviews of the testers coming back as
+  anonymous feedback.
+- Why: only the author has run and read RetroDoc; the feedback of users outside the project is the next evidence the
+  claims of `PRODUCT.md` need, and the testers pay their own LLM calls: RetroDoc gives tokens, each tester converts
+  them with the prices of their own plan (ADR 0015).
+- State: done
+- Released: v0.15.0
+- Issues:
+  - [beta_on_other_stacks](issues/done/beta_on_other_stacks.md)
+  - [token_cap](issues/done/token_cap.md)
+  - [default_model_for_the_beta](issues/done/default_model_for_the_beta.md)
+  - [prebuilt_binaries](issues/done/prebuilt_binaries.md)
+  - [first_run_without_the_repo](issues/done/first_run_without_the_repo.md)
+  - [export_the_reviews_as_feedback](issues/done/export_the_reviews_as_feedback.md)
+  - [beta_readme_and_feedback_channel](issues/done/beta_readme_and_feedback_channel.md)
+  - [readme_of_any_case](issues/done/readme_of_any_case.md)
+  - [uncategorized_domain_in_the_web_ui](issues/done/uncategorized_domain_in_the_web_ui.md)
+  - [business_resource_left_uncategorized](issues/done/business_resource_left_uncategorized.md)
+  - [remote_images_in_the_web_ui](issues/done/remote_images_in_the_web_ui.md)
+  - [pass_keeps_the_key_variable_of_its_provider](issues/done/pass_keeps_the_key_variable_of_its_provider.md)
+  - [deepseek_flash_before_the_alias_goes](issues/done/deepseek_flash_before_the_alias_goes.md)
+  - [readers_name_features_no_domain_publishes](issues/done/readers_name_features_no_domain_publishes.md)
+  - [pending_context_keeps_its_domain](issues/done/pending_context_keeps_its_domain.md)
+  - [split_the_web_ui_spec](issues/done/split_the_web_ui_spec.md)
