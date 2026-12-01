@@ -28,3 +28,41 @@ A public beta
 # Resources
 * `crates/retrodoc-core/src/config.rs` (`LlmConfig::for_pass`), `crates/retrodoc-llm/src/openrouter/mod.rs`
   (`from_config`).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+A pass that names the provider of `[llm]` without its own `api_key_env` keeps the key variable of `[llm]`; only a
+pass that switches to another provider falls back to the key variable of that provider. Out of scope: the model and
+effort rules of SET-12, which already use this guard.
+
+## Plan
+1. [x] Key variable of a pass: `for_pass` resets `api_key_env` only when `pass.provider` differs from the one of
+   `[llm]`; verified by a test of `for_pass` with the case of the findings (same provider keeps `MY_DS_KEY`, another
+   provider gets its own variable); makes true SET-14. (autonomous)
+
+## Decisions
+- Mode: autonomous
+- Base commit: 59ca95b45d57f280ec8d7e8aa786d640ee405ae3
+- `config.rs` (1,358 lines) is over the file-size limit: the fix changes the condition of an existing branch of
+  `for_pass` and adds one test to its `tests` module, no new code to place; its split is left to an issue of its own.
+
+## Deliverable 1 summary
+done: `for_pass` resets `api_key_env` only for a pass that switches to another provider; spec SET-14 accepted; doc
+comment, README and `docs/crates/pipeline.md` say so.
+
+| check | result |
+|---|---|
+| tests | pass (`pass_keeps_the_key_variable_of_the_provider_of_llm`) |
+| lint | pass (`project-check`) |
+| specs | SET-14 traced, spec `accepted` |
+| docs | `update-docs`: README, `docs/crates/pipeline.md`, doc comment of `for_pass` |
+| code review | see below |
+
+red: SET-14: `left: "OPENROUTER_API_KEY"`, `right: "MY_DS_KEY"` (roles pass with `provider = "deepseek"`).
+
+Code review: no findings.
+
+not verified: none. decisions needed: none.

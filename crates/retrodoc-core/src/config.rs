@@ -363,9 +363,9 @@ pub struct PassLlmConfig {
 
 impl LlmConfig {
     /// The settings of the pass `name`: `[llm]` with the keys of
-    /// `[llm.passes.<name>]` on top. A pass that changes `provider` without
-    /// naming `api_key_env` uses the key variable of that provider, not the
-    /// inherited one. The result has no `passes` of its own.
+    /// `[llm.passes.<name>]` on top. A pass that switches to another
+    /// `provider` without naming `api_key_env` uses the key variable of that
+    /// provider; one that names the provider of `[llm]` keeps its variable. The result has no `passes` of its own.
     #[must_use]
     pub fn for_pass(&self, name: &str) -> LlmConfig {
         let mut config = LlmConfig {
@@ -388,7 +388,8 @@ impl LlmConfig {
             .filter(|provider| **provider != self.provider);
         if let Some(provider) = &pass.provider {
             config.provider.clone_from(provider);
-            if pass.api_key_env.is_none() {
+            // The key variable of `[llm]` goes with its provider only.
+            if other_provider.is_some() && pass.api_key_env.is_none() {
                 config.api_key_env = Self::default_api_key_env();
             }
         }
@@ -954,6 +955,22 @@ mod tests {
         let read = Config::load(dir.path()).unwrap();
         assert_eq!(read.pipeline, PipelineConfig::default());
         assert!(read.pipeline.rules);
+    }
+
+    // spec: SET-14 (internal: the parsed settings are a library value no command prints)
+    #[test]
+    fn pass_keeps_the_key_variable_of_the_provider_of_llm() {
+        let llm = toml::from_str::<Config>(
+            "[llm]\nprovider = \"deepseek\"\napi_key_env = \"MY_DS_KEY\"\n\
+             [llm.passes.roles]\nprovider = \"deepseek\"\n\
+             [llm.passes.domains]\nprovider = \"openrouter\"\n\
+             [llm.passes.brief]\ntimeout_secs = 60\n",
+        )
+        .unwrap()
+        .llm;
+        assert_eq!(llm.for_pass("roles").api_key_env, "MY_DS_KEY");
+        assert_eq!(llm.for_pass("brief").api_key_env, "MY_DS_KEY");
+        assert_eq!(llm.for_pass("domains").api_key_env, "OPENROUTER_API_KEY");
     }
 
     // spec: SET-12 (internal: the parsed settings are a library value no command prints)

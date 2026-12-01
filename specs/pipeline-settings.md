@@ -61,6 +61,10 @@ and a setting kept as an option must do what its key says.
   | `openrouter` | `deepseek/deepseek-v4.1-flash` | | `OPENROUTER_API_KEY` |
   | `deepseek` | `deepseek-flash` | `none` | `DEEPSEEK_API_KEY` |
 
+- **SET-14** (deterministic) A `[llm.passes.<name>]` with no `api_key_env` must read the key from the
+  `api_key_env` of `[llm]` when its `provider` is unset or the one of `[llm]`, and from the key variable of the
+  provider it names (table of SET-12) when that provider is another one.
+
 ## Scenarios
 
 - **SET-H1** (happy; SET-10, SET-2) Given a tester holding a DeepSeek key, when they run `init --provider deepseek` then `generate` with
@@ -103,6 +107,9 @@ and a setting kept as an option must do what its key says.
   "none"`: the model with no effort would think and double its completion tokens.
 - (SET-12) Given `[llm]` on a local `base_url` with its own model and a `[llm.passes.brief]` that sets only
   `provider = "deepseek"`, when the brief pass runs, then it asks the local server the model of `[llm]`.
+- (SET-14) Given `[llm]` with `provider = "deepseek"` and `api_key_env = "MY_DS_KEY"`, and a `[llm.passes.roles]`
+  that sets only `provider = "deepseek"`, when the roles pass runs with only `MY_DS_KEY` set, then it reads
+  `MY_DS_KEY`, not `DEEPSEEK_API_KEY`; with `provider = "openrouter"` in that pass, it reads `OPENROUTER_API_KEY`.
 - (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "anthropic/claude-sonnet-4.5"`
   in it, when it is read, then that model stays: the change only reaches new configs and configs with no `model`.
 
