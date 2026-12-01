@@ -13,7 +13,7 @@ Markdown, until a run takes the context again. Expected: `domains.yaml` keeps th
 saved features, pending ones included, so their docs stay shown (stale) until the context is redone.
 
 # Findings
-* 2026-12-01, `high` review of `issues/readers_name_features_no_domain_publishes.md` (code read, not reproduced on a
+* 2026-12-01, `high` review of `issues/done/readers_name_features_no_domain_publishes.md` (code read, not reproduced on a
   run): `domains()` of `crates/retrodoc-cli/src/commands/generate/contexts.rs` saves the domains of `slice.contexts`
   and `slice.done` only; the features pass keeps the features of the other contexts (`Retention::Others`).
 * A context leaves `done` when one of its files, or of the files read for it, changes
