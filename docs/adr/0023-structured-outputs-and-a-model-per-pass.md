@@ -44,7 +44,8 @@ already carries them, ADR 0002).
 * `[llm.passes.<name>]` holds the keys of `[llm]`, all optional (`LlmConfig::for_pass`); the names are
   the ones `UsageTracker` counts (`config::PASS_NAMES`), and an unknown name or key is a config error.
   `batch_chars` is read for `repo-map` only. A pass that changes `provider` without `api_key_env` takes the
-  key variable of that provider; an empty `base_url` drops the global one.
+  key variable of that provider; an empty `base_url` drops the global one. (Refined by SET-14 of
+  `specs/pipeline-settings.md`: the key variable follows the endpoint the pass calls, not the provider alone.)
 * The CLI builds one provider per distinct configuration (`PassProviders`), shared by the passes with equal
   settings, all opened before the first call so a missing key names its pass.
 * The model is part of the fingerprint of each LLM pass (`LlmProvider::model`): domains, features, use

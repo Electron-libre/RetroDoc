@@ -42,6 +42,10 @@ effort rules of SET-12, which already use this guard.
 1. [x] Key variable of a pass: `for_pass` resets `api_key_env` only when `pass.provider` differs from the one of
    `[llm]`; verified by a test of `for_pass` with the case of the findings (same provider keeps `MY_DS_KEY`, another
    provider gets its own variable); makes true SET-14. (autonomous)
+2. [x] Fixes of the `high` review: the key variable follows the endpoint the pass calls (a pass that sets
+   `base_url = ""` under a local `[llm]` takes its provider's variable; a pass that sets only another provider and
+   stays on the local server keeps the variable of `[llm]`); SET-14 reworded, ADR 0023 noted; verified by two more
+   cases of the SET-14 test; makes true SET-14. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -66,3 +70,28 @@ red: SET-14: `left: "OPENROUTER_API_KEY"`, `right: "MY_DS_KEY"` (roles pass with
 Code review: no findings.
 
 not verified: none. decisions needed: none.
+
+## Deliverable 2 summary
+done: `for_pass` resets `api_key_env` when the pass leaves the endpoint of `[llm]` for a provider's own endpoint,
+not when only the provider differs; SET-14, its scenario, README, `docs/crates/pipeline.md` and ADR 0023 follow.
+
+| check | result |
+|---|---|
+| tests | pass (two cases added to `pass_keeps_the_key_variable_of_the_provider_of_llm`) |
+| lint | pass (`project-check`) |
+| specs | SET-14 reworded, still traced |
+| docs | README, `docs/crates/pipeline.md`, ADR 0023 note, doc comment of `for_pass` |
+| code review | see below |
+
+red: SET-14: at 55b04829, `domains` (same provider, `base_url = ""` under a local `[llm]`) read `LOCAL_KEY` and
+`brief` (another provider on the local server) read `OPENROUTER_API_KEY`.
+
+`high` review findings: 1 (important, regression of deliverable 1: same provider with `base_url = ""` kept the local
+key) fixed; 2 (pre-existing: another provider on the local server took that provider's key) fixed by the same rule;
+3 (nit: ADR 0023 stale) fixed with a note.
+
+Code review (low): no findings.
+
+not verified: none. decisions needed: none.
+
+Done: both deliverables committed; nothing left.

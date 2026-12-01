@@ -246,7 +246,7 @@ model = "deepseek/deepseek-v4.1-flash"   # "deepseek-flash" for deepseek; unset:
 # [llm.passes.domains]
 # model = "anthropic/claude-sonnet-4.5"   # a pass that sets only another provider, on that provider's endpoint, takes its recommended model
 # base_url = ""               # empty: the provider's own endpoint instead of [llm]'s base_url
-# api_key_env unset: [llm]'s variable for the same provider, the default variable of another provider
+# api_key_env unset: [llm]'s variable on [llm]'s endpoint, the provider's own variable on its own endpoint
 
 [ingest]
 extra_ignore = []                              # in addition to .gitignore

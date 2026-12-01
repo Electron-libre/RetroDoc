@@ -363,9 +363,10 @@ pub struct PassLlmConfig {
 
 impl LlmConfig {
     /// The settings of the pass `name`: `[llm]` with the keys of
-    /// `[llm.passes.<name>]` on top. A pass that switches to another
-    /// `provider` without naming `api_key_env` uses the key variable of that
-    /// provider; one that names the provider of `[llm]` keeps its variable. The result has no `passes` of its own.
+    /// `[llm.passes.<name>]` on top. A pass that names no `api_key_env`
+    /// keeps the key variable of `[llm]` while it calls the endpoint of
+    /// `[llm]`, and uses the variable of its provider once it calls another
+    /// provider's own endpoint. The result has no `passes` of its own.
     #[must_use]
     pub fn for_pass(&self, name: &str) -> LlmConfig {
         let mut config = LlmConfig {
@@ -388,18 +389,20 @@ impl LlmConfig {
             .filter(|provider| **provider != self.provider);
         if let Some(provider) = &pass.provider {
             config.provider.clone_from(provider);
-            // The key variable of `[llm]` goes with its provider only.
-            if other_provider.is_some() && pass.api_key_env.is_none() {
-                config.api_key_env = Self::default_api_key_env();
-            }
-        }
-        if let Some(value) = &pass.api_key_env {
-            config.api_key_env.clone_from(value);
         }
         match pass.base_url.as_deref() {
             Some("") => config.base_url = None,
             Some(url) => config.base_url = Some(url.to_string()),
             None => {}
+        }
+        // The key variable of `[llm]` goes with its endpoint: a pass that
+        // leaves it for a provider's own endpoint reads that provider's.
+        let own_endpoint_left =
+            config.base_url.is_none() && (self.base_url.is_some() || other_provider.is_some());
+        if let Some(value) = &pass.api_key_env {
+            config.api_key_env.clone_from(value);
+        } else if own_endpoint_left {
+            config.api_key_env = Self::default_api_key_env();
         }
         let other_provider = other_provider.filter(|_| config.base_url.is_none());
         if config.effort_by_default && (pass_model.is_some() || other_provider.is_some()) {
@@ -971,6 +974,17 @@ mod tests {
         assert_eq!(llm.for_pass("roles").api_key_env, "MY_DS_KEY");
         assert_eq!(llm.for_pass("brief").api_key_env, "MY_DS_KEY");
         assert_eq!(llm.for_pass("domains").api_key_env, "OPENROUTER_API_KEY");
+
+        let local = toml::from_str::<Config>(
+            "[llm]\nprovider = \"openrouter\"\nbase_url = \"http://localhost:11435/v1\"\n\
+             api_key_env = \"LOCAL_KEY\"\n\
+             [llm.passes.domains]\nprovider = \"openrouter\"\nbase_url = \"\"\n\
+             [llm.passes.brief]\nprovider = \"deepseek\"\n",
+        )
+        .unwrap()
+        .llm;
+        assert_eq!(local.for_pass("domains").api_key_env, "OPENROUTER_API_KEY");
+        assert_eq!(local.for_pass("brief").api_key_env, "LOCAL_KEY");
     }
 
     // spec: SET-12 (internal: the parsed settings are a library value no command prints)
