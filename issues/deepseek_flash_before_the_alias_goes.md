@@ -36,3 +36,48 @@ A public beta
 
 # Hints
 * Still ask the user before any paid run; reuse a measure of the ledger at the same code, model and inputs.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+Know whether `deepseek-flash` (no effort, then `low`) spends the tokens and gives the quality of `deepseek-chat`,
+then make `init --provider deepseek` write `deepseek-flash` and the effort that matches (SET-10, SET-12, SET-13).
+Out of scope: the effort through OpenRouter, a full benchmark, `deepseek-v4-pro`.
+
+## Plan
+1. [x] Probe: one structured call under `deepseek-chat` and `deepseek-flash` at each effort, reasoning and
+   completion tokens from `usage`; script in `$TMPDIR`, under $0.01; verified by the ledger line and
+   `docs/findings.md` section 19. (autonomous)
+2. [ ] Switch: `DEEPSEEK_MODEL = "deepseek-flash"`, `reasoning_effort = "none"` written by `init` (SET-13), the table
+   of SET-12, README, tutorial, the skill `quality-benchmark`, findings section 19; verified by `init_provider.rs` and
+   the config tests (SET-10, SET-12, SET-13); makes true SET-10, SET-12, SET-13.
+
+## Decisions
+- Mode: autonomous
+- Base commit: ff793ba1
+- Paid runs: go for the probe, then the features replays only if `deepseek-flash` thinks by default (~$0.2).
+- Effort written by `init`: settled by the measure, no line if the default matches `deepseek-chat`, else `low`.
+- 2026-12-01, after the probe (user): the features replays are dropped: `deepseek-flash` with
+  `reasoning_effort = "none"` sends the request of the alias (same prompt tokens, no reasoning), a replay would
+  measure the spread only. The effort written is `none` (`low` still thinks).
+- The skill `quality-benchmark` switches to `deepseek-flash` and the effort with `init`.
+
+## Summary of deliverable 1
+done: probe of the efforts of `deepseek-flash`, table in `docs/findings.md` section 19, ledger line; spec draft.
+
+| check | result |
+|---|---|
+| tests, lint | `project-check` green |
+| specs | `check-specs`: no problem on SET, the clarification settled |
+| code review | low, clean |
+| docs | findings section 19 |
+
+red: none
+
+Code review: no findings
+
+not verified: nothing
+
+decisions needed: none

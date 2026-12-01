@@ -1159,3 +1159,20 @@ Decision: `init --provider deepseek` writes `deepseek-chat`, the name of every m
 writes `deepseek/deepseek-v4.1-flash`, the same model, not measured through OpenRouter's routing. Left open: the
 alias `deepseek-chat` may be retired (then `deepseek-flash`, whose default effort may think and spend more tokens:
 to measure first), and a run through OpenRouter to confirm its tokens and quality.
+
+The effort of `deepseek-flash` (2026-12-01, `issues/deepseek_flash_before_the_alias_goes.md`): one structured call
+(a JSON object, temperature 0, the same 2 messages) under each name and effort on the DeepSeek API, under $0.01.
+
+| asked | `reasoning_effort` | prompt tokens | reasoning tokens | completion tokens | seconds |
+|---|---|---|---|---|---|
+| `deepseek-chat` | unset | 431 | none | 227 | 1.9 |
+| `deepseek-flash` | unset (`high`) | 456 | 351 | 538 | 3.9 |
+| `deepseek-flash` | `high` | 456 | 273 | 468 | 3.3 |
+| `deepseek-flash` | `low` | 456 | 323 | 519 | 4.9 |
+| `deepseek-flash` | `minimal` | 456 | 131 | 347 | 2.5 |
+| `deepseek-flash` | `none` | 431 | none | 244 | 1.8 |
+| `deepseek-flash` | unset, `thinking: {"type": "disabled"}` | 431 | none | 265 | 1.8 |
+
+Every call was served as `deepseek-flash` and answered valid JSON. The alias `deepseek-chat` is `deepseek-flash` with
+the thinking off: same prompt tokens (the template of the thinking adds 25), no reasoning. `low` still thinks, about
+as long as `high`, and doubles the completion tokens; `none` gives the request of the alias.

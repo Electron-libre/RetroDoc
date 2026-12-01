@@ -1,6 +1,6 @@
 ---
 id: SET
-status: accepted
+status: draft
 adrs: [0019, 0020, 0021, 0027, 0028, 0034, 0035]
 ---
 
@@ -19,6 +19,8 @@ and a setting kept as an option must do what its key says.
 - **SET-10** (deterministic) `init` must write the recommended model of the provider the user names with
   `--provider` (`openrouter`, the default, or `deepseek`; table below), with the provider and the variable of its key,
   and print the name of that variable.
+- **SET-13** (deterministic) `init` must write, under `[llm]`, the `reasoning_effort` of the provider it names
+  (table of SET-12), and no `reasoning_effort` line for a provider whose cell is empty.
 - **SET-2** (deterministic) The `retrodoc.toml` that `init` writes must read back as the default settings of its
   provider, the rules pass on.
 - **SET-7** (deterministic) A `generate` on the `surface` path must warn when its surface holds no entity and no
@@ -52,10 +54,10 @@ and a setting kept as an option must do what its key says.
   another `provider` and asks that provider's own endpoint (no `base_url` left to it) the recommended model of that
   provider, else the model of `[llm]`.
 
-  | provider | model written by `init` | key variable |
-  |---|---|---|
-  | `openrouter` | `deepseek/deepseek-v4.1-flash` | `OPENROUTER_API_KEY` |
-  | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+  | provider | model written by `init` | `reasoning_effort` written by `init` | key variable |
+  |---|---|---|---|
+  | `openrouter` | `deepseek/deepseek-v4.1-flash` | | `OPENROUTER_API_KEY` |
+  | `deepseek` | `deepseek-flash` | `none` | `DEEPSEEK_API_KEY` |
 
 ## Scenarios
 
@@ -89,6 +91,10 @@ and a setting kept as an option must do what its key says.
   repository with no project docs, or with `reconcile = false` under `[pipeline]`, then it goes through its passes;
   on a repository with project docs and the pass on, it stops before any call, naming the `reconcile` pass.
 
+- (SET-13) Given `init --provider deepseek`, then `[llm]` holds the `reasoning_effort` of the table; given `init`
+  (OpenRouter), then it holds no `reasoning_effort` line and the server's default applies.
+- (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "deepseek-chat"` and no
+  `reasoning_effort`, when it is read, then both stay: the alias answers as long as the API keeps it.
 - (SET-11) Given `init --provider anthropic`, then it stops naming `openrouter` and `deepseek` and writes no file.
 - (SET-12) Given a `retrodoc.toml` with `provider = "deepseek"` and no `model` line, when it is read, then the model
   is the recommended DeepSeek one, not an OpenRouter id the DeepSeek API would refuse.
@@ -102,6 +108,10 @@ and a setting kept as an option must do what its key says.
 - Choosing the provider from the API keys found in the environment: `init` writes what `--provider` names.
 - A model per pass in the written `retrodoc.toml`: one model for every pass until a split is measured
   (`issues/done/measure_model_split_per_pass.md` was abandoned).
+- Reading the recommended `reasoning_effort` when `retrodoc.toml` names none: unset sends nothing, the server's
+  default applies, as for any model set by hand.
+- The effort through OpenRouter: its routing of `deepseek/deepseek-v4.1-flash` is not measured
+  (`docs/findings.md`, section 19).
 - Other providers than OpenRouter and DeepSeek (v1 scope, `PRODUCT.md`); a local server stays a `base_url` set by hand.
 - `contexts` as the default: it needs the `contexts` map first and documents a slice per run, an opt-in for large applications (ADR 0034).
 - Building the domains from the file summaries when the surface is empty: rejected by ADR 0035.
