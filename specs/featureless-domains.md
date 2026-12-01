@@ -40,8 +40,9 @@ domain: no reader names a feature whose domain the docs don't publish.
   out because `domains.yaml` lacks its domain, or is missing, among the files with no domain.
 
 - **EDM-11** (deterministic) A `generate` with `domains_from = "contexts"` must save in `domains.yaml` the domain
-  of every context of the map that holds a feature of `features.yaml`, a context neither done nor in the run
-  included, so that its features stay shown until a run documents the context again.
+  of every context of the map that holds a feature of `features.yaml`, a context documented by an earlier run, edited
+  since and not in this run included, so that its features stay shown until a run documents the context again; a
+  context no run documented gets no domain.
 
 ### Contract
 
@@ -68,8 +69,9 @@ domain: no reader names a feature whose domain the docs don't publish.
 - (EDM-11) Given the contexts `orders` and `riders`, both documented then a file of each edited, when `generate`
   runs with a budget that takes `orders` only, then `domains.yaml` holds the domains `orders` and `riders`, and the
   features of `riders` are still shown.
-- (EDM-11) Given a context of the map never documented, when a contexts run documents another one, then
-  `domains.yaml` holds no domain for it.
+- (EDM-11) Given a context of the map never documented, whose slug a feature saved by a run of
+  `domains_from = "surface"` names, when a contexts run documents another one, then `domains.yaml` holds no domain for
+  it.
 - (EDM-8) Given a rule of a bucket feature listed in `keep_rules`, when the debt report is written, then it is
   listed neither as set aside nor as put back.
 

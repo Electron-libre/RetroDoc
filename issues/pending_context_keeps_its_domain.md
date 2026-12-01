@@ -50,6 +50,8 @@ choice of the contexts moved into the pipeline (`RunSlice::published`) so a test
    ones, and pending ones holding a feature of `features.yaml`), used by `domains()` of the `generate` command;
    verified by a test of `run_tests.rs` (two edited done contexts, a budget of one) and a two-runs test that the
    saved `DomainMap` keeps the pending domain; makes true EDM-11. (autonomous)
+2. [x] Fixes of the `high` review: only a context documented by an earlier run keeps its domain, a slug published
+   once; verified by the test of deliverable 1, extended; makes true EDM-11. (autonomous)
 
 ## Summary of deliverable 1
 - done: `RunSlice::published` picks the contexts whose domain `generate` saves (run, done, pending with a saved
@@ -60,6 +62,23 @@ choice of the contexts moved into the pipeline (`RunSlice::published`) so a test
 - Checks: project-check passes (fmt, clippy, tests, specs; EDM accepted again), 84 changed lines.
 - Code review: no findings.
 - not verified: a real contexts run on a repository (no paid or local run).
+
+## Summary of deliverable 2 (fixes of the `high` review)
+- done: `RunSlice::edited` (pending contexts with a recorded fingerprint): only those keep their domain, so a
+  context no run documented gets none even when a feature of a `surface` run names its slug; `published` lists a
+  slug once (a done context named with `--context` is in `contexts` and `done`). EDM-11 and its scenario say so.
+- red: EDM-11: `a context never documented gets no domain`: left `["contracts", "invoices", "users"]`.
+- `high` findings:
+  - duplicate slugs: fixed.
+  - a slug of another path matches a context never documented: fixed (`edited`).
+  - an unreadable `features.yaml` drops the pending domains silently: not filed: the features pass reads it with the
+    same fallback (`load_surface_features(..).unwrap_or_default()`) and drops the kept features too, so a warning
+    here alone would not save them; no run showed it.
+  - no test drives the CLI wiring of `domains()`: not fixed, the reason is in the `// spec: EDM-11 (internal: ...)`
+    of the test; the wiring is two lines.
+- Checks: project-check passes. Code review (`low`): no findings.
+
+Done: both deliverables committed; left: nothing.
 
 ## Decisions
 - Mode: autonomous

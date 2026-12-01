@@ -39,6 +39,9 @@ pub struct RunSlice {
     pub pending: Vec<String>,
     /// Contexts done (all their files unchanged since their chain finished).
     pub done: Vec<String>,
+    /// Pending contexts documented by an earlier run and edited since: their fingerprint is
+    /// recorded but no longer matches.
+    pub edited: Vec<String>,
     /// The files read for each context of the map, selected or not: a context is documented from
     /// its own files and these.
     pub reads: BTreeMap<String, Vec<PathBuf>>,
@@ -46,19 +49,26 @@ pub struct RunSlice {
 
 impl RunSlice {
     /// The contexts whose domain the docs publish after this run (`specs/featureless-domains.md`,
-    /// EDM-11): those of the run, the done ones, and the pending ones that hold a saved feature
-    /// (`with_features`, the domain slugs of `features.yaml`), whose features the run keeps. The
-    /// contexts of the run first, then the done ones, then the pending ones, each in the order of
-    /// the map.
+    /// EDM-11): those of the run, the done ones, and the edited ones that hold a saved feature
+    /// (`with_features`, the domain slugs of `features.yaml`), whose features the run keeps. A
+    /// context never documented gets none, whatever slug a feature saved by another path names.
+    /// The contexts of the run first, then the done ones, then the edited ones, each in the order
+    /// of the map and once.
     #[must_use]
     pub fn published<'a>(&self, with_features: impl IntoIterator<Item = &'a str>) -> Vec<String> {
         let saved: BTreeSet<&str> = with_features.into_iter().collect();
-        self.contexts
+        let mut published: Vec<String> = Vec::new();
+        for slug in self
+            .contexts
             .iter()
             .chain(&self.done)
-            .chain(self.pending.iter().filter(|s| saved.contains(s.as_str())))
-            .cloned()
-            .collect()
+            .chain(self.edited.iter().filter(|s| saved.contains(s.as_str())))
+        {
+            if !published.contains(slug) {
+                published.push(slug.clone());
+            }
+        }
+        published
     }
 }
 
@@ -203,6 +213,11 @@ pub fn plan_run(
         files,
         pending: slugs(&|i| !done[i] && !chosen.contains(&i)),
         done: slugs(&|i| done[i]),
+        edited: slugs(&|i| {
+            !done[i]
+                && !chosen.contains(&i)
+                && prints.contexts.contains_key(&resolved.contexts[i].slug)
+        }),
         reads: resolved
             .contexts
             .iter()

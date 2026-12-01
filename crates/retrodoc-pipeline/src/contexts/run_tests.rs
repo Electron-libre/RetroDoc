@@ -238,6 +238,28 @@ fn a_pending_context_with_saved_features_keeps_its_domain() {
         ["contracts"],
         "a pending context with no saved feature gets no domain"
     );
+    assert_eq!(
+        slice.published(["invoices", "users"]),
+        ["contracts", "invoices"],
+        "a context never documented gets no domain, whatever slug a saved feature names"
+    );
+
+    mark_done(
+        repo.dir.path(),
+        &repo.map,
+        &repo.sources,
+        &repo.seeds,
+        &repo.roles,
+        "users",
+    )
+    .unwrap();
+    let named = plan(&repo, &["users"], 5).unwrap();
+    assert_eq!(named.done, ["users"]);
+    assert_eq!(
+        named.published([]),
+        ["users"],
+        "a done context named again is published once"
+    );
 }
 
 #[test]
