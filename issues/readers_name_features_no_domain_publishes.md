@@ -37,6 +37,8 @@ A public beta
 
 # Tracking
 
+Status: done, every deliverable committed; awaiting the close.
+
 Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
 
 ## Understanding
