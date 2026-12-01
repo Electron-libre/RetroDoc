@@ -115,6 +115,33 @@ fn the_server_listens_on_the_address_given_and_prints_its_url() {
     assert!(body.contains("Invoices and payments"), "{body}");
 }
 
+// spec: WEB-H1
+#[test]
+fn a_page_served_shows_the_frame_of_the_application_and_its_tree() {
+    let repo = generated_repo();
+    let name = repo
+        .path()
+        .file_name()
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .to_owned();
+    let (_server, url) = start(&repo, "127.0.0.1:0");
+    let (status, page) = get(&url, "/domains/billing/pay-invoice");
+    assert_eq!(status, "HTTP/1.1 200 OK");
+    let header = &page[page.find("<header").expect(&page)..page.find("</header>").expect(&page)];
+    assert!(header.contains(&name), "{header}");
+    for group in ["Read", "Look up", "Audit"] {
+        assert!(header.contains(&format!(">{group}<")), "{group}: {header}");
+    }
+    assert!(page.contains(&format!(" · {name}</title>")), "{page}");
+    assert!(page.contains("href=\"/domains/billing\""), "{page}");
+    assert!(
+        page.contains("href=\"/domains/billing/pay-invoice\""),
+        "{page}"
+    );
+}
+
 // spec: WHM-9
 #[test]
 fn a_repository_never_initialized_asks_for_init() {

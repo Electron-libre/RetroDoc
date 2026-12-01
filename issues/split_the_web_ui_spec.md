@@ -70,9 +70,9 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
    `cardinal run project-check`. (autonomous)
 4. [x] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
    (`specs/web-rules.md`, WRL); verified by `cardinal run project-check`. (autonomous)
-5. [ ] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
+5. [x] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
    layout, 1–3 happy paths cited by their tests; verified by `cardinal run project-check` (no warning left on
-   `web-ui.md`: bounds, behaviour, happy path).
+   `web-ui.md`: bounds, behaviour, happy path). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -157,6 +157,26 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 | size | 288 changed lines; no file over 800 lines |
 
 - red: WSR-H1, WSR-H2, WRL-H1: none, cited by existing tests of behaviour the pages already have.
+- Code review: no findings.
+- not verified: none.
+- decisions needed: none.
+
+## Deliverable 5: what stays in `specs/web-ui.md` sorted
+
+- done: the 29 requirements left in `specs/web-ui.md` sorted into Behaviour (12) and Contract (17), ids unchanged,
+  the withdrawn ones after them; the Intent says the spec holds what every page shares; WEB-106 cites SFM-15 for the
+  withdrawn WEB-105; happy paths WEB-H1 (a new test through the binary, `crates/retrodoc-cli/tests/ui.rs`) and
+  WEB-H2 (the existing test of the French pages).
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass, no warning left on `web-ui.md` (20 KB, 29 live requirements, Behaviour, happy paths) |
+| docs | n/a for this deliverable: the docs of the whole issue follow |
+| size | 162 changed lines; no file over 800 lines |
+
+- red: WEB-H1, WEB-H2: none, they trace behaviour the interface already has.
 - Code review: no findings.
 - not verified: none.
 - decisions needed: none.

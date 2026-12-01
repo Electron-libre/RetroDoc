@@ -704,7 +704,7 @@ const ENGLISH_FRAME: &[&str] = &[
     ">Home<",
 ];
 
-// spec: WEB-77
+// spec: WEB-77, WEB-H2
 #[tokio::test]
 async fn the_frame_and_the_home_search_and_not_found_pages_are_in_french() {
     let repo = generated_repo();
