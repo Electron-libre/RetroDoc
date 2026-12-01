@@ -4,6 +4,6 @@
 check-commit rev="HEAD":
     cardinal run commit-check {{rev}}
 
-# Validate every non-merge commit of base..head (used by CI on pull requests).
+# Validate every non-merge commit of base..head (the CI runs `cardinal run check-commits` itself).
 check-commits base head:
     cardinal run check-commits {{base}} {{head}}

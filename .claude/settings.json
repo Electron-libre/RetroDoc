@@ -43,7 +43,8 @@
     ],
     "ask": [
       "Bash(cardinal run release *.*)",
-      "Bash(just release *.*)"
+      "Bash(just release *.*)",
+      "Bash(gh pr merge *)"
     ]
   },
   "hooks": {

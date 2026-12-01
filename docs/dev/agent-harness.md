@@ -33,13 +33,17 @@ Hooks in `.claude/settings.json` (`cardinal run <tool>`):
 
 Rules in `.claude/rules/` (loaded by Claude Code in every session): `reports-to-the-user.md`, how the agent
 writes what it shows the user (stops, summaries, final report); `user-language.md`, the language of the conversation;
-`no-ai-attribution.md`, no AI attribution in commits, pull requests or issues; `scratch-files.md`, scratch files go
-under the session's `$TMPDIR`, never a literal `/tmp/<name>`.
+`no-ai-attribution.md`, no AI attribution in commits, pull requests or issues.
 
 Skills in `.claude/skills/`:
 - `issue-workflow`: how to work an `issues/*.md` file (reformulate, plan, then per deliverable test, code,
   docs, review, human validation, tracking, commit). Architecture decisions go to `docs/adr/`. `just start-issue` / `just finish-issue`
-  give an issue its own git worktree and branch (`cardinal run issue-worktree`).
+  give an issue its own git worktree and branch (`cardinal run issue-worktree`). An issue branch reaches the trunk
+  through a pull request (`merge_back = "pull-request"` in `.claude/cardinal.toml`): the branch is pushed and a
+  pull request opened to `main`.
+- `review-pull-request`: review the open pull request of the worktree's branch, then fix and push what it finds.
+- `merge-pull-request`: merge the open pull request of the worktree's branch on the user's confirmation, once its
+  conflicts are settled and the host's checks pass (`gh pr merge` asks first).
 - `create-issue`: write a new `issues/*.md` with the template (Goal, Findings, Approach, Resources, Hints), validated by
   `just check-issue issues/<name>.md`.
 - `prioritize-issues`: re-rank the open issues (the `rank` of each issue file; `just next-issue` prints the first)
@@ -53,6 +57,8 @@ Skills in `.claude/skills/`:
 - `release`: prepare a numbered release on the trunk (`cardinal run release`: version, `CHANGELOG.md` section, release
   commit, local tag), the push left to the user.
 - `update-docs`: checklist to keep the documentation in sync after a change.
+- `audit-code`: audit the code of the whole repository (architecture, size, duplication, dead code, spec coverage,
+  drift from the specs and ADRs), then turn the validated findings into issues.
 - `audit-instructions`: read the instructions given to the agent over time and propose skills and hooks worth adding, for validation.
 - `evaluate-harness`: report whether recent Cardinal revisions made the agent more efficient, the work better and the rules
   better followed, plus the fixed context each revision costs and the skills nobody calls.

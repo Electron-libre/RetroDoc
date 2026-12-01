@@ -3,24 +3,26 @@ format 11
 b4fe84fed80dc97880785faf08940de44160155dced518cc48d169786a2c8491  .claude/.gitignore
 2e9ec9b1abf20e48f491ced1b6fbccd741232b87a38d7455e22cd43a5ad499fe  .claude/rules/no-ai-attribution.md
 ae32a54ad3e59066328e1a2f7f5afff0ca4b13bf194272c376e23280e4a7ce4e  .claude/rules/reports-to-the-user.md
-7f156506815c03b021f96422fb6eab1131b341ae136a58438c9c2edc13596581  .claude/rules/scratch-files.md
 ef6a69d39e2eb88055a355ee79925f3f80e42e1c75532f7ddcce91616909f136  .claude/rules/user-language.md
+e60e545f4cebed0edefba5b9a0ddaba33c2998d2e6d2dfa3b39f651231dbb794  .claude/skills/audit-code/SKILL.md
 c99d044e7f4a777bb6cdb1ca8f84e559cfec3b669cac5d7c6eb9f4062f8e8bb3  .claude/skills/audit-instructions/SKILL.md
 fdb77fd8baac0adda0d3b6a13d158abafa43211569b45e82b4f1882096ae2aa4  .claude/skills/commit-message/SKILL.md
 7e5a9d5d2e3e6358230170d04068c50868901a9ff36571fe0c8883c428d3459f  .claude/skills/commit-message/conventional-commits.md
-9c5833edd902e7617287c31e0936e1029e23528e2f7cbcddafb43dcee8358669  .claude/skills/create-issue/SKILL.md
+7be6b6e239b8dcd933926e1f55435d8497d9fabbf176379fa21bc894b0e15c53  .claude/skills/create-issue/SKILL.md
 7a3087685cd42fcfca633d36ccfaff1ba2efb91542a5c129e31624309839b110  .claude/skills/evaluate-harness/SKILL.md
-bf0fd825568cfd44dc311dae94d99968bc87ce0f8b5a54805f9b12e033d4d99a  .claude/skills/issue-workflow/SKILL.md
-d11b85c618b31ba15088819b857c21da4626117af5b28463586af6b03efd6eee  .claude/skills/issue-workflow/details.md
+6756dcd033d60196a1893a53d264601e8125457359042ea0486b7a634f089303  .claude/skills/issue-workflow/SKILL.md
+1f7132dd31c7bd17296063604ee0f403dfdafbc032a35879a004fdd89bf54945  .claude/skills/issue-workflow/details.md
+387c83bffe2214c3597930d3f4963e51a41a0ca907ced0b62ccd37e65c980a10  .claude/skills/merge-pull-request/SKILL.md
 21f50caaa5a2bd2946be779c929a2fc24de852c1e99fe7a0ef47f267663664de  .claude/skills/prioritize-issues/SKILL.md
 7218277e81e57d1f5505074bac27b5beef60084c73594abcfc64cb13c2b53627  .claude/skills/release/SKILL.md
+a39e67466eb4bdbf1c588e8b20375c639d48c043be8b149221fb76de233967e0  .claude/skills/review-pull-request/SKILL.md
 6e6d4ca5491a027aba62fa4da1a35f57bedb878f5952922edd5fc8f32b51405d  .claude/skills/update-docs/SKILL.md
 a0ddfcd5c0bd400c71900008ab6aac8cd56b351a966270f02548ad1ced8f088e  .claude/skills/write-spec/SKILL.md
-b032d2e28f8674e0f643ae690ddc3f1a9c9c3c6b3d3b621f9b51adb6ac42a393+x  .github/install_cardinal.sh
+2ce5d56826bf4c18750ae9599de48b0c6fe8307592b187772323b0ff7749502a+x  .github/install_cardinal.sh
 196664830449fb9f6b59fb07320e672e362320f22a0d4cad2231752eda4927ad  .github/workflows/cardinal.yml
 97e321441160f45fbdb5cc4025cd9b9c074bc185444d606ab0464ba1211b737d  AGENTS.md
 e05c3277e270ec5dc78118857d0558dc0c683040a6841da0f95d657b2443cf4f  cardinal/cardinal.just
-dfe828f3ce4405710caa4d80f79eab169943e5a5cda6743537a7b8a29efd788a  cardinal/commits.just
+2ec82bc5c6ed94e4c9651ffe8679eeee2d4afeeb2da28fbe2dfdb97e9c83db88  cardinal/commits.just
 76fa3d7f4bee959349e50d30d04fec3e3ecadd1b18b933e5ed632148ae732ab3  cardinal/issues.just
 ee4eade02d96d9cf9f467d5483742161df890b6fcf3c878e503afe2fb8317a78  cardinal/review.just
 6d0fd2b3fd9466e69ae94cb58c4b8a73be7bf879f736994315f7781715a1dab1  cardinal/specs.just
@@ -30,6 +32,7 @@ entry  {"allow":"Bash(cardinal run *)"}
 entry  {"allow":"Bash(cardinal check)"}
 entry  {"ask":"Bash(cardinal run release *.*)"}
 entry  {"ask":"Bash(just release *.*)"}
+entry  {"ask":"Bash(gh pr merge *)"}
 entry  {"deny":"Bash(just waive-review)"}
 entry  {"deny":"Bash(just waive-review *)"}
 entry  {"deny":"Bash(cardinal run waive-review)"}
