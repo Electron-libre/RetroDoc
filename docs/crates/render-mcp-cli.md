@@ -100,7 +100,7 @@ web interface, the MCP server and the CLI read is in `retrodoc-docs`: `docs/crat
   one of the docs `retrodoc ui` collected (`project_docs`, the generated ones left out; served with no run too) with
   `pulldown-cmark`: its raw HTML shown as text, a link or an image of a scheme other than `http`, `https` or `mailto`
   reduced to its text, a remote image (`http`, `https`, or `//` the scheme of the page) shown as a link with its alt
-  text, or its alt text alone inside a link, so no page fetches anything outside the machine (WEB-126; the same
+  text, or its alt text alone inside a link, so no page fetches anything outside the machine (WCD-19; the same
   render serves the narratives and the answers of the ask page), each heading with the `id` that `anchor` gives its first line without the `#` (the heading the
   doc sections name, so the `/docs/<path>#<anchor>` links land on it). The glossary page, `/glossary`
   (`glossary::glossary_page`, `glossary.html`, linked from the header of every page, built once in `Site::new`), lists

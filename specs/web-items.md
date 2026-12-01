@@ -42,7 +42,7 @@ page, each a link away from the items above and beside it.
   date; a section with no edit shows none.
 - **WIT-8** (deterministic) The page of a use case must show its narrative, and the narrative the last run
   generated for its edit (WIT-22), rendered from Markdown by the rules of a collected doc: its raw HTML shown as
-  text (WEB-49), a link or an image whose URL has an unsafe scheme shown as its text alone (WEB-50).
+  text (WCD-16), a link or an image whose URL has an unsafe scheme shown as its text alone (WCD-17).
 
 ### Contract
 
@@ -114,7 +114,7 @@ page, each a link away from the items above and beside it.
 - (WIT-14) Given a narrative judged partly backed (`narrative_check` above 0), then it is not flagged.
 - (WIT-15) Given a doc section with no heading, then the link points to the file with no anchor.
 - (WIT-15) Given a doc path with a `#`, a `?` or a space, then they are percent-encoded in the link.
-- (WIT-15, WEB-48) Given a link of WIT-15, then it opens the page of the collected doc at the heading of its section.
+- (WIT-15, WCD-15) Given a link of WIT-15, then it opens the page of the collected doc at the heading of its section.
 - (WIT-16) Given a feature slug under the slug of another domain, then it answers 404 rather than the feature.
 - (WIT-5) Given a feature with a single use case, then its page has neither a previous nor a next link.
 - (WIT-6) Given a review with no author (no `user.name`), then the page shows its status, comment and date only.

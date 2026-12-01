@@ -765,7 +765,7 @@ async fn the_code_no_doc_covers_is_listed_by_folder_with_links_to_its_files() {
     assert!(!list(&billing).contains("class=\"folder\""), "{billing}");
 }
 
-// spec: WEB-31, WEB-36, DBT-21
+// spec: WCD-10, WCD-12, DBT-21
 #[tokio::test]
 async fn the_files_of_the_debt_are_served_though_no_doc_cites_them() {
     let repo = generated_repo();

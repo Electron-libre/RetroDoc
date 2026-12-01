@@ -30,8 +30,8 @@ leaving the browser; without `--ask` the interface calls no LLM (ADR 0048).
 - **WAK-8** (deterministic) The page `/ask` must show the exchanges of the session, oldest first, each with its
   question, then the text of its answer, then its sources, then its warnings.
 - **WAK-9** (deterministic) The text of an answer must be rendered from its Markdown as a collected doc is, its raw
-  HTML shown as text (WEB-49) and a link with a scheme other than `http`, `https` or `mailto` shown as its text alone
-  (WEB-50).
+  HTML shown as text (WCD-16) and a link with a scheme other than `http`, `https` or `mailto` shown as its text alone
+  (WCD-17).
 - **WAK-10** (deterministic) Each source of an answer must be labelled with its kind and id, and be a link to its
   page: a domain to `/domains/<domain>`, a feature to `/domains/<domain>/<feature>`, a use case to
   `/domains/<domain>/<feature>/<use case>`, a file to `/code/<path>`.

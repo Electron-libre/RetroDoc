@@ -66,8 +66,8 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
    the item pages. (autonomous)
 2. [x] Same move for the home page and maps (`specs/web-home.md`, WHM); verified by `cardinal run project-check`.
    (autonomous)
-3. [ ] Same move for the code, files and collected docs pages (`specs/web-code.md`, WCD); verified by
-   `cardinal run project-check`.
+3. [x] Same move for the code, files and collected docs pages (`specs/web-code.md`, WCD); verified by
+   `cardinal run project-check`. (autonomous)
 4. [ ] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
    (`specs/web-rules.md`, WRL); verified by `cardinal run project-check`.
 5. [ ] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
@@ -117,6 +117,26 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 | size | 269 changed lines; no file over 800 lines |
 
 - red: WHM-H1, WHM-H2: none, both trace behaviour the pages already have.
+- Code review: no findings.
+- not verified: none.
+- decisions needed: none.
+
+## Deliverable 3: code, files and collected docs (`specs/web-code.md`, WCD)
+
+- done: 19 requirements of the code pages, the files page and the collected docs moved to `specs/web-code.md`
+  (WCD-1 to WCD-8 Behaviour, WCD-9 to WCD-19 Contract) with their 20 scenarios and 3 non-goals, the WEB ids left
+  `withdrawn: moved to WCD-n`, their citations retargeted; happy paths WCD-H1 and WCD-H2 (two new walk tests of
+  `tests/code_page.rs`) and WCD-H3 (the existing test of a collected doc rendered).
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass, `web-code.md` accepted, every requirement and happy path traced |
+| docs | n/a: ids retargeted in `docs/crates/render-mcp-cli.md` |
+| size | within the limit; no file over 800 lines |
+
+- red: WCD-H1, WCD-H2, WCD-H3: none, they trace behaviour the pages already have.
 - Code review: no findings.
 - not verified: none.
 - decisions needed: none.
