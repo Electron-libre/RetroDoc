@@ -73,6 +73,8 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 5. [x] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
    layout, 1–3 happy paths cited by their tests; verified by `cardinal run project-check` (no warning left on
    `web-ui.md`: bounds, behaviour, happy path). (autonomous)
+6. [x] Docs of the whole issue and the fixes of the `high` review; verified by `cardinal run project-check`.
+   (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -178,5 +180,30 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 
 - red: WEB-H1, WEB-H2: none, they trace behaviour the interface already has.
 - Code review: no findings.
+- not verified: none.
+- decisions needed: none.
+
+## Deliverable 6: docs of the whole issue and fixes of the `high` review
+
+- done: `skill:update-docs` over the base: the docs already name the `specs/web-*.md`, and no code, doc or spec
+  cites a moved WEB id any more (ADR 0057 and the closed issues keep theirs, as history). Fixes of the `high`
+  review: WSR-8 cites WSR-2, WSR-3 and WSR-7 (the renumbered range `WSR-2 to WSR-7` took in the panel and the
+  glossary); the test of WEB-H1 opens the printed URL and reads the tree itself; `href_of` of the walk tests stops at
+  the closing quote; `docs/ARCHITECTURE.md` no longer describes the dropped actors matrix (pre-existing, on a line
+  this issue rewrote).
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass |
+| docs | `docs/ARCHITECTURE.md` |
+| size | within the limit; no file over 800 lines |
+
+- red: none (fixes of wording and of tests).
+- Code review (`low`, this deliverable): no findings.
+- Code review (`high`, whole issue): 4 findings: the WSR-8 range fixed; the WEB-H1 test fixed; `href_of` fixed,
+  left copied in `tests/item_walk.rs` and `tests/code_page.rs` (two test binaries, a shared module for six lines
+  would cost more than it saves); the matrix of `docs/ARCHITECTURE.md` fixed.
 - not verified: none.
 - decisions needed: none.

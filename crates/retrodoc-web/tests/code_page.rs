@@ -219,7 +219,8 @@ fn href_of<'a>(page: &'a str, label: &str) -> &'a str {
         .find(&format!("\">{label}</a>"))
         .unwrap_or_else(|| panic!("no link {label:?} in {page}"));
     let start = page[..at].rfind("href=\"").unwrap() + "href=\"".len();
-    &page[start..at]
+    let href = &page[start..at];
+    &href[..href.find('"').unwrap_or(href.len())]
 }
 
 // spec: WCD-H1

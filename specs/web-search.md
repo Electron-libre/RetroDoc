@@ -40,7 +40,7 @@ that use them.
   entries DSR-2 left out when there are any, and name the words of the query no entry has (DSR-4, DSR-5).
 - **WSR-8** (deterministic) A search request with the header `HX-Request` and without `HX-History-Restore-Request`
   must be answered with the hits panel of WSR-4 alone, without the layout of the page, empty when the query holds
-  fewer than 2 characters once trimmed; any other with the full page, which shows the results of WSR-2 to WSR-7 in
+  fewer than 2 characters once trimmed; any other with the full page, which shows the results of WSR-2, WSR-3 and WSR-7 in
   its content.
 - **WSR-9** (deterministic) The search box must be a combobox: `role="combobox"`, `aria-autocomplete="list"`,
   `aria-controls` naming the hits panel, `aria-expanded` true while the panel shows an answer; the panel a

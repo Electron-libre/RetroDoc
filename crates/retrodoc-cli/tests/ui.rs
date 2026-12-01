@@ -117,7 +117,7 @@ fn the_server_listens_on_the_address_given_and_prints_its_url() {
 
 // spec: WEB-H1
 #[test]
-fn a_page_served_shows_the_frame_of_the_application_and_its_tree() {
+fn the_url_printed_opens_the_frame_of_the_application_and_its_tree() {
     let repo = generated_repo();
     let name = repo
         .path()
@@ -127,7 +127,7 @@ fn a_page_served_shows_the_frame_of_the_application_and_its_tree() {
         .unwrap()
         .to_owned();
     let (_server, url) = start(&repo, "127.0.0.1:0");
-    let (status, page) = get(&url, "/domains/billing/pay-invoice");
+    let (status, page) = get_home(&url);
     assert_eq!(status, "HTTP/1.1 200 OK");
     let header = &page[page.find("<header").expect(&page)..page.find("</header>").expect(&page)];
     assert!(header.contains(&name), "{header}");
@@ -135,11 +135,14 @@ fn a_page_served_shows_the_frame_of_the_application_and_its_tree() {
         assert!(header.contains(&format!(">{group}<")), "{group}: {header}");
     }
     assert!(page.contains(&format!(" · {name}</title>")), "{page}");
-    assert!(page.contains("href=\"/domains/billing\""), "{page}");
-    assert!(
-        page.contains("href=\"/domains/billing/pay-invoice\""),
-        "{page}"
-    );
+    let tree = &page[page.find("<nav class=\"tree\"").expect(&page)..];
+    let tree = &tree[..tree.find("</nav>").unwrap()];
+    for link in [
+        "href=\"/domains/billing\"",
+        "href=\"/domains/billing/pay-invoice\"",
+    ] {
+        assert!(tree.contains(link), "{link}: {tree}");
+    }
 }
 
 // spec: WHM-9
