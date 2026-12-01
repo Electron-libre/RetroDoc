@@ -50,7 +50,8 @@ and a setting kept as an option must do what its key says.
 - **SET-11** (deterministic) `init --provider` must refuse a provider other than `openrouter` and `deepseek`,
   naming both, and write no `retrodoc.toml`.
 - **SET-12** (deterministic) A `retrodoc.toml` with no `model` key in `[llm]`, or a blank one, must read the
-  recommended model of its `provider` (table below), with its recommended `reasoning_effort` when it names none; a
+  recommended model of its `provider` (table below), with its recommended `reasoning_effort` when it names none (an
+  effort that goes with that model only, not to a pass that resolves a model of its own); a
   `[llm.passes.<name>]` with no model or a blank one that sets another `provider` and asks that provider's own
   endpoint (no `base_url` left to it) the recommended model of that provider, with its recommended effort when
   neither the pass nor `[llm]` names one, else the model of `[llm]`.

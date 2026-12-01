@@ -300,6 +300,10 @@ pub struct LlmConfig {
     /// too: the recommended effort of the provider then goes with its recommended model ([`recommended_effort`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoning_effort: Option<String>,
+    /// The `reasoning_effort` was filled in with the recommended model, not read from the file: it goes with that
+    /// model only, a pass that resolves a model of its own does not inherit it.
+    #[serde(skip)]
+    pub effort_by_default: bool,
     /// Sampling temperature sent with every request when set (0 gives the
     /// steadiest runs). Unset: the passes of [`ZERO_TEMPERATURE_PASSES`] use
     /// 0 and the others send nothing, so the server's default applies. A
@@ -396,9 +400,15 @@ impl LlmConfig {
             Some(url) => config.base_url = Some(url.to_string()),
             None => {}
         }
+        let other_provider = other_provider.filter(|_| config.base_url.is_none());
+        if config.effort_by_default && (pass_model.is_some() || other_provider.is_some()) {
+            // The effort filled in with the model of `[llm]` goes with that model only.
+            config.reasoning_effort = None;
+            config.effort_by_default = false;
+        }
         if let Some(model) = pass_model {
             config.model = model.to_string();
-        } else if let Some(provider) = other_provider.filter(|_| config.base_url.is_none()) {
+        } else if let Some(provider) = other_provider {
             // The model of `[llm]` is in the names of its provider; a local server keeps it.
             config.model = recommended_model(provider).to_string();
             if config.reasoning_effort.is_none() {
@@ -455,6 +465,7 @@ impl LlmConfig {
             config.model = recommended_model(&config.provider).to_string();
             if config.reasoning_effort.is_none() {
                 config.reasoning_effort = recommended_effort(&config.provider).map(String::from);
+                config.effort_by_default = config.reasoning_effort.is_some();
             }
         }
         Ok(config)
@@ -469,6 +480,7 @@ impl Default for LlmConfig {
             model: OPENROUTER_MODEL.to_string(),
             base_url: None,
             reasoning_effort: None,
+            effort_by_default: false,
             temperature: None,
             timeout_secs: None,
             concurrency: None,
@@ -985,6 +997,22 @@ mod tests {
             ("deepseek-flash", Some("none"))
         );
         assert_eq!(passes.for_pass("roles").reasoning_effort, None);
+        let filled = read(
+            "[llm]\nprovider = \"deepseek\"\n\
+             [llm.passes.domains]\nprovider = \"openrouter\"\n\
+             [llm.passes.roles]\nmodel = \"deepseek-v4-pro\"\n\
+             [llm.passes.brief]\ntimeout_secs = 60\n",
+        );
+        let domains = filled.for_pass("domains");
+        assert_eq!(
+            (domains.model.as_str(), domains.reasoning_effort),
+            ("deepseek/deepseek-v4.1-flash", None)
+        );
+        assert_eq!(filled.for_pass("roles").reasoning_effort, None);
+        assert_eq!(
+            filled.for_pass("brief").reasoning_effort.as_deref(),
+            Some("none")
+        );
         let set = read(
             "[llm]\nreasoning_effort = \"low\"\n[llm.passes.brief]\nprovider = \"deepseek\"\n",
         );

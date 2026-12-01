@@ -53,6 +53,9 @@ Out of scope: the effort through OpenRouter, a full benchmark, `deepseek-v4-pro`
 2. [x] Switch: `DEEPSEEK_MODEL = "deepseek-flash"`, `reasoning_effort = "none"` written by `init` (SET-13), the table
    of SET-12, README, tutorial, the skill `quality-benchmark`, findings section 19; verified by `init_provider.rs` and
    the config tests (SET-10, SET-12, SET-13); makes true SET-10, SET-12, SET-13. (autonomous)
+3. [x] Docs and the fixes of the `high` review of the issue: the effort filled in with the default model stays
+   with it, `schema_probe` on `deepseek-flash` + `none`, FRE-5 and FRE-6 name the effort; verified by the config
+   tests (SET-12). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -82,6 +85,8 @@ not verified: nothing
 
 decisions needed: none
 
+Code review: no findings (low on the fixes)
+
 ## Summary of deliverable 2
 done: `init --provider deepseek` writes `deepseek-flash` and `reasoning_effort = "none"`; the error that points a
 DeepSeek key to its provider names that effort; the replays of `retrodoc-bench` and the quality benchmark send it;
@@ -109,3 +114,36 @@ not verified: a whole `generate` against the DeepSeek API under `deepseek-flash`
 request equals the alias's, one call each, `deepseek-chat` + `none` accepted too)
 
 decisions needed: none
+
+Code review: no findings (low on the fixes)
+
+## Summary of deliverable 3
+done: `update-docs` over `ff793ba1..HEAD` (nothing stale left but the historical figures); fixes of the `high`
+review.
+
+| check | result |
+|---|---|
+| tests, lint, specs | `project-check` green |
+| code review | high on the issue: 6 findings, 3 fixed, 3 argued below; low on the fixes: clean |
+
+red: SET-12: `left: ("deepseek/deepseek-v4.1-flash", Some("none")) right: (..., None)`, the effort filled in for
+`[llm]` reached a pass with another provider
+
+Code review (high): 6 findings
+- the effort filled in with the default model of `[llm]` reached the passes with a model of their own: fixed
+  (`effort_by_default`, not serialized), SET-12 says so, a test covers both cases.
+- a hand-written `provider = "deepseek"` with no `model` re-runs every unit once (the model name is in the
+  fingerprints): not fixed, such configs exist only since SET-12 (2026-11-30, unreleased), and the alias of the
+  fingerprint would hide a real change of model.
+- the error that points a DeepSeek config to OpenRouter does not tell to drop `reasoning_effort`: not fixed, the
+  effort through OpenRouter is not measured (non-goal of the spec), dropping it would be a guess too.
+- the benchmark sends `none` for any `--model`: not fixed, the measuring tools send one request shape (the thinking
+  off) so a model compares with the baselines, as the replays do (their `//!` say so).
+- `schema_probe` still on the alias: fixed (`DEEPSEEK_MODEL`, `DEEPSEEK_EFFORT`).
+- FRE-5 and FRE-6 did not name the effort the message now holds: fixed, amended.
+
+not verified: a whole `generate` on the DeepSeek API under `deepseek-flash` + `none`
+
+decisions needed: none
+
+Code review: no findings (low on the fixes)

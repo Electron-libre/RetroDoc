@@ -33,10 +33,11 @@ on a raw HTTP or Git error.
 - **FRE-5** (deterministic) When the variable of the key is unset and the default variable of the other provider
   (`OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) is set, the message of FRE-1 must name that variable and the `provider`,
   `api_key_env` and `model` values that read it (the recommended model of that provider, `specs/pipeline-settings.md`
-  SET-12).
+  SET-12), and its `reasoning_effort` when that provider has one (SET-13).
 - **FRE-6** (deterministic) When a refused key has the shape of the other provider's key (an OpenRouter key starts
   with `sk-or-`) and no `base_url` is set, the message of FRE-2 must say that it looks like a key of the other provider
-  and name the `provider`, `api_key_env` and `model` values that take it.
+  and name the `provider`, `api_key_env` and `model` values that take it, and its `reasoning_effort` when that
+  provider has one (`specs/pipeline-settings.md` SET-13).
 - **FRE-7** (deterministic) A request refused for its key or for the credit of the account must not be sent again.
 - **FRE-8** (deterministic) When the directory of FRE-4 is inside a Git repository, the message must name the root of
   that repository as the `--path` to give.

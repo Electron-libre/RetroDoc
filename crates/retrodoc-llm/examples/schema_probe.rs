@@ -50,9 +50,9 @@ fn preset(name: &str) -> Option<Target> {
         },
         "deepseek" => Target {
             base_url: "https://api.deepseek.com/chat/completions",
-            model: "deepseek-chat",
+            model: retrodoc_core::config::DEEPSEEK_MODEL,
             key_env: Some("DEEPSEEK_API_KEY"),
-            reasoning_effort: None,
+            reasoning_effort: Some(retrodoc_core::config::DEEPSEEK_EFFORT),
             require_parameters: false,
         },
         "gemini" => Target {
