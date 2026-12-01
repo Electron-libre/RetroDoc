@@ -36,6 +36,8 @@ domain: no reader names a feature whose domain the docs don't publish.
   feature the docs leave out (EDM-7, the features of the "uncategorized" bucket included): not among the features
   set aside by the rules pass, nor by the rules it dropped as noise, nor by the entry points its use cases leave out;
   a technical feature set aside is listed only when its domain is a domain of `domains.yaml` other than the bucket.
+- **EDM-10** (deterministic) The debt view (`/debt` of `retrodoc ui`) must list the source files of a feature left
+  out because `domains.yaml` lacks its domain, or is missing, among the files with no domain.
 
 ### Contract
 
@@ -55,6 +57,8 @@ domain: no reader names a feature whose domain the docs don't publish.
 
 - (EDM-7, EDM-9) Given a run whose `domains.yaml` was removed, when `retrodoc ui` serves it, then no page lists a
   feature, a crawl from the home page meets no 404, and one warning says how many features were left out.
+- (EDM-10) Given a run whose `domains.yaml` was removed, then the debt page lists the files of its features as files
+  with no domain, each once.
 - (EDM-7) Given a `domains.yaml` that lacks the domain of one feature (out of step with `features.yaml`), when the
   docs are read, then that feature, its use cases and rules are left out and the others are shown.
 - (EDM-8) Given a rule of a bucket feature listed in `keep_rules`, when the debt report is written, then it is

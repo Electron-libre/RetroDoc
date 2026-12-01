@@ -58,10 +58,14 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
 3. [x] Review fixes of the `high` review: the EDM-9 warning once per process and worded for a domain a later run
    writes, the filters on sets, the history snapshots as a non-goal; verified by the EDM tests and `project-check`.
    (autonomous)
+4. [x] Debt view: the files of the features left out for a domain `domains.yaml` lacks join the files with no
+   domain; verified by a test of `/debt?kind=no_domain` with `domains.yaml` removed; makes true EDM-10. (autonomous)
 
 ## Decisions
 - Mode: autonomous
 - Base commit: cefdad601022f2375a7864a4bef6bfe143560fd8
+- `high` review, important findings (answered `ok`): the contexts run that drops the domain of a pending context
+  becomes an issue of the pipeline; the files of the features left out join the files with no domain (deliverable 4).
 - A missing or stale `domains.yaml`: the features of no published domain are left out with a warning, the cache is not refused (answer 1 a).
 
 ## Deliverable 1 summary
@@ -94,3 +98,10 @@ Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
   domain from `domains.yaml` while `features.yaml` keeps its features, so they leave the web UI and MCP as they had
   already left the Markdown; the features left out leave no trace in the debt report but the warning.
 - Code review (`low`): 1 finding, not fixed: a rule slug off the `<feature>-<n>` form would escape the filter; `belongs_to_feature` already demands `<feature>-<digits>`, and digits hold no `-`, so the split at the last `-` is the same test.
+
+## Deliverable 4 summary
+- done: `Uncovered::no_domain` adds, after the bucket's paths, the source files of the features left out (once each),
+  so the debt view lists them as files with no domain; EDM-10 added and traced, spec stays `accepted`.
+- checks: tests pass, lint clean, `check-specs` clean, docs `docs/crates/docs.md` updated.
+- red: EDM-10: `app/pay-invoice.rb missing` from `/debt?kind=no_domain`.
+- Code review (`low`): no findings.

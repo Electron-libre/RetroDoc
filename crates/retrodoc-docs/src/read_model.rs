@@ -56,7 +56,8 @@ pub struct Uncovered {
     /// Where the items stand against the collected docs, from the saved verdicts (no LLM call);
     /// `None` when there is no collected doc to compare them with.
     pub reconciliation: Option<Reconciliation>,
-    /// Source files the clustering left in no domain.
+    /// Source files the clustering left in no domain, and those of the features left out for a
+    /// domain `domains.yaml` lacks (EDM-10).
     pub no_domain: Vec<PathBuf>,
     /// Source files the file budget left out, in path order.
     pub skipped: Vec<PathBuf>,
@@ -260,6 +261,14 @@ impl GeneratedDocs {
                 );
             });
         }
+        // Their files are code no published domain holds (EDM-10).
+        let mut no_domain: Vec<PathBuf> = map.uncategorized_paths().cloned().collect();
+        let mut seen: HashSet<PathBuf> = no_domain.iter().cloned().collect();
+        for path in left_out.iter().flat_map(|f| &f.source_paths) {
+            if seen.insert(PathBuf::from(path)) {
+                no_domain.push(PathBuf::from(path));
+            }
+        }
         let left_out: HashSet<String> = left_out.into_iter().map(|f| f.slug).collect();
         let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
         use_cases.retain(|u| !left_out.contains(&u.feature_slug));
@@ -273,7 +282,7 @@ impl GeneratedDocs {
         });
         let uncovered = Uncovered {
             reconciliation: None,
-            no_domain: map.uncategorized_paths().cloned().collect(),
+            no_domain,
             skipped: Scope::load(repo_root)
                 .map(|s| s.skipped)
                 .unwrap_or_default(),

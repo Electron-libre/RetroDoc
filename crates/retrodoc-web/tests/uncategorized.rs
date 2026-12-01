@@ -294,3 +294,21 @@ async fn no_page_shows_a_feature_whose_domain_the_map_lacks() {
         "the feature of a published domain stays"
     );
 }
+
+// spec: EDM-10
+#[tokio::test]
+async fn the_debt_page_lists_the_files_of_the_features_left_out_with_no_domain() {
+    let dir = generated_repo();
+    let root = dir.path();
+    std::fs::remove_file(root.join(".retrodoc/cache/domains.yaml")).unwrap();
+
+    let (status, debt) = get(root, "/debt?kind=no_domain").await;
+
+    assert_eq!(status, StatusCode::OK);
+    for file in ["app/pay-invoice.rb", "app/entry-reading.rb"] {
+        assert!(
+            debt.contains(&format!("href=\"/code/{file}\"")),
+            "{file} missing: {debt}"
+        );
+    }
+}
