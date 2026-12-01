@@ -180,13 +180,12 @@ fn links(page: &str) -> Vec<String> {
         .collect()
 }
 
-// spec: WEB-125
-#[tokio::test]
-async fn no_page_shows_nor_links_the_uncategorized_bucket() {
-    let dir = generated_repo();
-    let root = dir.path();
+/// Crawls every page from the home page: the pages reached, each with its text, and the links
+/// that answered 404.
+async fn crawl(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
     let mut seen = BTreeSet::from(["/".to_string()]);
     let mut queue = VecDeque::from(["/".to_string()]);
+    let mut pages = Vec::new();
     let mut broken = Vec::new();
     while let Some(path) = queue.pop_front() {
         assert!(seen.len() < 500, "the crawl does not end");
@@ -195,19 +194,31 @@ async fn no_page_shows_nor_links_the_uncategorized_bucket() {
             broken.push(path);
             continue;
         }
+        if !path.starts_with("/assets/") {
+            for link in links(&page) {
+                if seen.insert(link.clone()) {
+                    queue.push_back(link);
+                }
+            }
+        }
+        pages.push((path, page));
+    }
+    (pages, broken)
+}
+
+// spec: WEB-125
+#[tokio::test]
+async fn no_page_shows_nor_links_the_uncategorized_bucket() {
+    let dir = generated_repo();
+    let root = dir.path();
+    let (pages, broken) = crawl(root).await;
+    assert_eq!(broken, Vec::<String>::new(), "links answered 404");
+    for (path, page) in &pages {
         for text in BUCKET_TEXTS {
             assert!(!page.contains(text), "{path} shows `{text}`");
         }
-        if path.starts_with("/assets/") {
-            continue;
-        }
-        for link in links(&page) {
-            if seen.insert(link.clone()) {
-                queue.push_back(link);
-            }
-        }
     }
-    assert_eq!(broken, Vec::<String>::new(), "links answered 404");
+    let seen: BTreeSet<&str> = pages.iter().map(|(path, _)| path.as_str()).collect();
     for page in [
         "/domains/billing/pay-invoice/pay-by-card",
         "/rules",
@@ -226,4 +237,60 @@ async fn no_page_shows_nor_links_the_uncategorized_bucket() {
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (_, search) = get(root, "/search?q=unread+entry").await;
     assert!(!search.contains(BUCKET_TEXTS[1]), "{search}");
+}
+
+/// The texts of `billing`'s items.
+const BILLING_TEXTS: [&str; 3] = ["Pay an invoice", "Pay by card", "A late invoice is charged"];
+
+// spec: EDM-7
+#[tokio::test]
+async fn no_page_shows_a_feature_when_the_domains_are_missing() {
+    let dir = generated_repo();
+    let root = dir.path();
+    std::fs::remove_file(root.join(".retrodoc/cache/domains.yaml")).unwrap();
+
+    let (pages, broken) = crawl(root).await;
+
+    assert_eq!(broken, Vec::<String>::new(), "links answered 404");
+    for (path, page) in &pages {
+        for text in BUCKET_TEXTS.iter().chain(&BILLING_TEXTS) {
+            assert!(!page.contains(text), "{path} shows `{text}`");
+        }
+    }
+    let (status, _) = get(root, "/domains/billing/pay-invoice").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+// spec: EDM-7
+#[tokio::test]
+async fn no_page_shows_a_feature_whose_domain_the_map_lacks() {
+    let dir = generated_repo();
+    let root = dir.path();
+    let mut map = DomainMap::load(root).unwrap();
+    map.domains.retain(|d| d.slug != "billing");
+    map.domains.push(DomainCluster {
+        slug: "reading".into(),
+        name: "Reading".into(),
+        paths: vec!["app/entry-reading.rb".into()],
+        ..DomainCluster::default()
+    });
+    map.save(root).unwrap();
+    let mut features = retrodoc_core::artifacts::load_features(root).unwrap();
+    features.push(feature("read-later", "reading", "Keep for later"));
+    retrodoc_core::artifacts::save_features(root, &features).unwrap();
+
+    let (pages, broken) = crawl(root).await;
+
+    assert_eq!(broken, Vec::<String>::new(), "links answered 404");
+    for (path, page) in &pages {
+        for text in BUCKET_TEXTS.iter().chain(&BILLING_TEXTS) {
+            assert!(!page.contains(text), "{path} shows `{text}`");
+        }
+    }
+    assert!(
+        pages
+            .iter()
+            .any(|(path, _)| path == "/domains/reading/read-later"),
+        "the feature of a published domain stays"
+    );
 }

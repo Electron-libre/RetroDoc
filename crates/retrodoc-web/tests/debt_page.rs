@@ -253,6 +253,15 @@ async fn a_run_with_no_score_and_nothing_else_does_not_say_the_docs_need_no_huma
         &[use_case("refund", "pay-invoice", "Refund", None)],
     )
     .unwrap();
+    DomainMap {
+        domains: vec![DomainCluster {
+            slug: "billing".into(),
+            name: "Billing".into(),
+            ..DomainCluster::default()
+        }],
+    }
+    .save(clean.path())
+    .unwrap();
     let page = debt(clean.path(), "/debt").await;
     assert!(list(&page).contains("no confidence score"), "{page}");
     assert!(!list(&page).contains("needs a human"), "{page}");

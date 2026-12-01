@@ -109,3 +109,22 @@ fn the_debt_report_lists_the_domains_with_no_feature_out_of_its_domain_table() {
     assert!(!lower.contains("feeds"), "{table}");
     assert!(!lower.contains("operations"), "{table}");
 }
+
+// spec: EDM-9
+#[test]
+fn reading_a_run_whose_domains_are_missing_warns_of_the_features_left_out() {
+    let (dir, _llm) = shop_with_featureless_domains();
+    std::fs::remove_file(dir.path().join(".retrodoc/cache/domains.yaml")).unwrap();
+
+    let report = stdout_of(dir.path(), "report");
+
+    let warnings: Vec<&str> = report
+        .lines()
+        .filter(|line| line.contains("belong to no published domain"))
+        .collect();
+    assert_eq!(warnings.len(), 1, "{report}");
+    assert!(warnings[0].contains("WARN"), "{report}");
+    assert!(warnings[0].contains("1 feature(s)"), "{report}");
+    assert!(warnings[0].contains("retrodoc generate"), "{report}");
+    assert!(!report.contains("| orders |"), "{report}");
+}

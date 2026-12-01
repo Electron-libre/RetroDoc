@@ -65,8 +65,8 @@ application of any size, the use cases one click away.
   listed once, marked, and counted among those it starts only.
 - (WAC-3) Given a feature none of whose use cases names the actor, then the page of the actor does not show it,
   nor a domain none of whose features it shows.
-- (WAC-3) Given a feature whose domain the run does not list, then it is listed under the slug of that domain, with no
-  link.
+- (WAC-3) Given a feature whose domain the run does not list, then the page of the actor does not show it nor its
+  domain: the feature is not documented (EDM-7).
 - (WAC-6) Given a use case whose feature is not in the run, then its actors are not listed for it, nor at all when it
   is the only use case that names them.
 - (WAC-4) Given an actor none of whose use cases a permission rule applies to, then its page lists no rule.

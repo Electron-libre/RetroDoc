@@ -211,8 +211,9 @@ impl GeneratedDocs {
 
     /// Reads what the last `generate` saved under `.retrodoc/cache/` plus the
     /// collected `docs`, with the edits of `.retrodoc/edits.json` shown over it (none, with a
-    /// warning, when the file can't be read), the features of the "uncategorized" bucket, their use
-    /// cases and rules left out as the Markdown leaves them out. `None` before a first `generate` (no features saved);
+    /// warning, when the file can't be read), the features of no published domain (the
+    /// "uncategorized" bucket's, those of a domain `domains.yaml` lacks or of no `domains.yaml`),
+    /// their use cases and rules left out as the Markdown leaves them out. `None` before a first `generate` (no features saved);
     /// use cases not saved yet count as none. The items are not reconciled with
     /// the docs: [`Self::reconciled`] does it.
     ///
@@ -236,23 +237,32 @@ impl GeneratedDocs {
         edits: Edits,
     ) -> Result<Option<Self>, FormatError> {
         cache_format::check(repo_root)?;
-        let Some(mut features) = retrodoc_core::artifacts::load_features(repo_root) else {
+        let Some(features) = retrodoc_core::artifacts::load_features(repo_root) else {
             return Ok(None);
         };
-        // The features of the bucket are never documented: the Markdown leaves them out, so do
-        // the readers of the docs, with their use cases and rules (WEB-125).
-        let bucket: Vec<String> = features
-            .iter()
-            .filter(|f| f.domain_slug == UNCATEGORIZED_SLUG)
-            .map(|f| f.slug.clone())
-            .collect();
-        features.retain(|f| f.domain_slug != UNCATEGORIZED_SLUG);
-        let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
-        use_cases.retain(|u| !bucket.contains(&u.feature_slug));
+        // A feature is documented only under a published domain: the Markdown leaves the others
+        // out (the bucket's, those of a domain `domains.yaml` lacks), so do the readers of the
+        // docs, with their use cases and rules (WEB-125, EDM-7).
         let map = DomainMap::load(repo_root).unwrap_or_default();
+        let (features, left_out): (Vec<Feature>, Vec<Feature>) = features
+            .into_iter()
+            .partition(|f| map.without_uncategorized().any(|d| d.slug == f.domain_slug));
+        let unpublished = left_out
+            .iter()
+            .filter(|f| f.domain_slug != UNCATEGORIZED_SLUG)
+            .count();
+        if unpublished > 0 {
+            tracing::warn!(
+                "{unpublished} feature(s) belong to no published domain of `domains.yaml`: they are \
+                 left out of the docs until the next `retrodoc generate` (EDM-9)"
+            );
+        }
+        let left_out: Vec<String> = left_out.into_iter().map(|f| f.slug).collect();
+        let mut use_cases = retrodoc_core::artifacts::load_use_cases(repo_root).unwrap_or_default();
+        use_cases.retain(|u| !left_out.contains(&u.feature_slug));
         let glossary = Glossary::load(repo_root).unwrap_or_default();
         let mut rules = retrodoc_core::artifacts::load_rules(repo_root).unwrap_or_default();
-        rules.retain(|r| !bucket.iter().any(|s| r.belongs_to_feature(s)));
+        rules.retain(|r| !left_out.iter().any(|s| r.belongs_to_feature(s)));
         let uncovered = Uncovered {
             reconciliation: None,
             no_domain: map.uncategorized_paths().cloned().collect(),

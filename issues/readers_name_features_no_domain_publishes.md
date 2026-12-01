@@ -34,3 +34,38 @@ A public beta
 # Resources
 * `crates/retrodoc-docs/src/read_model.rs`, `crates/retrodoc-docs/src/report.rs`, `crates/retrodoc-core/src/report/`,
   `crates/retrodoc-web/tests/uncategorized.rs` (the crawl to reuse).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+One rule for every reader: a feature is documented only under a published domain (a domain of `domains.yaml` other
+than the bucket). The read model drops the others, with their use cases and rules, whatever the state of
+`domains.yaml` (missing, unreadable, out of step), and logs one warning; the debt report names none of them.
+Out of scope: refusing the cache, touching the pipeline or `features.yaml`.
+
+## Plan
+1. [x] Read model: generalise the bucket filter of `GeneratedDocs::load_with_edits` to "domain not published by
+   `domains.yaml`", with one warning giving the count; verified by the crawl of `crates/retrodoc-web/tests/uncategorized.rs`
+   rerun with `domains.yaml` removed and with a map out of step (no feature listed, no 404), and a warning test;
+   makes true EDM-7, EDM-9. (autonomous)
+2. [ ] Debt report: filter the inputs of `GeneratedDocs::debt_report` (`SetAside` features and rules,
+   `coverage.by_feature`, technical features by the domains of the map other than the bucket); verified by a test of
+   the report on a run whose bucket feature was set aside, has a dropped rule in `keep_rules` and uncovered entry
+   points; makes true EDM-8, EDM-H1.
+
+## Decisions
+- Mode: autonomous
+- Base commit: cefdad601022f2375a7864a4bef6bfe143560fd8
+- A missing or stale `domains.yaml`: the features of no published domain are left out with a warning, the cache is not refused (answer 1 a).
+
+## Deliverable 1 summary
+- done: `GeneratedDocs::load_with_edits` keeps only the features of a domain of `domains.yaml` other than the bucket,
+  their use cases and rules; one warning counts the others outside the bucket. The WAC-3 scenario of a feature of an
+  unlisted domain now expects it hidden (EDM-7); fixtures of `tools/tests.rs` and `debt_page.rs` save their domain.
+- checks: tests pass, lint clean, `check-specs` clean for EDM/WAC, docs `docs/crates/docs.md` updated.
+- red: EDM-7: `links answered 404: ["/domains/billing"]`; EDM-9: no warning line (`left: 0, right: 1`).
+- Code review: no findings.
+- file size: `crates/retrodoc-docs/src/tools/tests.rs` (1013) and `crates/retrodoc-web/tests/debt_page.rs` (912) were
+  already over 800; they grow by one fixture each, a split by responsibility is a move of its own, out of this issue.
