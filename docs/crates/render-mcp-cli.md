@@ -60,7 +60,9 @@ web interface, the MCP server and the CLI read is in `retrodoc-docs`: `docs/crat
   them empty); the `Project` that `retrodoc ui` passes to `serve` (then `router`) names the
   application (`ProjectConfig::name_or_directory`: `[project] name` of `retrodoc.toml`, else the repository's
   directory), carries the purpose and the users of the saved product brief (`commands::brief::saved`: one that can't be read is warned of) and the `lang` of the pages (`Project::lang_of`: `en` with no `[output] language`, the tag of the language, found from its native name or a regional tag too (`OutputConfig::language_tag`, `specs/docs-language.md` DLG-9), none for a language with no tag), which picks the table of their fixed text (`texts.rs`, `WebTexts::ENGLISH` / `WebTexts::FRENCH`, the words shared with the Markdown docs from `retrodoc_render::Texts`; every template gets it as `t`, the macros of `macros.html` read it too; the views keep the kinds of a rule, an evidence or a citer as enums and the template names them, the builders made once or per request (`maps`, `actors_page`, `rules_page`, `code_page`) take the table; the refusals of a cited file are worded by `WebTexts::refusal`, the MCP's own sentence in English; `specs/web-ui.md` WEB-77, WEB-78); a request whose `Host` is a name other than
-  `localhost` is refused with 403 (DNS rebinding: an IP address can't be rebound); the home page, headed by the name
+  `localhost` is refused with 403 (DNS rebinding: an IP address can't be rebound); every response, a refused one
+  included, carries the `Content-Security-Policy` of `CONTENT_POLICY` (`content_policy`, the outermost layer): the
+  browser loads nothing but from the server, inline styles and `data:` images aside (WEB-127); the home page, headed by the name
   and that purpose, shows a primary button to the debt page with its count of items, to the map page with none, and none with no domain
   (`pages::MainAction`, WEB-116), the users of the brief, a "Start here" section (`Site::start_links`: the pages of
   `WebTexts::reference_pages`, each with what it holds and its count; the header of every page groups the same pages

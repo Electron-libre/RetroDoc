@@ -41,7 +41,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use axum::extract::{FromRef, Request};
-use axum::http::{header, HeaderMap, Method, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -220,6 +220,24 @@ fn routes(
     pages
         .layer(middleware::from_fn(refuse_cross_site))
         .layer(middleware::from_fn(refuse_foreign_host))
+        .layer(middleware::from_fn(content_policy))
+}
+
+/// What a page may load (WEB-127): from the server alone, inline styles and `data:` images
+/// included (the diagrams of `mermaid` and the styles of `htmx` need them), so no page makes a
+/// request outside the machine, whatever a doc or an answer holds.
+const CONTENT_POLICY: &str = "default-src 'self'; img-src 'self' data:; \
+                              style-src 'self' 'unsafe-inline'; object-src 'none'; \
+                              base-uri 'none'; form-action 'self'";
+
+/// Sets [`CONTENT_POLICY`] on every response, a refused request's included.
+async fn content_policy(request: Request, next: Next) -> Response {
+    let mut response = next.run(request).await;
+    response.headers_mut().insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(CONTENT_POLICY),
+    );
+    response
 }
 
 /// Refuses a request whose `Host` is a name other than `localhost`: a page of
