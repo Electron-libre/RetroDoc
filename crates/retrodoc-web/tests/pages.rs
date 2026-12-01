@@ -189,7 +189,7 @@ fn between<'a>(page: &'a str, from: &str, to: &str) -> &'a str {
     &page[start..end]
 }
 
-// spec: WEB-4
+// spec: WHM-3
 #[tokio::test]
 async fn the_home_page_lists_every_domain_with_its_confidence_and_counts() {
     let repo = generated_repo();
@@ -270,7 +270,7 @@ async fn a_path_not_served_is_the_not_found_page() {
     }
 }
 
-// spec: WEB-9
+// spec: WHM-9
 #[tokio::test]
 async fn a_repository_with_no_run_gets_a_page_saying_to_run_generate() {
     let dir = tempfile::tempdir().unwrap();
@@ -354,7 +354,7 @@ async fn every_page_shows_the_retrodoc_logo_and_name_in_its_header_and_the_logo_
     }
 }
 
-// spec: WEB-64
+// spec: WHM-1
 #[tokio::test]
 async fn the_home_page_is_headed_by_the_application_and_its_purpose() {
     let repo = generated_repo();
@@ -366,7 +366,7 @@ async fn the_home_page_is_headed_by_the_application_and_its_purpose() {
     assert!(row(&page, "billing").contains("Billing"));
 }
 
-// spec: WEB-64
+// spec: WHM-1
 #[tokio::test]
 async fn a_brief_with_no_purpose_leaves_the_home_page_with_the_name_and_domains() {
     let repo = generated_repo();
@@ -381,7 +381,7 @@ async fn a_brief_with_no_purpose_leaves_the_home_page_with_the_name_and_domains(
     assert!(row(&page, "billing").contains("Billing"));
 }
 
-// spec: WEB-65
+// spec: WHM-2, WHM-H1
 #[tokio::test]
 async fn the_home_page_shows_the_brief_then_where_to_start_then_the_domains() {
     let repo = generated_repo();
@@ -404,7 +404,7 @@ async fn the_home_page_shows_the_brief_then_where_to_start_then_the_domains() {
     assert!(main.contains("Clerks"), "{main}");
 }
 
-// spec: WEB-65
+// spec: WHM-2
 #[tokio::test]
 async fn a_brief_with_no_user_leaves_no_users_line() {
     let repo = generated_repo();
@@ -417,7 +417,7 @@ async fn a_brief_with_no_user_leaves_no_users_line() {
     assert!(!page.contains("class=\"users\""), "{page}");
 }
 
-// spec: WEB-66
+// spec: WHM-4
 #[tokio::test]
 async fn start_here_links_each_reference_page_with_what_it_holds_and_its_count() {
     let repo = generated_repo();
@@ -748,7 +748,7 @@ fn main_action(page: &str) -> &str {
     between(page, "<p class=\"main-action\">", "</p>")
 }
 
-// spec: WEB-116
+// spec: WHM-5
 #[tokio::test]
 async fn the_home_page_leads_to_the_debt_with_its_count() {
     let repo = generated_repo();
@@ -815,7 +815,7 @@ fn healthy_repo() -> tempfile::TempDir {
     dir
 }
 
-// spec: WEB-116
+// spec: WHM-5
 #[tokio::test]
 async fn with_no_debt_the_home_page_leads_to_the_map() {
     let repo = healthy_repo();
@@ -827,7 +827,7 @@ async fn with_no_debt_the_home_page_leads_to_the_map() {
     );
 }
 
-// spec: WEB-116
+// spec: WHM-5
 #[tokio::test]
 async fn with_no_domain_the_home_page_shows_no_main_action() {
     let repo = no_domain_repo();
@@ -835,7 +835,7 @@ async fn with_no_domain_the_home_page_shows_no_main_action() {
     assert!(!page.contains("class=\"main-action\""), "{page}");
 }
 
-// spec: WEB-117
+// spec: WHM-10
 #[tokio::test]
 async fn a_run_with_no_domain_says_why_and_what_to_run() {
     let repo = no_domain_repo();
@@ -862,7 +862,7 @@ async fn a_run_with_no_domain_says_why_and_what_to_run() {
     }
 }
 
-// spec: WEB-77, WEB-116, WEB-117
+// spec: WEB-77, WHM-5, WHM-10
 #[tokio::test]
 async fn the_main_action_and_the_empty_run_are_worded_in_french() {
     let project = Project {

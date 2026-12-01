@@ -108,7 +108,7 @@ fn exposure_warning(bind: SocketAddr) -> Option<String> {
 mod tests {
     use super::*;
 
-    // spec: WEB-62, WEB-64, WEB-65 (internal: `run` serves until stopped)
+    // spec: WEB-62, WHM-1, WHM-2 (internal: `run` serves until stopped)
     #[test]
     fn the_project_is_named_by_the_config_and_carries_the_saved_purpose() {
         let dir = tempfile::tempdir().unwrap();

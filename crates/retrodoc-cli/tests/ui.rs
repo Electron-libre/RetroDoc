@@ -115,7 +115,7 @@ fn the_server_listens_on_the_address_given_and_prints_its_url() {
     assert!(body.contains("Invoices and payments"), "{body}");
 }
 
-// spec: WEB-9
+// spec: WHM-9
 #[test]
 fn a_repository_never_initialized_asks_for_init() {
     let dir = tempfile::tempdir().unwrap();

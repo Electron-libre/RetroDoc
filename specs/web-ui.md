@@ -16,16 +16,14 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-1** (deterministic) Without `--bind`, `retrodoc ui` must listen on `127.0.0.1:8730`.
 - **WEB-2** (deterministic) With `--bind <addr>`, `retrodoc ui` must listen on that address.
 - **WEB-3** (deterministic) `retrodoc ui` must print on stdout, once it listens, the URL of the home page.
-- **WEB-4** (deterministic) The home page must list every domain of the last run with its name, its description, its
-  confidence and its numbers of features and use cases.
+- **WEB-4** (deterministic) withdrawn: moved to WHM-3 (`specs/web-home.md`).
 - **WEB-5** (deterministic) Every page must show the tree of the domains, their features and the use cases of each
   feature, each item a link to its page.
 - **WEB-6** (deterministic) withdrawn: moved to WIT-9 (`specs/web-items.md`).
 - **WEB-7** (deterministic) withdrawn: moved to WIT-10 (`specs/web-items.md`).
 - **WEB-8** (deterministic) A path the interface does not serve must be answered with the status 404 and the
   not-found page.
-- **WEB-9** (deterministic) On a repository initialized but with no run yet, the home page must answer with the status
-  200 and say to run `retrodoc generate`.
+- **WEB-9** (deterministic) withdrawn: moved to WHM-9 (`specs/web-home.md`).
 - **WEB-10** (deterministic) Every text that comes from the docs must be HTML-escaped in the pages.
 - **WEB-11** (deterministic) The pages must load their scripts, stylesheet and images from the interface itself,
   under `/assets/`, and from no other host.
@@ -126,36 +124,22 @@ over browses its domains, features and use cases rather than reading the Markdow
   `retrodoc.toml` when it is set and not blank, else the name of the directory of the repository.
 - **WEB-63** (deterministic) Every page must show the name of the application in its header and end its title with
   ` · <name>`.
-- **WEB-64** (deterministic) The home page must have the name of the application as its heading and, when the saved
-  product brief (`.retrodoc/cache/product.yaml`) has a purpose, show that purpose under it.
-- **WEB-65** (deterministic) The home page must show, in this order, the heading and purpose of WEB-64, the users of
-  the saved product brief when it has some, a "Start here" section, then the domains of WEB-4.
-- **WEB-66** (deterministic) The "Start here" section of the home page must link to the map, actors, glossary, rules,
-  files and debt pages, each with one line saying what the page holds and its count (domains, actors, concepts, rules,
-  cited files of the run, debt items).
+- **WEB-64** (deterministic) withdrawn: moved to WHM-1 (`specs/web-home.md`).
+- **WEB-65** (deterministic) withdrawn: moved to WHM-2 (`specs/web-home.md`).
+- **WEB-66** (deterministic) withdrawn: moved to WHM-4 (`specs/web-home.md`).
 - **WEB-67** (deterministic) The header of every page must group its links under "Read" (the map and actors pages),
   "Look up" (the glossary, rules and files pages) and "Audit" (the debt page, DBT-13, the dashboard, AUD-9, and the history page, HPG-15), each link with a title saying
   what its page holds.
 - **WEB-68** (deterministic) withdrawn: moved to WIT-5 (`specs/web-items.md`).
 - **WEB-69** (deterministic) Every page must end with a credit line showing the Meta Lambda logo, served from
   `/assets/`, and the text "Made by Meta Lambda", a link to `https://meta-lambda.com`.
-- **WEB-70** (deterministic) The map page, `/map`, must keep the source of a graph with a node per domain of the last
-  run, labelled with its name and its numbers of features and use cases, and an edge between two domains that share
-  a concept, labelled with the names of the concepts they share, the first 3 by name then the number of the others.
-  A domain uses a concept when one of the use cases of its features uses it (WEB-46).
-- **WEB-71** (deterministic) The map page must list each domain as a link to its map, `/map/<domain>`, with the
-  concepts it shares with each other domain, each concept a link to `/glossary#<anchor of its name>`.
-- **WEB-72** (deterministic) The map of a domain, `/map/<domain>`, must keep the source of a graph with a node per
-  feature of the domain, labelled with its name and its number of use cases, a node per human actor of their use
-  cases with an edge to each feature it starts a use case of (solid) or only takes part in (dotted), and a node per
-  concept their use cases use with an edge to each feature that uses it.
-- **WEB-73** (deterministic) The map of a domain must list each of its features as a link to its page, with its human
-  actors, each a link to its page (WAC-5), and its concepts, each a link to `/glossary#<anchor of its name>`.
-- **WEB-74** (deterministic) Each node of a map graph must have an id in its source that the link of its item in the
-  list of the page carries as `data-node`, so the drawn node opens the page of that link.
-- **WEB-75** (deterministic) Each label of a map graph must be written between double quotes, with a `#` of the docs
-  written `#35;` and a double quote written `#quot;`.
-- **WEB-76** (deterministic) The page of a domain must link to its map.
+- **WEB-70** (deterministic) withdrawn: moved to WHM-11 (`specs/web-home.md`).
+- **WEB-71** (deterministic) withdrawn: moved to WHM-6 (`specs/web-home.md`).
+- **WEB-72** (deterministic) withdrawn: moved to WHM-12 (`specs/web-home.md`).
+- **WEB-73** (deterministic) withdrawn: moved to WHM-7 (`specs/web-home.md`).
+- **WEB-74** (deterministic) withdrawn: moved to WHM-13 (`specs/web-home.md`).
+- **WEB-75** (deterministic) withdrawn: moved to WHM-14 (`specs/web-home.md`).
+- **WEB-76** (deterministic) withdrawn: moved to WHM-8 (`specs/web-home.md`).
 - **WEB-77** (deterministic) With `[output] language` naming French (`fr` or `French`, in any case), the fixed text
   of every page (headings, labels, links, titles of the links, the placeholder of the search box, the messages of the
   empty and not-found pages, but not the credit line of WEB-69) must be the French one; with no language or any other
@@ -225,12 +209,8 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-113** (deterministic) withdrawn: moved to SFM-6 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-114** (deterministic) withdrawn: moved to SFM-2 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-115** (deterministic) withdrawn: moved to SFM-7 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-116** (deterministic) The home page must show, under its heading and purpose, a primary button to the debt
-  page labelled with the number of its items when the run has some, to the map page when it has none, and no button
-  when the run has no domain (WEB-117 says what to do).
-- **WEB-117** (deterministic) The home page and the map page of a run with no domain must say why (no source file
-  was grouped into a domain) and what to run: `retrodoc scan` to see the source files the run reads, then
-  `retrodoc generate`.
+- **WEB-116** (deterministic) withdrawn: moved to WHM-5 (`specs/web-home.md`).
+- **WEB-117** (deterministic) withdrawn: moved to WHM-10 (`specs/web-home.md`).
 - **WEB-118** (deterministic) withdrawn: moved to WIT-8 (`specs/web-items.md`).
 - **WEB-119** (deterministic) withdrawn: moved to WIT-24 (`specs/web-items.md`).
 - **WEB-120** (deterministic) withdrawn: moved to WIT-25 (`specs/web-items.md`).
@@ -258,11 +238,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 ## Scenarios
 
 - (WEB-2) Given `--bind 127.0.0.1:0`, then the URL printed gives the port the system picked.
-- (WEB-4) Given a domain with no feature, then it is not listed (EDM-3).
-- (WEB-4) Given a domain with no confidence score yet, then it is listed without a confidence, not as low.
 - (WEB-8) withdrawn: the feature pages are served (WIT-2); an unknown slug is WIT-16.
-- (WEB-9) Given a repository where `retrodoc init` was never run, then the command fails like the other commands and
-  asks to run `retrodoc init`.
 - (WEB-13) Given a page of another site that resolves its own name to `127.0.0.1` (DNS rebinding), then its requests
   carry its name in `Host` and are refused; `localhost:8730`, `127.0.0.1:8730` and `[::1]:8730` are served.
 - (WEB-10) Given a domain named `<script>alert(1)</script>`, then the page shows the name as text.
@@ -316,20 +292,6 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-62) Given `name = "  "` under `[project]`, then the name is that of the repository's directory.
 - (WEB-63) Given a repository with no run yet, then the page that says to run `retrodoc generate` names the
   application too.
-- (WEB-64) Given a run whose brief was not written (`product.yaml` missing), then the home page shows the name and the
-  domains, with no purpose.
-- (WEB-65) Given a brief with no user, then the home page shows no users line.
-- (WEB-66) Given a run with no business rule, then the rules link is still shown, with the count 0.
-- (WEB-70) Given a run with a single domain, then the graph has its node and no edge.
-- (WEB-70) Given a concept no use case uses, then it links no domain.
-- (WEB-72) Given an actor that both starts a use case of a feature and takes part in another, then their edge is
-  solid, once.
-- (WEB-72) Given a step whose actor is a system, then it is no node of the map.
-- (WEB-72) Given a primary actor the steps of the run name a system only, then it is no node of the map, as it is no
-  human on the actors page; given a human step with a blank name, then it is no node either.
-- (WEB-70, WEB-72) Given a repository with no run yet, then both pages say to run `retrodoc generate`.
-- (WEB-75) Given a feature named `a"] --> x["b`, then its label stays one node: `a#quot;] --> x[#quot;b`; given
-  `Ticket #12;`, then the label is `Ticket #35;12;`.
 
 - (WEB-84) Given a page of another site posting a form to `http://127.0.0.1:8730/domains/billing`, then its `Origin`
   names that site and the request is refused; one with neither `Origin` nor `Referer` is refused too.
@@ -374,17 +336,11 @@ over browses its domains, features and use cases rather than reading the Markdow
   `docs/dev/web-ui.md`; a test checks the markup that `htmx` reads, not what a browser draws.
 - The name of the application is not asked of the LLM, nor read from the `origin` remote; the Markdown render and the
   MCP answers don't carry it.
-- The home page links to the debt page (`specs/debt-view.md`) only, not to the audit dashboard
-  (`specs/audit-dashboard.md`), which counts nothing; the header links to both. Nor does it show the external systems and the open questions of the
-  brief: only its purpose and its users.
 - The colours of the interface (the charter of the Meta Lambda site) are no requirement: they are checked by eye, not
   by a test.
 - The snapshots of the run history (`specs/run-history.md`) saved before WEB-125 keep the sections of the
   `uncategorized` bucket as the interface showed them then: the history page lists them removed once, against the
   first run saved after it, and its trends move by their weight.
 - The docs are read once at start: the pages of a `generate` run while the server runs show after a restart of `ui`.
-- The maps draw no use case: a domain of a large application has hundreds; they are counted on their feature. Nor do
-  they draw use cases that call one another: the docs hold no such link.
-- The layout of a map is that of `mermaid`, drawn by the browser: how it reads is checked by eye, not by a test.
 - The browser enforces the policy of WEB-127: a test checks the header, not what a browser blocks. A link of a doc
   (`http`, `https`, `mailto`) is followed only when the reader clicks it: the policy doesn't cover a navigation.

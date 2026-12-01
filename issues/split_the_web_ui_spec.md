@@ -64,7 +64,8 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
    tests and the WEB ids of other specs, comments and docs retargeted, 1–3 happy paths cited by the tests that drive
    them; verified by `cardinal run project-check` (check-specs: WIT accepted, no unknown id); makes true the split of
    the item pages. (autonomous)
-2. [ ] Same move for the home page and maps (`specs/web-home.md`, WHM); verified by `cardinal run project-check`.
+2. [x] Same move for the home page and maps (`specs/web-home.md`, WHM); verified by `cardinal run project-check`.
+   (autonomous)
 3. [ ] Same move for the code, files and collected docs pages (`specs/web-code.md`, WCD); verified by
    `cardinal run project-check`.
 4. [ ] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
@@ -96,6 +97,26 @@ Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are 
 | size | 683 changed lines; no file over 800 lines (the walk test in a file of its own, `item_pages.rs` at 947) |
 
 - red: WIT-H1, WIT-H2: none, both trace behaviour the pages already have (a move, no change of behaviour).
+- Code review: no findings.
+- not verified: none.
+- decisions needed: none.
+
+## Deliverable 2: home page and maps (`specs/web-home.md`, WHM)
+
+- done: 14 requirements of the home page and the maps moved to `specs/web-home.md` (WHM-1 to WHM-8 Behaviour, WHM-9
+  to WHM-14 Contract) with their 13 scenarios and 3 non-goals, the WEB ids left `withdrawn: moved to WHM-n`, their
+  citations retargeted; happy paths WHM-H1 (the existing test of the order of the home page) and WHM-H2 (a new walk
+  test of `tests/map_page.rs`).
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass, `web-home.md` accepted, every requirement and happy path traced |
+| docs | n/a: the docs name the `specs/web-*.md` since deliverable 1; ids retargeted in `docs/crates/render-mcp-cli.md` |
+| size | 269 changed lines; no file over 800 lines |
+
+- red: WHM-H1, WHM-H2: none, both trace behaviour the pages already have.
 - Code review: no findings.
 - not verified: none.
 - decisions needed: none.
