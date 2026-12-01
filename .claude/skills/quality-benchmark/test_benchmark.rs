@@ -72,12 +72,11 @@ fn main() {
         ok && out.contains("[llm.passes.use-cases]\nmodel = \"keep/me\"\ntimeout_secs = 1800") && out.matches("timeout_secs").count() == 1,
     );
 
-    let (ok, out) = call(&["patch-config", &toml, "deepseek", "deepseek-chat", "-", "false"]);
+    let (ok, out) = call(&["patch-config", &toml, "deepseek", "deepseek-flash", "-", "false"]);
     check(
-        "points [llm] at a hosted provider without base_url or reasoning_effort",
-        ok && out.contains("[llm]\nprovider = \"deepseek\"\nmodel = \"deepseek-chat\"")
+        "points [llm] at a hosted provider without base_url, with the effort init writes",
+        ok && out.contains("[llm]\nprovider = \"deepseek\"\nmodel = \"deepseek-flash\"\nreasoning_effort = \"none\"")
             && !out.contains("base_url")
-            && !out.contains("reasoning_effort")
             && !out.contains("timeout_secs"),
     );
 
@@ -132,7 +131,7 @@ fn main() {
     let (ok, _) = call(&["llm-target", "--local", "nope"]);
     check("an unknown --local is an error", !ok);
     let (ok, out) = call(&["llm-target", "--provider", "deepseek"]);
-    check("the hosted provider keeps its model", ok && out.starts_with("deepseek-chat\n"));
+    check("the hosted provider keeps its model", ok && out.starts_with("deepseek-flash\n"));
     let (ok, _) = call(&["llm-target", "--provider", "deepseek", "--local", "hybrid"]);
     check("--local with a hosted provider is an error", !ok);
 

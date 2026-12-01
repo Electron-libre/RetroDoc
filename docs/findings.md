@@ -1172,7 +1172,12 @@ The effort of `deepseek-flash` (2026-12-01, `issues/deepseek_flash_before_the_al
 | `deepseek-flash` | `minimal` | 456 | 131 | 347 | 2.5 |
 | `deepseek-flash` | `none` | 431 | none | 244 | 1.8 |
 | `deepseek-flash` | unset, `thinking: {"type": "disabled"}` | 431 | none | 265 | 1.8 |
+| `deepseek-chat` | `none` | 431 | none | 269 | 2.0 |
 
 Every call was served as `deepseek-flash` and answered valid JSON. The alias `deepseek-chat` is `deepseek-flash` with
 the thinking off: same prompt tokens (the template of the thinking adds 25), no reasoning. `low` still thinks, about
-as long as `high`, and doubles the completion tokens; `none` gives the request of the alias.
+as long as `high`, and doubles the completion tokens; `none` gives the request of the alias, which takes it too.
+
+Decision: `init --provider deepseek` writes `deepseek-flash` with `reasoning_effort = "none"`, and the replays of
+`retrodoc-bench` and the quality benchmark send that effort: the request every measure ran on, under the name the API
+lists. No replay was run: it would have compared the same request.

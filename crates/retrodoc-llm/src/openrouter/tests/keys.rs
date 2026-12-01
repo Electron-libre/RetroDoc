@@ -160,7 +160,11 @@ async fn a_deepseek_key_refused_by_openrouter_names_the_provider_that_takes_it()
         message.contains(r#"api_key_env = "DEEPSEEK_API_KEY""#),
         "{message}"
     );
-    assert!(message.contains(r#"model = "deepseek-chat""#), "{message}");
+    assert!(message.contains(r#"model = "deepseek-flash""#), "{message}");
+    assert!(
+        message.contains(r#"reasoning_effort = "none""#),
+        "{message}"
+    );
 }
 
 // spec: FRE-6 (internal: a unit of the provider's error, with no binary path to a refused base_url worth its cost)

@@ -41,7 +41,8 @@ and its recommended model:
 [llm]
 provider = "deepseek"            # "openrouter" with --provider openrouter
 api_key_env = "DEEPSEEK_API_KEY" # the name of the variable, never the key itself
-model = "deepseek-chat"          # "deepseek/deepseek-v4.1-flash" on OpenRouter
+model = "deepseek-flash"         # "deepseek/deepseek-v4.1-flash" on OpenRouter
+reasoning_effort = "none"        # its thinking off, as every measure ran; no line on OpenRouter
 ```
 
 Then give the key, in the environment or in a `.env` file of the directory you run `retrodoc` from (or a parent):

@@ -42,7 +42,7 @@ body:
     attributes:
       label: Provider and model
       description: The `provider` and `model` of `[llm]` in `retrodoc.toml` (and of any `[llm.passes.<name>]`), or the kind of local server.
-      placeholder: deepseek, deepseek-chat
+      placeholder: deepseek, deepseek-flash
     validations:
       required: true
   - type: textarea

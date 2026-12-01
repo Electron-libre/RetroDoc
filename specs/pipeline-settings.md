@@ -1,6 +1,6 @@
 ---
 id: SET
-status: draft
+status: accepted
 adrs: [0019, 0020, 0021, 0027, 0028, 0034, 0035]
 ---
 
@@ -50,9 +50,10 @@ and a setting kept as an option must do what its key says.
 - **SET-11** (deterministic) `init --provider` must refuse a provider other than `openrouter` and `deepseek`,
   naming both, and write no `retrodoc.toml`.
 - **SET-12** (deterministic) A `retrodoc.toml` with no `model` key in `[llm]`, or a blank one, must read the
-  recommended model of its `provider` (table below); a `[llm.passes.<name>]` with no model or a blank one that sets
-  another `provider` and asks that provider's own endpoint (no `base_url` left to it) the recommended model of that
-  provider, else the model of `[llm]`.
+  recommended model of its `provider` (table below), with its recommended `reasoning_effort` when it names none; a
+  `[llm.passes.<name>]` with no model or a blank one that sets another `provider` and asks that provider's own
+  endpoint (no `base_url` left to it) the recommended model of that provider, with its recommended effort when
+  neither the pass nor `[llm]` names one, else the model of `[llm]`.
 
   | provider | model written by `init` | `reasoning_effort` written by `init` | key variable |
   |---|---|---|---|
@@ -97,7 +98,8 @@ and a setting kept as an option must do what its key says.
   `reasoning_effort`, when it is read, then both stay: the alias answers as long as the API keeps it.
 - (SET-11) Given `init --provider anthropic`, then it stops naming `openrouter` and `deepseek` and writes no file.
 - (SET-12) Given a `retrodoc.toml` with `provider = "deepseek"` and no `model` line, when it is read, then the model
-  is the recommended DeepSeek one, not an OpenRouter id the DeepSeek API would refuse.
+  is the recommended DeepSeek one, not an OpenRouter id the DeepSeek API would refuse, with `reasoning_effort =
+  "none"`: the model with no effort would think and double its completion tokens.
 - (SET-12) Given `[llm]` on a local `base_url` with its own model and a `[llm.passes.brief]` that sets only
   `provider = "deepseek"`, when the brief pass runs, then it asks the local server the model of `[llm]`.
 - (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "anthropic/claude-sonnet-4.5"`
@@ -108,8 +110,8 @@ and a setting kept as an option must do what its key says.
 - Choosing the provider from the API keys found in the environment: `init` writes what `--provider` names.
 - A model per pass in the written `retrodoc.toml`: one model for every pass until a split is measured
   (`issues/done/measure_model_split_per_pass.md` was abandoned).
-- Reading the recommended `reasoning_effort` when `retrodoc.toml` names none: unset sends nothing, the server's
-  default applies, as for any model set by hand.
+- Reading the recommended `reasoning_effort` when `retrodoc.toml` names a model but no effort: unset sends nothing,
+  the server's default applies, as for any model set by hand.
 - The effort through OpenRouter: its routing of `deepseek/deepseek-v4.1-flash` is not measured
   (`docs/findings.md`, section 19).
 - Other providers than OpenRouter and DeepSeek (v1 scope, `PRODUCT.md`); a local server stays a `base_url` set by hand.

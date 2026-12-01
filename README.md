@@ -165,7 +165,8 @@ A run on a tried or a generic stack is the feedback the beta needs most.
 
 ## A typical run
 
-Measured on three public applications (TypeScript, Java and Go) with `deepseek-chat` at `concurrency = 4`, the
+Measured on three public applications (TypeScript, Java and Go) with `deepseek-chat`, the alias of `deepseek-flash`
+with the thinking off, at `concurrency = 4`, the
 rules pass on, the repository's own docs read:
 
 | Source files read | LLM calls | Tokens in | Tokens out | Duration |
@@ -176,7 +177,7 @@ With the model `retrodoc init` writes for each provider, the same model under tw
 
 | `init --provider` | Model | Cost of those runs | Source |
 |---|---|---|---|
-| `deepseek` | `deepseek-chat` | $0.09 to $0.61 | measured, prices of 2026-11-30, cached tokens counted |
+| `deepseek` | `deepseek-flash`, `reasoning_effort = "none"` | $0.09 to $0.61 | measured under its alias `deepseek-chat`, the same request, prices of 2026-11-30, cached tokens counted |
 | `openrouter` (default) | `deepseek/deepseek-v4.1-flash` | about $0.03 to $0.22 | not measured through OpenRouter: the tokens above at its listed prices of 2026-11-30, no cache counted |
 
 Every benchmark and figure of this project ran on that model; another model is your choice in `retrodoc.toml`, at
@@ -197,7 +198,7 @@ takes longer: no full run of a benchmark application on a local model has finish
 - **Resources left `uncategorized`**: when neither the domains call nor the placement call that follows it place some resources, their features and use
   cases are generated, then left out of the Markdown pages, the web interface and the MCP answers; the debt report
   lists their files as undocumented code, and the coverage report may still name them.
-- **A warning that the server refused the JSON schema** is expected with `deepseek-chat`: the run goes on with plain
+- **A warning that the server refused the JSON schema** is expected with the DeepSeek API: the run goes on with plain
   JSON answers, and `llm.structured_output = false` silences it.
 - **Only the author has run RetroDoc so far**, on Linux; the released binaries for macOS have not been tried on a
   clean machine.
@@ -230,9 +231,9 @@ application. To send it:
 [llm]
 provider = "openrouter"             # or "deepseek" (init --provider deepseek)
 api_key_env = "OPENROUTER_API_KEY"   # name of the variable, never the key itself (DEEPSEEK_API_KEY for deepseek)
-model = "deepseek/deepseek-v4.1-flash"   # "deepseek-chat" for deepseek; unset: the recommended model of the provider
+model = "deepseek/deepseek-v4.1-flash"   # "deepseek-flash" for deepseek; unset: the recommended model of the provider
 # base_url = "http://localhost:11434/v1/chat/completions"   # any OpenAI-compatible server
-# reasoning_effort = "none"   # skip "thinking" on models that support it
+# reasoning_effort = "none"   # skip "thinking" on models that support it; init --provider deepseek writes it; unset: the server's default, the provider's recommended one when model is unset too
 # temperature = 0             # sampling temperature; unset: 0 for every pass but the benchmark judge (the server's default there); a server that refuses it is asked again without
 # timeout_secs = 120          # unset: 120, 900 for a loopback base_url (a local server)
 # concurrency = 1

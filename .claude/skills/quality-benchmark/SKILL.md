@@ -160,7 +160,7 @@ the `use-cases` and `rules` passes read the code of the tree at `manifest.source
 ```sh
 set -a; . ./.env; set +a
 cargo run -q -p retrodoc-bench --example pass_replay -- <domains|features|use-cases|rules> \
-  ~/retrodoc-runs/frozen/<repo> benchmark/<repo> deepseek-chat 3
+  ~/retrodoc-runs/frozen/<repo> benchmark/<repo> deepseek-flash 3
 ```
 
 Replay a pass 3 times at least, on linkding and on lobsters, once with the setting kept and once with the setting changed, and compare
@@ -184,7 +184,7 @@ $0.19 on linkding for both variants; `--dry-run` prints the groups first, `--rej
 cargo run -q -p retrodoc-bench --example question_set -- benchmark/<repo>/questions.yaml \
   benchmark/<repo>/reference.yaml ~/retrodoc-runs/retrodoc-benchmark-<repo>/source
 set -a; . ./.env; set +a
-cargo run -q -p retrodoc-bench --example ask_replay -- <saved run> benchmark/<repo> deepseek-chat \
+cargo run -q -p retrodoc-bench --example ask_replay -- <saved run> benchmark/<repo> deepseek-flash \
   ~/retrodoc-runs/<issue>-<commit>-<n>
 ```
 

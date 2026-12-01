@@ -37,8 +37,14 @@ pub const PROVIDERS: &[&str] = &["openrouter", "deepseek"];
 /// (`docs/findings.md`, section 19).
 pub const OPENROUTER_MODEL: &str = "deepseek/deepseek-v4.1-flash";
 
-/// The model recommended on the `DeepSeek` API: the name every measure ran under.
-pub const DEEPSEEK_MODEL: &str = "deepseek-chat";
+/// The model recommended on the `DeepSeek` API: the model every measure ran on, its alias `deepseek-chat` being
+/// this model with the thinking off (`docs/findings.md`, section 19).
+pub const DEEPSEEK_MODEL: &str = "deepseek-flash";
+
+/// The `reasoning_effort` recommended on the `DeepSeek` API: `none` sends the request of the alias
+/// `deepseek-chat`, the one every measure ran on; its default (`high`) and `low` think and double the
+/// completion tokens (`docs/findings.md`, section 19).
+pub const DEEPSEEK_EFFORT: &str = "none";
 
 /// The model recommended on `provider`, written by `init` and read when `retrodoc.toml` names none: the
 /// `DeepSeek` one for `deepseek`, the `OpenRouter` one for any other.
@@ -51,15 +57,28 @@ pub fn recommended_model(provider: &str) -> &'static str {
     }
 }
 
-/// The three lines of `[llm]` that `init --provider <provider>` writes, as the errors that point a key to its
-/// provider name them: `provider = "…"`, `api_key_env = "…"` and `model = "…"`.
+/// The `reasoning_effort` `init` writes for `provider`: the `DeepSeek` one for `deepseek`, none for any other
+/// (the server's default applies).
+#[must_use]
+pub fn recommended_effort(provider: &str) -> Option<&'static str> {
+    (provider == "deepseek").then_some(DEEPSEEK_EFFORT)
+}
+
+/// The lines of `[llm]` that `init --provider <provider>` writes, as the errors that point a key to its
+/// provider name them: `provider = "…"`, `api_key_env = "…"`, `model = "…"` and, when the provider has one,
+/// `reasoning_effort = "…"`.
 #[must_use]
 pub fn provider_settings(provider: &str) -> String {
-    format!(
-        "`provider = \"{provider}\"`, `api_key_env = \"{}\"` and `model = \"{}\"`",
-        key_variable(provider),
-        recommended_model(provider)
-    )
+    let mut lines = vec![
+        format!("`provider = \"{provider}\"`"),
+        format!("`api_key_env = \"{}\"`", key_variable(provider)),
+        format!("`model = \"{}\"`", recommended_model(provider)),
+    ];
+    lines.extend(
+        recommended_effort(provider).map(|effort| format!("`reasoning_effort = \"{effort}\"`")),
+    );
+    let last = lines.pop().unwrap_or_default();
+    format!("{} and {last}", lines.join(", "))
 }
 
 /// The variable `init` writes as the key of `provider`.
@@ -277,7 +296,8 @@ pub struct LlmConfig {
     /// Sent as `reasoning_effort` with every request when set (e.g.
     /// `"none"`, `"low"`). Lets a "thinking" model (Qwen3, …) skip its
     /// internal reasoning, which is far too slow for `RetroDoc`'s many short
-    /// structured calls. Unset: nothing is sent, the server's default applies.
+    /// structured calls. Unset: nothing is sent, the server's default applies, except when `model` is unset
+    /// too: the recommended effort of the provider then goes with its recommended model ([`recommended_effort`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoning_effort: Option<String>,
     /// Sampling temperature sent with every request when set (0 gives the
@@ -381,6 +401,9 @@ impl LlmConfig {
         } else if let Some(provider) = other_provider.filter(|_| config.base_url.is_none()) {
             // The model of `[llm]` is in the names of its provider; a local server keeps it.
             config.model = recommended_model(provider).to_string();
+            if config.reasoning_effort.is_none() {
+                config.reasoning_effort = recommended_effort(provider).map(String::from);
+            }
         }
         if pass.reasoning_effort.is_some() {
             config.reasoning_effort.clone_from(&pass.reasoning_effort);
@@ -417,17 +440,22 @@ impl LlmConfig {
             provider: provider.to_string(),
             api_key_env: key_variable(provider).to_string(),
             model: recommended_model(provider).to_string(),
+            reasoning_effort: recommended_effort(provider).map(String::from),
             ..Self::default()
         }
     }
 
-    /// `[llm]` as written, a missing or empty `model` read as the recommended model of its provider.
+    /// `[llm]` as written, a missing or empty `model` read as the recommended model of its provider, with its
+    /// recommended effort when it names none.
     fn deserialize_with_model<'de, D: serde::Deserializer<'de>>(
         deserializer: D,
     ) -> Result<Self, D::Error> {
         let mut config = Self::deserialize(deserializer)?;
         if config.model.trim().is_empty() {
             config.model = recommended_model(&config.provider).to_string();
+            if config.reasoning_effort.is_none() {
+                config.reasoning_effort = recommended_effort(&config.provider).map(String::from);
+            }
         }
         Ok(config)
     }
@@ -925,23 +953,48 @@ mod tests {
             read("[llm]\nprovider = \"openrouter\"\n").model,
             "deepseek/deepseek-v4.1-flash"
         );
+        let deepseek = read("[llm]\nprovider = \"deepseek\"\n");
         assert_eq!(
-            read("[llm]\nprovider = \"deepseek\"\n").model,
-            "deepseek-chat"
+            (
+                deepseek.model.as_str(),
+                deepseek.reasoning_effort.as_deref()
+            ),
+            ("deepseek-flash", Some("none"))
         );
+        let effort = read("[llm]\nprovider = \"deepseek\"\nreasoning_effort = \"high\"\n");
+        assert_eq!(effort.reasoning_effort.as_deref(), Some("high"));
+        assert_eq!(read("").reasoning_effort, None);
         let kept = "[llm]\nprovider = \"openrouter\"\nmodel = \"anthropic/claude-sonnet-4.5\"\n";
         assert_eq!(read(kept).model, "anthropic/claude-sonnet-4.5");
+        let alias = read("[llm]\nprovider = \"deepseek\"\nmodel = \"deepseek-chat\"\n");
+        assert_eq!(
+            (alias.model.as_str(), alias.reasoning_effort),
+            ("deepseek-chat", None)
+        );
         assert_eq!(Config::default().llm.model, "deepseek/deepseek-v4.1-flash");
 
         let passes = read(
             "[llm]\nmodel = \"x/strong\"\n\
              [llm.passes.brief]\nprovider = \"deepseek\"\n\
              [llm.passes.domains]\nprovider = \"openrouter\"\n\
-             [llm.passes.roles]\nprovider = \"deepseek\"\nmodel = \"deepseek-flash\"\n",
+             [llm.passes.roles]\nprovider = \"deepseek\"\nmodel = \"deepseek-v4-pro\"\n",
         );
-        assert_eq!(passes.for_pass("brief").model, "deepseek-chat");
+        let brief = passes.for_pass("brief");
+        assert_eq!(
+            (brief.model.as_str(), brief.reasoning_effort.as_deref()),
+            ("deepseek-flash", Some("none"))
+        );
+        assert_eq!(passes.for_pass("roles").reasoning_effort, None);
+        let set = read(
+            "[llm]\nreasoning_effort = \"low\"\n[llm.passes.brief]\nprovider = \"deepseek\"\n",
+        );
+        assert_eq!(
+            set.for_pass("brief").reasoning_effort.as_deref(),
+            Some("low")
+        );
+        assert_eq!(passes.for_pass("domains").reasoning_effort, None);
         assert_eq!(passes.for_pass("domains").model, "x/strong");
-        assert_eq!(passes.for_pass("roles").model, "deepseek-flash");
+        assert_eq!(passes.for_pass("roles").model, "deepseek-v4-pro");
         assert_eq!(passes.for_pass("glossary").model, "x/strong");
 
         let blank = read("[llm]\nmodel = \"\"\n[llm.passes.brief]\nmodel = \" \"\n");
@@ -957,7 +1010,7 @@ mod tests {
              [llm.passes.roles]\nprovider = \"deepseek\"\nbase_url = \"\"\n",
         );
         assert_eq!(local.for_pass("brief").model, "qwen3:8b");
-        assert_eq!(local.for_pass("roles").model, "deepseek-chat");
+        assert_eq!(local.for_pass("roles").model, "deepseek-flash");
     }
 
     // spec: DLG-1 (internal: the absence of a key is read before any pass runs)

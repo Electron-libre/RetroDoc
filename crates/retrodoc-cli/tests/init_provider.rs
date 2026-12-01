@@ -65,8 +65,8 @@ fn point_at(dir: &Path, llm: &FakeLlm) {
 }
 
 /// `init --provider <provider>` (none: no option), then `generate` against a fake server with `key` set; the
-/// models the server was asked.
-fn models_asked_after_init(provider: Option<&str>, key: &str) -> Vec<String> {
+/// model and the `reasoning_effort` of each request the server received.
+fn models_asked_after_init(provider: Option<&str>, key: &str) -> Vec<(String, Option<String>)> {
     let dir = bare_repo();
     let mut args = vec!["init"];
     args.extend(provider.map(|p| ["--provider", p]).into_iter().flatten());
@@ -82,7 +82,11 @@ fn models_asked_after_init(provider: Option<&str>, key: &str) -> Vec<String> {
         &[(key, "unused")],
     );
     assert!(run.status.success(), "{}", text(&run));
-    let models: Vec<String> = llm.calls().into_iter().map(|call| call.model).collect();
+    let models: Vec<(String, Option<String>)> = llm
+        .calls()
+        .into_iter()
+        .map(|call| (call.model, call.reasoning_effort))
+        .collect();
     assert!(!models.is_empty(), "no LLM call");
     models
 }
@@ -92,7 +96,12 @@ fn models_asked_after_init(provider: Option<&str>, key: &str) -> Vec<String> {
 fn a_deepseek_key_runs_after_init_with_the_recommended_deepseek_model() {
     let models = models_asked_after_init(Some("deepseek"), "DEEPSEEK_API_KEY");
 
-    assert!(models.iter().all(|m| m == "deepseek-chat"), "{models:?}");
+    assert!(
+        models
+            .iter()
+            .all(|(m, effort)| m == "deepseek-flash" && effort.as_deref() == Some("none")),
+        "{models:?}"
+    );
 }
 
 // spec: SET-H2
@@ -101,21 +110,29 @@ fn an_openrouter_key_runs_after_init_with_the_recommended_openrouter_model() {
     let models = models_asked_after_init(None, "OPENROUTER_API_KEY");
 
     assert!(
-        models.iter().all(|m| m == "deepseek/deepseek-v4.1-flash"),
+        models
+            .iter()
+            .all(|(m, effort)| m == "deepseek/deepseek-v4.1-flash" && effort.is_none()),
         "{models:?}"
     );
 }
 
-// spec: SET-10
+// spec: SET-10, SET-13
 #[test]
-fn init_writes_the_provider_its_model_and_its_key_variable() {
-    for (provider, model, key) in [
+fn init_writes_the_provider_its_model_its_effort_and_its_key_variable() {
+    for (provider, model, effort, key) in [
         (
             "openrouter",
             "deepseek/deepseek-v4.1-flash",
+            None,
             "OPENROUTER_API_KEY",
         ),
-        ("deepseek", "deepseek-chat", "DEEPSEEK_API_KEY"),
+        (
+            "deepseek",
+            "deepseek-flash",
+            Some("none"),
+            "DEEPSEEK_API_KEY",
+        ),
     ] {
         let dir = bare_repo();
         let output = retrodoc_with(dir.path(), &["init", "--provider", provider], &[]);
@@ -124,6 +141,10 @@ fn init_writes_the_provider_its_model_and_its_key_variable() {
         let llm = llm_table(dir.path());
         assert_eq!(llm["provider"].as_str(), Some(provider));
         assert_eq!(llm["model"].as_str(), Some(model));
+        assert_eq!(
+            llm.get("reasoning_effort").and_then(toml::Value::as_str),
+            effort
+        );
         assert_eq!(llm["api_key_env"].as_str(), Some(key));
         assert!(text(&output).contains(key), "{}", text(&output));
     }

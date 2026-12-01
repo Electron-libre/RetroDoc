@@ -10,7 +10,7 @@
 //!   `keep_rules`), as `generate`.
 //! - `frozen dir`: `~/retrodoc-runs/frozen/<repo>` (see the `freeze_inputs` example).
 //! - `benchmark dir`: `benchmark/<repo>` (`reference.yaml`, `matches.yaml`).
-//! - `model`: a `DeepSeek` model, e.g. `deepseek-chat`. `runs`: default 3.
+//! - `model`: a `DeepSeek` model, e.g. `deepseek-flash`, sent with the recommended `reasoning_effort` (`none`). `runs`: default 3.
 //! - `--freeze-first` (domains, features or use cases): the result of the first run replaces the frozen
 //!   one, which the next replay needs (what the `files` path wrote holds paths, not what the `surface` path
 //!   reads).
@@ -32,7 +32,7 @@ use retrodoc_bench::benchmark::{
     Scoring,
 };
 use retrodoc_core::cache::Artifact;
-use retrodoc_core::config::{LlmConfig, ZERO_TEMPERATURE_PASSES};
+use retrodoc_core::config::{LlmConfig, DEEPSEEK_EFFORT, ZERO_TEMPERATURE_PASSES};
 use retrodoc_llm::{OpenRouterProvider, UsageProvider, UsageTracker};
 use serde_json::json;
 
@@ -245,6 +245,7 @@ async fn start(
     let mut config: LlmConfig = serde_json::from_value(json!({
         "provider": "deepseek",
         "model": model,
+        "reasoning_effort": DEEPSEEK_EFFORT,
         "timeout_secs": 600,
     }))?;
     if ZERO_TEMPERATURE_PASSES.contains(&pass) {

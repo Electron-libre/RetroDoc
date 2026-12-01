@@ -5,7 +5,7 @@
 //! Usage:
 //! `DEEPSEEK_API_KEY=x cargo run -q -p retrodoc-bench --example rules_judge_replay -- <model> [runs] [--prompt <file>] [--labels <dir>] [--keep <dir>] [--neighbours] <run dir>...`
 //!
-//! - `model`: a `DeepSeek` model, e.g. `deepseek-chat`; temperature 0, as the rules pass. `runs`: default 3.
+//! - `model`: a `DeepSeek` model, e.g. `deepseek-flash`, sent with the recommended `reasoning_effort` (`none`); temperature 0, as the rules pass. `runs`: default 3.
 //! - `--prompt <file>`: the system prompt of the judgement (default: the pass's own).
 //! - `--labels <dir>`: `<dir>/<name of the run dir>.tsv`, one `<rule slug>\t<label>` a line, `good` or a
 //!   kind of noise (`plumbing`, `screen`, `test`, `duplicate`): adds the good rules and the noise dropped.
@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use retrodoc_bench::benchmark::{parse_labels, replay_judgement, score_labels, LabelScore};
 use retrodoc_core::artifacts::load_features;
 use retrodoc_core::cache::Artifact;
-use retrodoc_core::config::LlmConfig;
+use retrodoc_core::config::{LlmConfig, DEEPSEEK_EFFORT};
 use retrodoc_core::model::BusinessRule;
 use retrodoc_llm::{OpenRouterProvider, UsageProvider, UsageTracker};
 use retrodoc_pipeline::rules::{JUDGE_SYSTEM_PROMPT, NOISE};
@@ -107,6 +107,7 @@ async fn run() -> Result<(), Failure> {
     let mut config: LlmConfig = serde_json::from_value(json!({
         "provider": "deepseek",
         "model": options.model,
+        "reasoning_effort": DEEPSEEK_EFFORT,
         "timeout_secs": 600,
     }))?;
     config.temperature = Some(0.0);

@@ -8,7 +8,7 @@
 //! - `run dir`: a saved run (`.retrodoc/cache/` of a `generate`, its `.retrodoc/benchmark/judge.yaml`
 //!   if the benchmark judged it), e.g. a clone of the benchmark.
 //! - `benchmark dir`: `benchmark/<repo>`, with `questions.yaml` and `matches.yaml`.
-//! - `model`: a `DeepSeek` model, for the agent (default temperature, as `ask`) and the judge (at 0).
+//! - `model`: a `DeepSeek` model, sent with the recommended `reasoning_effort` (`none`), for the agent (default temperature, as `ask`) and the judge (at 0).
 //! - `out dir`: where `answers-all.yaml`, `answers-docs.yaml` and `table.md` are written.
 //! - `--max-rounds`: rounds of tool calls of the agent (default that of `ask`); `--only`: one variant;
 //!   `--dry-run`: prints the group of each question against the run and stops, with no LLM call;
@@ -23,7 +23,7 @@ use retrodoc_bench::benchmark::ask_replay::{
     ask_questions, ask_table, rejudge, AnswerRecord, RunPairs, Variant,
 };
 use retrodoc_bench::benchmark::{Judgement, Matches, QuestionSet, Reference};
-use retrodoc_core::config::{Config, LlmConfig};
+use retrodoc_core::config::{Config, LlmConfig, DEEPSEEK_EFFORT};
 use retrodoc_docs::Docs;
 use retrodoc_llm::{CallTotals, OpenRouterProvider, UsageProvider, UsageTracker};
 use serde_json::json;
@@ -209,6 +209,7 @@ fn provider(model: &str, temperature: Option<f32>) -> Result<OpenRouterProvider,
     let mut config: LlmConfig = serde_json::from_value(json!({
         "provider": "deepseek",
         "model": model,
+        "reasoning_effort": DEEPSEEK_EFFORT,
         "timeout_secs": 600,
     }))?;
     config.temperature = temperature;

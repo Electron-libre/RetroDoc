@@ -117,5 +117,6 @@ fn a_config_with_no_model_asks_the_recommended_model_of_its_provider() {
     std::env::set_var(&config.api_key_env, "unused");
     let provider = OpenRouterProvider::from_config(&config).unwrap();
     std::env::remove_var(&config.api_key_env);
-    assert_eq!(crate::LlmProvider::model(&provider), "deepseek-chat");
+    assert_eq!(crate::LlmProvider::model(&provider), "deepseek-flash");
+    assert_eq!(provider.reasoning_effort.as_deref(), Some("none"));
 }

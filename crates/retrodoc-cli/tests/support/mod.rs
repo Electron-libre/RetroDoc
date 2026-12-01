@@ -30,6 +30,8 @@ pub struct Call {
     pub messages: Vec<(String, String)>,
     /// The model the request named.
     pub model: String,
+    /// The `reasoning_effort` the request sent, none when it sent none.
+    pub reasoning_effort: Option<String>,
 }
 
 /// One answer of a server scripted by [`FakeLlm::turns`].
@@ -272,6 +274,7 @@ fn call_of(body: &Value) -> Call {
         tool_results,
         messages,
         model: body["model"].as_str().unwrap_or_default().to_string(),
+        reasoning_effort: body["reasoning_effort"].as_str().map(String::from),
     }
 }
 

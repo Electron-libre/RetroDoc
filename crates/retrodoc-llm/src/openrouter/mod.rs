@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use retrodoc_core::config::{provider_settings, recommended_model, LlmConfig};
+use retrodoc_core::config::{provider_settings, recommended_effort, recommended_model, LlmConfig};
 use serde::{Deserialize, Serialize};
 
 use crate::usage;
@@ -298,7 +298,14 @@ impl OpenRouterProvider {
                 config.model.clone()
             },
             endpoint,
-            reasoning_effort: config.reasoning_effort.clone(),
+            // A model left to the provider goes with its effort, unless one is set.
+            reasoning_effort: config.reasoning_effort.clone().or_else(|| {
+                let left_to_provider = config.model.trim().is_empty();
+                left_to_provider
+                    .then(|| recommended_effort(&config.provider))
+                    .flatten()
+                    .map(String::from)
+            }),
             temperature: config.temperature,
             structured_output: config.structured_output.unwrap_or(true),
             require_parameters,

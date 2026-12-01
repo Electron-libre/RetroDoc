@@ -50,9 +50,9 @@ Out of scope: the effort through OpenRouter, a full benchmark, `deepseek-v4-pro`
 1. [x] Probe: one structured call under `deepseek-chat` and `deepseek-flash` at each effort, reasoning and
    completion tokens from `usage`; script in `$TMPDIR`, under $0.01; verified by the ledger line and
    `docs/findings.md` section 19. (autonomous)
-2. [ ] Switch: `DEEPSEEK_MODEL = "deepseek-flash"`, `reasoning_effort = "none"` written by `init` (SET-13), the table
+2. [x] Switch: `DEEPSEEK_MODEL = "deepseek-flash"`, `reasoning_effort = "none"` written by `init` (SET-13), the table
    of SET-12, README, tutorial, the skill `quality-benchmark`, findings section 19; verified by `init_provider.rs` and
-   the config tests (SET-10, SET-12, SET-13); makes true SET-10, SET-12, SET-13.
+   the config tests (SET-10, SET-12, SET-13); makes true SET-10, SET-12, SET-13. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -79,5 +79,33 @@ red: none
 Code review: no findings
 
 not verified: nothing
+
+decisions needed: none
+
+## Summary of deliverable 2
+done: `init --provider deepseek` writes `deepseek-flash` and `reasoning_effort = "none"`; the error that points a
+DeepSeek key to its provider names that effort; the replays of `retrodoc-bench` and the quality benchmark send it;
+README, tutorial, PRODUCT, issue templates, findings section 19; spec SET `accepted`.
+
+| check | result |
+|---|---|
+| tests, lint, specs | `project-check` green, `just test-skill-scripts` green |
+| docs | `update-docs`: README, tutorial, PRODUCT open question, issue templates, findings 19 |
+| sizes | 171 lines; `config.rs` (1,302) and `docs/findings.md` (1,183) were already over 800: not split here, the change adds 25 and 5 lines to them |
+| code review | low: 1 finding, fixed; low on the fix: 1 finding, fixed |
+
+red: SET-10, SET-12, SET-13, SET-H1: `left: "deepseek-chat" right: "deepseek-flash"`, `init_writes_the_provider_its_model_its_effort_and_its_key_variable` and `a_deepseek_key_runs_after_init_with_the_recommended_deepseek_model` failed on the model and the missing `reasoning_effort`
+
+
+Code review: 2 findings
+- `provider = "deepseek"` with no `model` read `deepseek-flash` with no effort, so a thinking model: fixed, a
+  model left to the provider goes with its recommended effort, in `[llm]`, in a pass that switches provider and in
+  `OpenRouterProvider::from_config`; SET-12 and its scenario amended to say so, a model named by hand keeps the
+  server's default (non-goal).
+- a pass switching provider dropped a `reasoning_effort` set in `[llm]`: fixed, the recommended effort only fills an
+  effort neither the pass nor `[llm]` names; SET-12 says so, a test covers it.
+
+not verified: a whole `generate` against the DeepSeek API under `deepseek-flash` + `none` (the probe showed the
+request equals the alias's, one call each, `deepseek-chat` + `none` accepted too)
 
 decisions needed: none
