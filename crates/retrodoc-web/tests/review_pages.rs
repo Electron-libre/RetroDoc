@@ -125,7 +125,7 @@ fn row<'a>(page: &'a str, href: &str) -> &'a str {
     &page[start..end]
 }
 
-// spec: WEB-79
+// spec: WIT-6
 #[tokio::test]
 async fn a_section_page_shows_its_review_after_its_confidence() {
     let dir = generated_repo();
@@ -156,7 +156,7 @@ async fn a_section_page_shows_its_review_after_its_confidence() {
     assert!(confidence < page.find("<section class=\"review\"").unwrap());
 }
 
-// spec: WEB-79
+// spec: WIT-6
 #[tokio::test]
 async fn a_review_with_no_author_shows_its_status_comment_and_date() {
     let dir = generated_repo();
@@ -181,7 +181,7 @@ async fn a_review_with_no_author_shows_its_status_comment_and_date() {
     assert!(block.contains(saved.as_str()), "{block}");
 }
 
-// spec: WEB-79
+// spec: WIT-6
 #[tokio::test]
 async fn a_section_with_no_review_says_it_is_not_reviewed() {
     let dir = generated_repo();
@@ -195,7 +195,7 @@ async fn a_section_with_no_review_says_it_is_not_reviewed() {
     }
 }
 
-// spec: WEB-80
+// spec: WIT-17
 #[tokio::test]
 async fn the_rows_of_the_lists_carry_the_status_of_their_review() {
     let dir = generated_repo();
@@ -231,7 +231,7 @@ async fn the_rows_of_the_lists_carry_the_status_of_their_review() {
     assert!(!row(&feature, "/domains/billing/pay-invoice/pay-by-cash").contains("badge review"));
 }
 
-// spec: WEB-82
+// spec: WIT-18
 #[tokio::test]
 async fn a_review_saved_while_the_server_runs_shows_on_the_next_request() {
     let dir = generated_repo();
@@ -270,7 +270,7 @@ async fn a_review_saved_while_the_server_runs_shows_on_the_next_request() {
     assert!(review_block(&page).contains("Checked"), "{page}");
 }
 
-// spec: WEB-87
+// spec: WIT-19
 #[tokio::test]
 async fn an_unreadable_reviews_file_is_named_in_place_of_the_review() {
     let dir = generated_repo();
@@ -292,7 +292,7 @@ async fn an_unreadable_reviews_file_is_named_in_place_of_the_review() {
     }
 }
 
-// spec: WEB-87
+// spec: WIT-19
 #[tokio::test]
 async fn a_reviews_file_of_a_later_format_is_named_with_its_version() {
     let dir = generated_repo();
@@ -308,7 +308,7 @@ async fn a_reviews_file_of_a_later_format_is_named_with_its_version() {
     assert!(review_block(&page).contains("of format 99"), "{page}");
 }
 
-// spec: WEB-77, WEB-79
+// spec: WEB-77, WIT-6
 #[tokio::test]
 async fn the_review_is_worded_in_french() {
     let dir = generated_repo();
@@ -482,7 +482,7 @@ fn repo_with_a_cited_file() -> tempfile::TempDir {
     dir
 }
 
-// spec: WEB-89
+// spec: WIT-20
 #[tokio::test]
 async fn the_review_of_a_section_says_it_is_outdated_and_why() {
     let dir = repo_with_a_cited_file();
@@ -519,7 +519,7 @@ async fn the_review_of_a_section_says_it_is_outdated_and_why() {
     );
 }
 
-// spec: WEB-89
+// spec: WIT-20
 #[tokio::test]
 async fn saving_an_outdated_review_again_makes_it_up_to_date() {
     let dir = repo_with_a_cited_file();
@@ -547,7 +547,7 @@ async fn saving_an_outdated_review_again_makes_it_up_to_date() {
     assert!(!review_block(&page).contains("Outdated review"), "{page}");
 }
 
-// spec: WEB-90
+// spec: WIT-21
 #[tokio::test]
 async fn the_badge_of_an_outdated_review_in_a_list_says_so() {
     let dir = repo_with_a_cited_file();

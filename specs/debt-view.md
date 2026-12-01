@@ -50,7 +50,7 @@ from top to bottom.
   under "Administration and technical" (`UseCase::is_technical`), with its reason: its back-office feature, its
   business language or its confidence.
 - **DBT-7** (deterministic) An item of the kind "stale" must be listed for each feature and each use case flagged
-  stale on its page (WEB-20), with the files that changed.
+  stale on its page (WIT-12), with the files that changed.
 - **DBT-8** (deterministic) The items must be ordered by their priority (DBT-23), the highest first, and items of
   equal priority by kind in the order of DBT-2 to DBT-7, DBT-15, DBT-16, DBT-30, DBT-31, DBT-39, DBT-19 and DBT-20, then
   within a kind as `retrodoc report` lists them (the lowest score first, then by section; the unbacked narratives by

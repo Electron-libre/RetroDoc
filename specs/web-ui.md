@@ -20,9 +20,8 @@ over browses its domains, features and use cases rather than reading the Markdow
   confidence and its numbers of features and use cases.
 - **WEB-5** (deterministic) Every page must show the tree of the domains, their features and the use cases of each
   feature, each item a link to its page.
-- **WEB-6** (deterministic) A confidence below `LOW_CONFIDENCE_THRESHOLD` must be shown flagged as low.
-- **WEB-7** (deterministic) A domain one of whose features cites a file modified or deleted since the run must be
-  shown flagged as stale.
+- **WEB-6** (deterministic) withdrawn: moved to WIT-9 (`specs/web-items.md`).
+- **WEB-7** (deterministic) withdrawn: moved to WIT-10 (`specs/web-items.md`).
 - **WEB-8** (deterministic) A path the interface does not serve must be answered with the status 404 and the
   not-found page.
 - **WEB-9** (deterministic) On a repository initialized but with no run yet, the home page must answer with the status
@@ -37,37 +36,18 @@ over browses its domains, features and use cases rather than reading the Markdow
   status 403.
 - **WEB-14** (deterministic) With a `--bind` address that is not a loopback one, `retrodoc ui` must warn that the docs
   are reachable from other machines.
-- **WEB-15** (deterministic) The page of a domain, `/domains/<domain>`, must show in this order its name, its
-  description, its confidence, its features each with its confidence and description (the back-office ones under
-  "Administration and technical"), the business rules of its features each with its feature, and the existing docs
-  that document or contradict it.
-- **WEB-16** (deterministic) The page of a feature, `/domains/<domain>/<feature>`, must show in this order its name, its
-  description, its confidence, its use cases each with its confidence and description (those `UseCase::is_technical`
-  sets apart under "Administration and technical"), its business rules each with its kind, confidence, entities, the
-  use cases it applies to and its evidence, the existing docs that document or contradict it, its source files and
-  its entry points.
-- **WEB-17** (deterministic) The page of a use case, `/domains/<domain>/<feature>/<use case>`, must show in this order
-  its name, its description, its confidence, its business-language score, its primary actor, the entry points that
-  trigger it, its narrative, the business rules that apply to it, its steps each with its actor and whether it is
-  human or a system, its action, its detail and its cited lines (`path:start-end`), its diagram and the existing docs
-  that document or contradict it.
-- **WEB-18** (deterministic) Every score shown on a page of a domain, a feature or a use case must be shown with its
-  rationale when it has one.
-- **WEB-19** (deterministic) The pages of a domain, a feature and a use case must show a breadcrumb linking to the
-  home page and to each level above the page.
-- **WEB-20** (deterministic) The page of a feature or a use case must be flagged as stale, with the files that
-  changed, when a file its source files or its cited lines name was modified or deleted since the run.
-- **WEB-21** (deterministic) A back-office feature must be flagged as such on its page.
-- **WEB-22** (deterministic) The narrative of a use case must be flagged as unbacked, with the rationale, when the
-  confidence pass judged it unsupported by the cited code (`narrative_check` at 0).
-- **WEB-23** (deterministic) Each existing doc section that documents or contradicts an item must be shown as a link
-  to `/docs/<path>#<anchor of its heading>` labelled with its path and heading, and a contradiction with what the doc
-  states otherwise.
+- **WEB-15** (deterministic) withdrawn: moved to WIT-1 (`specs/web-items.md`).
+- **WEB-16** (deterministic) withdrawn: moved to WIT-2 (`specs/web-items.md`).
+- **WEB-17** (deterministic) withdrawn: moved to WIT-3 (`specs/web-items.md`).
+- **WEB-18** (deterministic) withdrawn: moved to WIT-11 (`specs/web-items.md`).
+- **WEB-19** (deterministic) withdrawn: moved to WIT-4 (`specs/web-items.md`).
+- **WEB-20** (deterministic) withdrawn: moved to WIT-12 (`specs/web-items.md`).
+- **WEB-21** (deterministic) withdrawn: moved to WIT-13 (`specs/web-items.md`).
+- **WEB-22** (deterministic) withdrawn: moved to WIT-14 (`specs/web-items.md`).
+- **WEB-23** (deterministic) withdrawn: moved to WIT-15 (`specs/web-items.md`).
 - **WEB-24** (deterministic) A page with a diagram must load the `mermaid` script from `/assets/` to draw it and keep
   the source of the diagram in the page; a page without a diagram must not load it.
-- **WEB-25** (deterministic) The status 404 and the not-found page must answer a domain, a feature or a use case
-  slug the last run does not have, or a feature asked under a domain it does not belong to; a domain slug of a map
-  (`/map/<domain>`) too.
+- **WEB-25** (deterministic) withdrawn: moved to WIT-16 (`specs/web-items.md`).
 - **WEB-26** (deterministic) The page of a file the docs cite, `/code/<path>`, must show its lines numbered, within the
   window `read_source` serves: from the first line, 200 lines by default and 400 at most, a line longer than 400
   characters cut.
@@ -118,7 +98,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-47** (deterministic) The page of a collected doc, `/docs/<path>`, must show the Markdown doc of the
   repository at that path, among those `retrodoc generate` reads, rendered as HTML.
 - **WEB-48** (deterministic) Each heading of a collected doc page must carry the anchor `anchor` gives its text, the
-  one the links of WEB-23 point to.
+  one the links of WIT-15 point to.
 - **WEB-49** (deterministic) The raw HTML of a collected doc must be shown as text, not as markup.
 - **WEB-50** (deterministic) A link or an image of a collected doc must be shown as its text alone when its URL has a
   scheme other than `http`, `https` or `mailto`.
@@ -156,8 +136,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-67** (deterministic) The header of every page must group its links under "Read" (the map and actors pages),
   "Look up" (the glossary, rules and files pages) and "Audit" (the debt page, DBT-13, the dashboard, AUD-9, and the history page, HPG-15), each link with a title saying
   what its page holds.
-- **WEB-68** (deterministic) The page of a use case must link to the previous and the next use case of its feature, in
-  the order of the run, each labelled with its name; the first has no previous link and the last no next one.
+- **WEB-68** (deterministic) withdrawn: moved to WIT-5 (`specs/web-items.md`).
 - **WEB-69** (deterministic) Every page must end with a credit line showing the Meta Lambda logo, served from
   `/assets/`, and the text "Made by Meta Lambda", a link to `https://meta-lambda.com`.
 - **WEB-70** (deterministic) The map page, `/map`, must keep the source of a graph with a node per domain of the last
@@ -185,33 +164,21 @@ over browses its domains, features and use cases rather than reading the Markdow
   language` in `LANGUAGE_TAGS`, found as DLG-9 says, when it has one, `en` when no language is set, and no `lang` when the language has no
   tag.
 
-- **WEB-79** (deterministic) The page of a domain, a feature or a use case must show, after its confidence, the review
-  of its section (REV-1): its status as a badge, its comment, its author and its date; with no review, that it is not
-  reviewed.
-- **WEB-80** (deterministic) Each row of a list of sections must show the status of its review as a badge beside its
-  confidence, and no badge when it has no review: the domains of the home page, the features of the page of a domain,
-  the use cases of the page of a feature.
+- **WEB-79** (deterministic) withdrawn: moved to WIT-6 (`specs/web-items.md`).
+- **WEB-80** (deterministic) withdrawn: moved to WIT-17 (`specs/web-items.md`).
 - **WEB-81** (deterministic) withdrawn: moved to SFM-1, SFM-3 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-82** (deterministic) The reviews must be read from `.retrodoc/reviews.json` at each request, so that a page
-  shows a review sent before it without a restart of `retrodoc ui`.
+- **WEB-82** (deterministic) withdrawn: moved to WIT-18 (`specs/web-items.md`).
 - **WEB-83** (deterministic) withdrawn: moved to SFM-9 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-84** (deterministic) A `POST` must be refused with the status 403, and nothing saved, unless its `Origin`
   header, else with no `Origin` its `Referer`, is `http://` followed by the value of its `Host` header.
 - **WEB-85** (deterministic) withdrawn: moved to SFM-12 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-86** (deterministic) withdrawn: moved to SFM-13 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-87** (deterministic) The page of a section must show, in place of its review, the error of a
-  `.retrodoc/reviews.json` that cannot be read or is of a later format (REV-10).
+- **WEB-87** (deterministic) withdrawn: moved to WIT-19 (`specs/web-items.md`).
 - **WEB-88** (deterministic) withdrawn: moved to SFM-14 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-89** (deterministic) The review of a section on its page must be flagged outdated when it is (REV-20,
-  REV-21), with its reasons: the section rewritten since the review, the files changed since the review.
-- **WEB-90** (deterministic) The badge of a review in a list of sections (WEB-80) must say when the review is
-  outdated.
-- **WEB-91** (deterministic) The page of an edited domain, feature or use case (`specs/section-edit.md`) must say,
-  before its review, that the section holds a human edit: the fields it changes, its author when it has one and its
-  date; a section with no edit shows none.
-- **WEB-92** (deterministic) The edit of a section on its page must be flagged outdated when it is (SED-34, SED-35),
-  with its reasons as WEB-89 says, and show, beside each field the edit changes, the text the last run generated for
-  it: folded under the edit when the edit is not outdated, unfolded when it is.
+- **WEB-89** (deterministic) withdrawn: moved to WIT-20 (`specs/web-items.md`).
+- **WEB-90** (deterministic) withdrawn: moved to WIT-21 (`specs/web-items.md`).
+- **WEB-91** (deterministic) withdrawn: moved to WIT-7 (`specs/web-items.md`).
+- **WEB-92** (deterministic) withdrawn: moved to WIT-22 (`specs/web-items.md`).
 - **WEB-93** (deterministic) withdrawn: moved to SFM-1, SFM-9 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-94** (deterministic) withdrawn: moved to SFM-10 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-95** (deterministic) withdrawn: moved to SFM-11 (`specs/section-form.md`), one form to review and edit a section.
@@ -219,8 +186,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-97** (deterministic) withdrawn: moved to SFM-9 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-98** (deterministic) withdrawn: moved to SFM-12, SFM-13 (`specs/section-form.md`), one form to review and edit a section.
 - **WEB-99** (deterministic) withdrawn: moved to SFM-14, SFM-15 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-100** (deterministic) Each row of a list of sections (WEB-80) must show a mark when its section holds a human
-  edit, and none when it holds none.
+- **WEB-100** (deterministic) withdrawn: moved to WIT-23 (`specs/web-items.md`).
 - **WEB-101** (deterministic) The header of every page must link to the ask page, `/ask` (`specs/web-ask.md`), when
   `retrodoc ui` was started with `--ask`, and only then.
 - **WEB-102** (deterministic) The form of a section (`specs/section-form.md` SFM-16) and the ask form must each hold an indicator that says,
@@ -265,32 +231,19 @@ over browses its domains, features and use cases rather than reading the Markdow
 - **WEB-117** (deterministic) The home page and the map page of a run with no domain must say why (no source file
   was grouped into a domain) and what to run: `retrodoc scan` to see the source files the run reads, then
   `retrodoc generate`.
-- **WEB-118** (deterministic) The page of a use case must show its narrative, and the narrative the last run
-  generated for its edit (WEB-92), rendered from Markdown by the rules of a collected doc: its raw HTML shown as
-  text (WEB-49), a link or an image whose URL has an unsafe scheme shown as its text alone (WEB-50).
-- **WEB-119** (deterministic) The form of a use case (`specs/section-form.md` SFM-1) must hold a preview of its narrative, filled with the
-  narrative the form holds rendered as WEB-118, that the form asks again with `htmx` by a `POST` to `/preview`
-  followed by the URL of the page of the use case (`/preview/domains/<d>/<f>/<u>`) of its field `narrative` when that field changes (`hx-trigger="input changed delay:500ms"`), the answer swapped into
-  the preview; the form of a domain or of a feature holds none.
-- **WEB-120** (deterministic) A `POST` to `/preview/domains/<d>/<f>/<u>` must be answered with the status 200 and
-  the `narrative` it sends rendered as the narrative of that use case (WEB-118), without the layout of a page, empty
-  when the narrative is empty or absent, with no file written (WEB-12); the status 404 when the last run has no such
-  use case.
+- **WEB-118** (deterministic) withdrawn: moved to WIT-8 (`specs/web-items.md`).
+- **WEB-119** (deterministic) withdrawn: moved to WIT-24 (`specs/web-items.md`).
+- **WEB-120** (deterministic) withdrawn: moved to WIT-25 (`specs/web-items.md`).
 - **WEB-121** (deterministic) withdrawn: moved to SFM-5 (`specs/section-form.md`), one form to review and edit a section.
-- **WEB-122** (deterministic) A heading of a narrative rendered as WEB-118 must carry no `id` and be shown two
-  levels below its Markdown level, under the `h2` of its section: `#` as an `h3`, `##` as an `h4`, any deeper level
-  as an `h6`.
-- **WEB-123** (deterministic) A relative link or image of a narrative rendered as WEB-118 must be resolved against
-  the path of the Markdown page of its use case (`<docs dir>/functional/<domain>/use-cases/<feature>/<use case>.md`
-  from the repository root): to `/docs/<path>`, its fragment kept, when a collected doc is at the resolved path;
-  else shown as its text alone. A link of a fragment alone is kept as written.
+- **WEB-122** (deterministic) withdrawn: moved to WIT-26 (`specs/web-items.md`).
+- **WEB-123** (deterministic) withdrawn: moved to WIT-27 (`specs/web-items.md`).
 - **WEB-124** (deterministic) Every page must show the RetroDoc logo then the name "RetroDoc" before the name of
   the application in its header and declare the RetroDoc logo as its icon, both served from `/assets/` as
   `image/svg+xml`.
 - **WEB-125** (deterministic) The features of the domain that gathers what no domain claimed (`uncategorized`),
   their use cases and their business rules must be shown on no page of the last run and linked from none, as the
   Markdown docs leave them out (EDM): no page links to `/domains/uncategorized` nor to an item under it.
-- **WEB-126** (deterministic) A remote image of a collected doc, of a narrative (WEB-118) or of an answer or a proposal
+- **WEB-126** (deterministic) A remote image of a collected doc, of a narrative (WIT-8) or of an answer or a proposal
   of the ask page (`specs/web-ask.md`) must be shown as its alt text (its URL when the alt text is blank), as the text of a link
   to its URL, or alone inside a link, and never as an `<img>`. An image is
   remote when its URL has the scheme `http` or `https`, or opens on two characters each `/` or `\` (a URL of the
@@ -307,31 +260,18 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-2) Given `--bind 127.0.0.1:0`, then the URL printed gives the port the system picked.
 - (WEB-4) Given a domain with no feature, then it is not listed (EDM-3).
 - (WEB-4) Given a domain with no confidence score yet, then it is listed without a confidence, not as low.
-- (WEB-7) Given a cited file with no recorded hash (left out by the file budget), then the domain is not flagged.
-- (WEB-8) withdrawn: the feature pages are served (WEB-16); an unknown slug is WEB-25.
+- (WEB-8) withdrawn: the feature pages are served (WIT-2); an unknown slug is WIT-16.
 - (WEB-9) Given a repository where `retrodoc init` was never run, then the command fails like the other commands and
   asks to run `retrodoc init`.
 - (WEB-13) Given a page of another site that resolves its own name to `127.0.0.1` (DNS rebinding), then its requests
   carry its name in `Host` and are refused; `localhost:8730`, `127.0.0.1:8730` and `[::1]:8730` are served.
 - (WEB-10) Given a domain named `<script>alert(1)</script>`, then the page shows the name as text.
 - (WEB-10, WEB-24) Given a diagram whose source holds `</pre><script>`, then the source is escaped like any text.
-- (WEB-16) Given a feature with no use case, then the page says none could be derived from the code.
-- (WEB-17) Given a use case with no narrative (artifacts from before it existed), then the page shows the steps
-  without a narrative section.
-- (WEB-17) Given a step with no cited line, then it is shown without cited lines; a reference with only a start line
-  shows `path:start`, one with no line shows the path.
-- (WEB-18) Given a use case with no business-language score, then the page shows no business-language line.
-- (WEB-20) Given a cited file with no recorded hash, then the page is not flagged.
-- (WEB-22) Given a narrative judged partly backed (`narrative_check` above 0), then it is not flagged.
 - (WEB-78) Given `language = "German"`, then the pages carry `lang="de"` and the fixed text stays English.
 - (WEB-78) Given `language = "Japanese"`, then the pages carry no `lang`.
 - (WEB-78) Given `language = "Français"` or `"fr-FR"`, then the pages carry `lang="fr"`.
-- (WEB-23) Given a doc section with no heading, then the link points to the file with no anchor.
-- (WEB-23) Given a doc path with a `#`, a `?` or a space, then they are percent-encoded in the link.
 - (WEB-24) Given a client whose `Accept-Encoding` does not name gzip, then the script, stored compressed, is refused
   with the status 406.
-- (WEB-23, WEB-48) Given a link of WEB-23, then it opens the page of the collected doc at the heading of its section.
-- (WEB-25) Given a feature slug under the slug of another domain, then it answers 404 rather than the feature.
 - (WEB-27) Given `?lines=` that is not a line or a range of lines, then the page shows the file from its first line,
   with no line marked.
 - (WEB-27) Given `?lines=1-3`, then the window starts at line 1.
@@ -365,7 +305,7 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-109) Given more than 10 hits, then the panel shows the 10 of the search page and its link to the full page.
 - (WEB-112) Given the last option active, when Down is pressed, then the first is active.
 - (WEB-111) Given the focus in the question field of the ask page, when `/` is pressed, then it is typed there.
-- (WEB-48) Given two headings with the same text, then both carry the same anchor, as the links of WEB-23 do.
+- (WEB-48) Given two headings with the same text, then both carry the same anchor, as the links of WIT-15 do.
 - (WEB-50) Given `[x](javascript:alert(1))`, then the page shows `x` with no link; a relative link is kept.
 - (WEB-53) Given a rule whose feature is not in the run (artifacts of an older run), then it is listed without a link,
   and no `?domain=` keeps it.
@@ -380,7 +320,6 @@ over browses its domains, features and use cases rather than reading the Markdow
   domains, with no purpose.
 - (WEB-65) Given a brief with no user, then the home page shows no users line.
 - (WEB-66) Given a run with no business rule, then the rules link is still shown, with the count 0.
-- (WEB-68) Given a feature with a single use case, then its page has neither a previous nor a next link.
 - (WEB-70) Given a run with a single domain, then the graph has its node and no edge.
 - (WEB-70) Given a concept no use case uses, then it links no domain.
 - (WEB-72) Given an actor that both starts a use case of a feature and takes part in another, then their edge is
@@ -392,34 +331,13 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-75) Given a feature named `a"] --> x["b`, then its label stays one node: `a#quot;] --> x[#quot;b`; given
   `Ticket #12;`, then the label is `Ticket #35;12;`.
 
-- (WEB-79) Given a review with no author (no `user.name`), then the page shows its status, comment and date only.
-- (WEB-80) Given a feature marked `wrong`, then its row on the page of its domain carries the badge, and its use
-  cases' rows on its own page carry none.
 - (WEB-84) Given a page of another site posting a form to `http://127.0.0.1:8730/domains/billing`, then its `Origin`
   names that site and the request is refused; one with neither `Origin` nor `Referer` is refused too.
 - (WEB-84) Given `Origin: null` (a sandboxed frame, a `file://` page), then the request is refused.
-- (WEB-87) Given a `reviews.json` holding invalid JSON, then the pages of the sections are still served, naming it.
-- (WEB-92) Given a use case whose narrative is edited, when a later run rewrites it, then its page shows the edited
-  narrative, the edit outdated as "rewritten" and the new generated narrative.
-- (WEB-89) Given an outdated review, when the form saves the same status again (SFM-3), then the review is no longer
-  flagged outdated (REV-22).
 
-- (WEB-118, WEB-120) Given a narrative holding `<script>alert(1)</script>`, then the page and the preview show it as
-  text.
-- (WEB-120) Given a narrative holding `[x](javascript:alert(1))`, then the preview shows `x` with no link.
-- (WEB-122) Given a narrative shown on the page and in the preview of its edit, then no `id` of the page comes from
-  it, so none is repeated.
-- (WEB-123) Given `[guide](../../../../../guide.md#setup)` in a narrative whose page is under `docs/` and a collected
-  `guide.md`, then the link leads to `/docs/guide.md#setup`.
-- (WEB-123) Given a relative link that climbs above the repository root, or a root path (`/guide.md`), then it is
-  shown as its text alone.
-- (WEB-123) Given `%2E%2E/` in a relative link, then it climbs as `../` does; given an email autolink
-  (`<ada@example.org>`), then it stays a `mailto:` link.
-- (WEB-123) Given a run with no reconciliation of the collected docs, then the links still resolve from the docs dir
-  of the config.
 - (WEB-125) Given a run whose `uncategorized` domain holds a feature with a use case and a rule, then neither the
   rules, actors, glossary, debt, files and code pages nor the search list them, and a crawl of every page from the
-  home page meets no 404; `/domains/uncategorized` answers 404 (WEB-25).
+  home page meets no 404; `/domains/uncategorized` answers 404 (WIT-16).
 
 - (WEB-126) Given `![build](https://ci.example/badge.svg)` in a collected doc, then the page shows a link `build` to
   that URL and no `<img>`; given `![](https://ci.example/badge.svg)`, then the text of the link is the URL.
@@ -434,11 +352,6 @@ over browses its domains, features and use cases rather than reading the Markdow
   which the policy blocks; the handlers of the ask page are listeners of `assets/ask.js`.
 
 ## Non-goals
-
-- No resolution of a link of a narrative to another generated page (a feature, a use case): it is shown as its text
-  alone. The answers of the ask page keep the rules of a collected doc.
-- No preview of the name nor of the description: the pages show them as plain text. Without JavaScript the preview
-  shows the narrative of the page and is not asked again, and the revert is sent with no confirmation.
 
 - No synonym matching nor matching of a word being typed: the search, also as it is typed, is that of
   `retrodoc search` (`specs/docs-search.md`); a word is matched once typed whole.
@@ -457,7 +370,6 @@ over browses its domains, features and use cases rather than reading the Markdow
   (`specs/section-edit.md`); no button per field brings one field back: emptying it does.
 - No authentication of the reviewer: the author of a review is the `user.name` of the repository (REV-4), whoever
   sends the form.
-- No reason of an outdated review in the badge of a list (WEB-90): the page of the section gives them.
 - The look of the states of a form (the indicator, the notice that fades) is no requirement: it is checked by eye in
   `docs/dev/web-ui.md`; a test checks the markup that `htmx` reads, not what a browser draws.
 - The name of the application is not asked of the LLM, nor read from the `origin` remote; the Markdown render and the

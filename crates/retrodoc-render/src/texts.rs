@@ -57,7 +57,7 @@ pub struct Texts {
     /// of rules.
     pub agent_index_rules: fn(&str, usize) -> String,
     pub agent_index_optional: &'static str,
-    /// The mark of a section a person edited, before the fields it changes (SED-38, WEB-91).
+    /// The mark of a section a person edited, before the fields it changes (SED-38, WIT-7).
     pub human_edit: &'static str,
     /// The name, the description and the narrative, as the mark of an edit names them.
     pub edited_fields: [&'static str; 3],

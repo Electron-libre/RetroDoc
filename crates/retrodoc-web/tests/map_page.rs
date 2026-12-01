@@ -537,7 +537,7 @@ async fn a_double_quote_of_a_feature_name_stays_inside_its_label() {
     assert!(source.contains("\"a#quot;] --> x[#quot;b"), "{source}");
 }
 
-// spec: WEB-25
+// spec: WIT-16
 #[tokio::test]
 async fn the_map_of_an_unknown_domain_is_the_not_found_page() {
     let repo = generated_repo();

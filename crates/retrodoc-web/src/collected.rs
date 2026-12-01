@@ -1,4 +1,4 @@
-//! The page of a collected Markdown doc (and the narrative of a use case, WEB-118): the doc rendered to HTML with its raw
+//! The page of a collected Markdown doc (and the narrative of a use case, WIT-8): the doc rendered to HTML with its raw
 //! HTML shown as text, its links of an unsafe scheme dropped (a doc of the
 //! repository is not trusted more than the LLM output) and its remote images shown as links, so
 //! the page fetches nothing outside the machine (WEB-126), each heading carrying
@@ -42,7 +42,7 @@ pub(crate) fn markdown_html(markdown: &str) -> String {
     render(markdown, Flavour::Doc).0
 }
 
-/// Where the relative links of a narrative lead (WEB-123): from the Markdown page of its use
+/// Where the relative links of a narrative lead (WIT-27): from the Markdown page of its use
 /// case to the collected docs.
 pub(crate) struct NarrativeLinks<'a> {
     /// The dirs of the Markdown page, from the repository root; `None` for a section with no
@@ -125,10 +125,10 @@ impl<'a> NarrativeLinks<'a> {
     }
 }
 
-/// The narrative of a use case rendered as its page and the preview of its edit show it (WEB-118),
+/// The narrative of a use case rendered as its page and the preview of its edit show it (WIT-8),
 /// its line ends and surrounding whitespace cleaned as a save cleans them (SFM-10), its headings
-/// under the `h2` of its section with no anchor (WEB-122), its relative links resolved by `links`
-/// (WEB-123); `None` when it is blank.
+/// under the `h2` of its section with no anchor (WIT-26), its relative links resolved by `links`
+/// (WIT-27); `None` when it is blank.
 pub(crate) fn narrative_html(narrative: &str, links: &NarrativeLinks) -> Option<String> {
     let narrative = narrative.replace("\r\n", "\n");
     let narrative = narrative.trim();
@@ -140,8 +140,8 @@ pub(crate) fn narrative_html(narrative: &str, links: &NarrativeLinks) -> Option<
 enum Flavour<'a> {
     /// A page of its own: each heading at its level, with its anchor, its relative links kept.
     Doc,
-    /// A section inside a page: each heading two levels down, with no anchor (WEB-122), its
-    /// relative links resolved (WEB-123).
+    /// A section inside a page: each heading two levels down, with no anchor (WIT-26), its
+    /// relative links resolved (WIT-27).
     Narrative(&'a NarrativeLinks<'a>),
 }
 
@@ -366,7 +366,7 @@ fn percent_decoded(segment: &str) -> String {
 }
 
 /// Where a link or an image of `url` leads, `None` when it is shown as its text alone: an unsafe
-/// scheme (WEB-50), or a relative URL of a narrative that leads to no collected doc (WEB-123). An
+/// scheme (WEB-50), or a relative URL of a narrative that leads to no collected doc (WIT-27). An
 /// email autolink is kept: its `mailto:` is added when it is written.
 fn led<'a>(url: &CowStr<'a>, link_type: LinkType, flavour: Flavour) -> Option<CowStr<'a>> {
     if link_type == LinkType::Email {

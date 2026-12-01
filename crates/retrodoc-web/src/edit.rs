@@ -1,4 +1,4 @@
-//! The human edit of a section on its page (`specs/web-ui.md` WEB-91, WEB-92): the fields it
+//! The human edit of a section on its page (`specs/web-items.md` WIT-7, WIT-22): the fields it
 //! changes, its author and its date, why it is outdated when it is, and the text the last run
 //! generated for each of those fields, folded unless it is outdated. The edits are those the docs
 //! show, kept current by `retrodoc ui` (`retrodoc_docs::edits::Live`).
@@ -30,7 +30,7 @@ pub struct EditView {
 pub struct GeneratedField {
     pub label: &'static str,
     pub text: String,
-    /// The narrative rendered as its page renders it (WEB-118); `None` for the other fields.
+    /// The narrative rendered as its page renders it (WIT-8); `None` for the other fields.
     pub html: Option<String>,
 }
 
@@ -80,7 +80,7 @@ impl EditView {
 }
 
 /// Whether the section at `place` of `docs` shows a human edit: one that changes a field as the
-/// readers show it ([`retrodoc_docs::edits::Edit::changed`]), the mark of its row (WEB-100).
+/// readers show it ([`retrodoc_docs::edits::Edit::changed`]), the mark of its row (WIT-23).
 #[must_use]
 pub fn is_edited(docs: &GeneratedDocs, place: &Place) -> bool {
     docs.edits()

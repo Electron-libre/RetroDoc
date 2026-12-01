@@ -2,7 +2,7 @@
 //! its description and, for a use case, its narrative, filled with the text its page shows; the
 //! form saves them with the review (`section_form`). A `POST` to `/preview` followed by the URL of
 //! the page of a use case answers the narrative it sends rendered as that page renders it
-//! (WEB-119, WEB-120), and writes nothing.
+//! (WIT-24, WIT-25), and writes nothing.
 
 use std::sync::Arc;
 
@@ -22,13 +22,13 @@ use crate::view::Site;
 /// The fields of the text of a section in its form, filled with the text its page shows.
 #[derive(Debug)]
 pub struct EditFormView {
-    /// Where the preview of its narrative is asked (WEB-119).
+    /// Where the preview of its narrative is asked (WIT-24).
     pub preview: String,
     pub name: String,
     pub description: String,
     /// A use case only.
     pub narrative: Option<String>,
-    /// The narrative rendered as its page renders it, safe to insert as is (WEB-119); empty but
+    /// The narrative rendered as its page renders it, safe to insert as is (WIT-24); empty but
     /// for a use case.
     pub narrative_preview: String,
     /// Whether the section holds an edit, which the button "back to the generated text" removes.
@@ -147,7 +147,7 @@ pub(crate) fn is_outdated(docs: &GeneratedDocs, place: &Place) -> bool {
             .is_some_and(|edit| edits::outdated(docs, edit).is_some())
 }
 
-/// `narrative` rendered as the page of a use case renders it (WEB-118); empty when there is none.
+/// `narrative` rendered as the page of a use case renders it (WIT-8); empty when there is none.
 fn preview_html(narrative: Option<&str>, links: &NarrativeLinks) -> String {
     narrative
         .and_then(|text| narrative_html(text, links))
@@ -161,7 +161,7 @@ pub struct PreviewForm {
 }
 
 /// The narrative sent rendered as the narrative of the use case at the path, without the layout
-/// of a page (WEB-120): nothing is read nor written; 404 when the run lacks that use case.
+/// of a page (WIT-25): nothing is read nor written; 404 when the run lacks that use case.
 pub async fn preview(
     State(site): State<Arc<Site>>,
     Path((domain, feature, slug)): Path<(String, String, String)>,

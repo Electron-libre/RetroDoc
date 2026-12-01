@@ -379,7 +379,7 @@ pub struct DomainRow {
     pub description: String,
     pub confidence: Confidence,
     pub review: Option<ReviewBadge>,
-    /// It holds a human edit (WEB-100).
+    /// It holds a human edit (WIT-23).
     pub edited: bool,
     /// A file one of its features cites was modified or deleted since the run.
     pub stale: bool,
@@ -435,7 +435,7 @@ pub struct ItemRow {
     pub name: String,
     pub confidence: Confidence,
     pub review: Option<ReviewBadge>,
-    /// It holds a human edit (WEB-100).
+    /// It holds a human edit (WIT-23).
     pub edited: bool,
     pub description: String,
 }
@@ -889,7 +889,7 @@ pub struct UseCasePage {
     /// The names of the entry points that trigger it.
     pub triggered_by: Vec<String>,
     pub stale: Vec<StaleFile>,
-    /// The narrative rendered from Markdown as a collected doc is (WEB-118), safe to insert as is.
+    /// The narrative rendered from Markdown as a collected doc is (WIT-8), safe to insert as is.
     pub narrative_html: Option<String>,
     /// The confidence pass judged the narrative unsupported by the cited code.
     pub unbacked: bool,

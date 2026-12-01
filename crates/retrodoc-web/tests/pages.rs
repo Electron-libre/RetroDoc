@@ -229,7 +229,7 @@ async fn every_page_shows_the_tree_of_domains_features_and_use_cases() {
     }
 }
 
-// spec: WEB-6
+// spec: WIT-9
 #[tokio::test]
 async fn a_confidence_under_the_threshold_is_flagged_low() {
     let repo = generated_repo();
@@ -239,7 +239,7 @@ async fn a_confidence_under_the_threshold_is_flagged_low() {
     assert!(!row(&page, "archive").contains("badge low"));
 }
 
-// spec: WEB-7
+// spec: WIT-10
 #[tokio::test]
 async fn a_domain_citing_a_file_edited_since_the_run_is_flagged_stale() {
     let repo = generated_repo();
@@ -250,7 +250,7 @@ async fn a_domain_citing_a_file_edited_since_the_run_is_flagged_stale() {
     assert!(!row(&page, "archive").contains("badge stale"));
 }
 
-// spec: WEB-7
+// spec: WIT-10
 #[tokio::test]
 async fn a_cited_file_with_no_recorded_hash_is_not_judged() {
     let repo = generated_repo();

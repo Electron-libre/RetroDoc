@@ -36,3 +36,66 @@ A public beta
 # Hints
 * A move that also edits counts twice in `cardinal run deliverable-size`: move first, then reword, in separate
   deliverables.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
+
+## Understanding
+Cut `specs/web-ui.md` (104 live requirements, 43 KB) into one spec per part of the interface, each within the bounds,
+sorted into Behaviour and Contract with its happy paths, the old ids kept as `withdrawn: moved to XYZ-n`. No change of
+behaviour and no rewording of a statement beyond retargeting its cross-references; no code change but the `// spec:`
+citations and comments.
+
+Proposed cut (`web-ui.md` keeps `WEB` for what spans every page; the others are new):
+
+| spec | id | WEB ids moved | live |
+|---|---|---|---|
+| `web-ui.md`: server and layout (stays) | WEB | 1, 2, 3, 5, 8, 10–14, 24, 37, 44, 52, 62, 63, 67, 69, 77, 78, 84, 101, 102, 106, 107, 108, 124, 125, 127 | 29 |
+| `web-home.md`: home page and maps | WHM | 4, 9, 64–66, 70–76, 116, 117 | 14 |
+| `web-items.md`: domain, feature, use case pages (reviews and edits shown, narrative, preview) | WIT | 6, 7, 15–23, 25, 68, 79, 80, 82, 87, 89–92, 100, 118–120, 122, 123 | 27 |
+| `web-code.md`: code pages, files page, collected docs | WCD | 26–36, 38, 47–51, 61, 126 | 19 |
+| `web-search.md`: search box, search page, glossary | WSR | 39–43, 45, 46, 109–112 | 11 |
+| `web-rules.md`: rules page | WRL | 53–56 | 4 |
+
+## Plan
+1. [x] Move the item pages to `specs/web-items.md` (WIT): requirements numbered in their new order under Behaviour
+   then Contract, their scenarios and non-goals with them, WEB stubs `withdrawn: moved to WIT-n`, the `// spec:` of the
+   tests and the WEB ids of other specs, comments and docs retargeted, 1–3 happy paths cited by the tests that drive
+   them; verified by `cardinal run project-check` (check-specs: WIT accepted, no unknown id); makes true the split of
+   the item pages. (autonomous)
+2. [ ] Same move for the home page and maps (`specs/web-home.md`, WHM); verified by `cardinal run project-check`.
+3. [ ] Same move for the code, files and collected docs pages (`specs/web-code.md`, WCD); verified by
+   `cardinal run project-check`.
+4. [ ] Same move for the search and the glossary (`specs/web-search.md`, WSR) and the rules page
+   (`specs/web-rules.md`, WRL); verified by `cardinal run project-check`.
+5. [ ] Sort what stays in `specs/web-ui.md` into Behaviour and Contract (ids unchanged), its Intent to the server and
+   layout, 1–3 happy paths cited by their tests; verified by `cardinal run project-check` (no warning left on
+   `web-ui.md`: bounds, behaviour, happy path).
+
+## Decisions
+- Mode: autonomous
+- Base commit: 2e4a4b3c09602dedefd10998178c79e794b0d13e
+- Cut: the one of the table (1a).
+- The `WEB-n` other specs, code comments and `docs/` cite are retargeted to the new ids (2a).
+
+## Deliverable 1: item pages (`specs/web-items.md`, WIT)
+
+- done: 27 requirements of the pages of a domain, a feature and a use case moved to `specs/web-items.md` (WIT-1 to
+  WIT-8 Behaviour, WIT-9 to WIT-27 Contract) with their 24 scenarios and 3 non-goals, the WEB ids left
+  `withdrawn: moved to WIT-n`; the `// spec:` of the tests and the ids other specs, comments and docs cite retargeted;
+  happy paths WIT-H1 (a new walk test, `tests/item_walk.rs`) and WIT-H2 (`tests/edit_pages.rs`); the docs that name
+  the web spec point to the `specs/web-*.md`.
+
+| check | result |
+|---|---|
+| tests | pass (`cardinal run project-check`) |
+| lint | pass |
+| specs | pass, `web-items.md` accepted, every requirement and happy path traced |
+| docs | `docs/dev/web-ui.md`, `docs/crates/render-mcp-cli.md`, `docs/ARCHITECTURE.md` |
+| size | 683 changed lines; no file over 800 lines (the walk test in a file of its own, `item_pages.rs` at 947) |
+
+- red: WIT-H1, WIT-H2: none, both trace behaviour the pages already have (a move, no change of behaviour).
+- Code review: no findings.
+- not verified: none.
+- decisions needed: none.

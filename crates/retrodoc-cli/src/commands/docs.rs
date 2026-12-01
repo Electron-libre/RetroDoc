@@ -139,7 +139,7 @@ pub fn without_generated(
 
 /// The doc sections behind the items of the last run, from the reconciliation `generated` made
 /// when it was loaded (no LLM call); none before a first `generate` or with no collected doc, the
-/// docs dir set all the same (the web resolves the links of a narrative from it, WEB-123).
+/// docs dir set all the same (the web resolves the links of a narrative from it, WIT-27).
 pub fn item_doc_links(
     generated: Option<&retrodoc_docs::GeneratedDocs>,
     config: &Config,
@@ -392,7 +392,7 @@ mod tests {
         );
     }
 
-    // spec: WEB-123 (internal: a run with no reconciliation needs an LLM run through the binary)
+    // spec: WIT-27 (internal: a run with no reconciliation needs an LLM run through the binary)
     #[test]
     fn the_docs_dir_is_set_with_no_reconciliation() {
         let mut config = Config::default();

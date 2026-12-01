@@ -1,6 +1,6 @@
 //! The mark of a human edit on the page of its section (`specs/section-edit.md` SED-38): the line
 //! under the heading that says which fields a person rewrote, who and when, in the words of the web
-//! page (WEB-91). The render never sees the edits themselves, only these marks: the caller lays the
+//! page (WIT-7). The render never sees the edits themselves, only these marks: the caller lays the
 //! edited text over the sections before.
 
 use std::collections::BTreeMap;
