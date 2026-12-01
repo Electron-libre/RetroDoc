@@ -94,7 +94,7 @@ figures of `token_cap` and `default_model_for_the_beta`, which update the README
   title prefix (`[bug]`, `[docs wrong]`, `[docs useless]`) so the kinds stay apart without labels.
 - red: none (docs and configuration).
 - Code review high: 6 findings: 4 fixed in the README and the forms; the remote images of `retrodoc ui` filed as
-  `issues/remote_images_in_the_web_ui.md` (medium, milestone "A public beta"), the README stating them meanwhile;
+  `issues/done/remote_images_in_the_web_ui.md` (medium, milestone "A public beta"), the README stating them meanwhile;
   the discussions and the labels `docs-wrong` and `docs-useless` are repository settings the user makes at the push
   (decision 1 a): `gh repo edit --enable-discussions`, `gh label create docs-wrong`, `gh label create docs-useless`.
 - Code review: no findings
