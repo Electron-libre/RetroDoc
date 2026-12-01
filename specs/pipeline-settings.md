@@ -63,7 +63,8 @@ and a setting kept as an option must do what its key says.
 
 - **SET-14** (deterministic) A `[llm.passes.<name>]` with no `api_key_env` must read the key from the
   `api_key_env` of `[llm]` while it calls the endpoint of `[llm]` (same `provider`, or the `base_url` of `[llm]`
-  kept), and from the key variable of its provider (table of SET-12) when it calls another provider's own endpoint.
+  kept) or a `base_url` of its own with the same `provider`, and from the key variable of its provider (table of
+  SET-12) when it calls another provider's own endpoint or a `base_url` of its own with another `provider`.
 
 ## Scenarios
 
@@ -113,6 +114,9 @@ and a setting kept as an option must do what its key says.
 - (SET-14) Given `[llm]` on a local `base_url` with `api_key_env = "LOCAL_KEY"`, when a pass sets `base_url = ""`,
   then it reads the key variable of its provider; when a pass sets only another `provider`, it stays on the local
   server (SET-12) and reads `LOCAL_KEY`.
+- (SET-14) Given `[llm]` with `provider = "deepseek"` and `api_key_env = "MY_DS_KEY"`, when a pass sets
+  `provider = "openrouter"` and the OpenRouter URL as its `base_url`, then it reads `OPENROUTER_API_KEY`: the
+  DeepSeek key never goes to OpenRouter.
 - (SET-12) Given a `retrodoc.toml` that `init` wrote before this change, with `model = "anthropic/claude-sonnet-4.5"`
   in it, when it is read, then that model stays: the change only reaches new configs and configs with no `model`.
 

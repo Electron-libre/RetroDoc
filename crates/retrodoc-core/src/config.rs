@@ -365,8 +365,10 @@ impl LlmConfig {
     /// The settings of the pass `name`: `[llm]` with the keys of
     /// `[llm.passes.<name>]` on top. A pass that names no `api_key_env`
     /// keeps the key variable of `[llm]` while it calls the endpoint of
-    /// `[llm]`, and uses the variable of its provider once it calls another
-    /// provider's own endpoint. The result has no `passes` of its own.
+    /// `[llm]` or a server of its own for the same provider, and uses the
+    /// variable of its provider once it calls another provider's own endpoint
+    /// or a server of its own for another provider. The result has no
+    /// `passes` of its own.
     #[must_use]
     pub fn for_pass(&self, name: &str) -> LlmConfig {
         let mut config = LlmConfig {
@@ -396,12 +398,14 @@ impl LlmConfig {
             None => {}
         }
         // The key variable of `[llm]` goes with its endpoint: a pass that
-        // leaves it for a provider's own endpoint reads that provider's.
+        // leaves it for a provider's own endpoint, or for another provider's
+        // server, reads the variable of its provider.
         let own_endpoint_left =
             config.base_url.is_none() && (self.base_url.is_some() || other_provider.is_some());
+        let other_provider_server = other_provider.is_some() && config.base_url != self.base_url;
         if let Some(value) = &pass.api_key_env {
             config.api_key_env.clone_from(value);
-        } else if own_endpoint_left {
+        } else if own_endpoint_left || other_provider_server {
             config.api_key_env = Self::default_api_key_env();
         }
         let other_provider = other_provider.filter(|_| config.base_url.is_none());
@@ -967,13 +971,18 @@ mod tests {
             "[llm]\nprovider = \"deepseek\"\napi_key_env = \"MY_DS_KEY\"\n\
              [llm.passes.roles]\nprovider = \"deepseek\"\n\
              [llm.passes.domains]\nprovider = \"openrouter\"\n\
-             [llm.passes.brief]\ntimeout_secs = 60\n",
+             [llm.passes.brief]\ntimeout_secs = 60\n\
+             [llm.passes.contexts]\nprovider = \"openrouter\"\n\
+             base_url = \"https://openrouter.ai/api/v1/chat/completions\"\n\
+             [llm.passes.actors]\nbase_url = \"http://localhost:8080/v1\"\n",
         )
         .unwrap()
         .llm;
         assert_eq!(llm.for_pass("roles").api_key_env, "MY_DS_KEY");
         assert_eq!(llm.for_pass("brief").api_key_env, "MY_DS_KEY");
         assert_eq!(llm.for_pass("domains").api_key_env, "OPENROUTER_API_KEY");
+        assert_eq!(llm.for_pass("contexts").api_key_env, "OPENROUTER_API_KEY");
+        assert_eq!(llm.for_pass("actors").api_key_env, "MY_DS_KEY");
 
         let local = toml::from_str::<Config>(
             "[llm]\nprovider = \"openrouter\"\nbase_url = \"http://localhost:11435/v1\"\n\
