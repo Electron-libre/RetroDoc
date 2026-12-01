@@ -69,4 +69,4 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [pass_keeps_the_key_variable_of_its_provider](issues/done/pass_keeps_the_key_variable_of_its_provider.md)
   - [deepseek_flash_before_the_alias_goes](issues/done/deepseek_flash_before_the_alias_goes.md)
   - [readers_name_features_no_domain_publishes](issues/readers_name_features_no_domain_publishes.md)
-  - [split_the_web_ui_spec](issues/split_the_web_ui_spec.md)
+  - [split_the_web_ui_spec](issues/done/split_the_web_ui_spec.md)

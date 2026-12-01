@@ -55,7 +55,7 @@ Markdown; its code stays on the debt page as code no domain holds. Out of scope:
 - Base commit: f4f731ef8dc68258ebcaed6886f93157f1a64fc1
 - Rule: the bucket is left out of the web interface too (1 a).
 - The split of `specs/web-ui.md` (over its bounds, no Behaviour section) goes to an issue of its own (2 a):
-  `issues/split_the_web_ui_spec.md`.
+  `issues/done/split_the_web_ui_spec.md`.
 
 ## Summary of deliverable 1
 - done: `GeneratedDocs::load_with_edits` drops the features of `uncategorized`, their use cases and rules; the
