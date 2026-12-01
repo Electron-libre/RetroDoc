@@ -31,6 +31,8 @@ A public beta
 
 # Tracking
 
+Done: all three deliverables committed; the `high` review findings fixed in deliverable 3.
+
 Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-01
 
 ## Understanding
@@ -45,6 +47,10 @@ Out of scope: the links a reader clicks; the split of `specs/web-ui.md` (`issues
 2. [x] Content-Security-Policy: a layer of the router sets the header on every response, the README says so; verified
    by a test of `tests/content_policy.rs` (a page, an asset, a 404, a refused request) and a headless Chrome check
    that the diagrams and `htmx` still work with no CSP violation in the console; makes true WEB-127, spec `accepted`. (autonomous)
+3. [x] Fixes of the `high` review: the `hx-on` handlers of the ask page moved to `assets/ask.js` (the policy blocks
+   `new Function`), no link nested in a remote image, a blank alt text shown as the URL, a `\` of a remote URL led
+   as `/`, exact statuses in `tests/content_policy.rs`; verified by `doc_pages`, `content_policy` and a CDP drive of
+   the ask page in headless Chrome. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -72,3 +78,27 @@ red: WEB-127: `assertion left == right failed: a page, left: None`
 not verified: the stream of an ask question in a browser (it needs an LLM; `connect-src` falls back to `'self'`, the
 same origin); the diagram of a use case page, folded in a closed `<details>`, drawn only on open (same `mermaid` as the maps)
 decisions needed: none
+
+## Deliverable 3: fixes of the `high` review
+done: the 5 findings of the `high` review of `d017cc5a..2e5c29d3` fixed: the three `hx-on` handlers of the ask page
+(`ask.html`, `running.html`) are listeners of `assets/ask.js` (the policy blocked their `new Function`), the running
+exchange names its fallback in `data-fallback`; `OpenLinks` drops a link inside a remote image shown as a link, counts
+only visible text as alt text, and leads a `\` of a remote URL as `/` (`remote_href`); `tests/content_policy.rs`
+asserts each status and that no template holds `hx-on`.
+
+| check | result |
+|---|---|
+| tests | pass (`doc_pages`, `content_policy`, `ask_page`) |
+| lint | pass |
+| specs | WEB-127 scenario on `hx-on` added, traced |
+| docs | `docs/crates/render-mcp-cli.md` (the ask handlers) |
+| browser | CDP drive of `/ask` in headless Chrome, a local LLM that refuses (no request out): form reset, button disabled while running then enabled, the error exchange replaced the running one, the `htmx:sseError` fallback replaced its exchange, no console message |
+| code review | `low`: no findings |
+
+Code review: no findings
+
+red: WEB-126, WEB-127: `<a href="//cdn.example/b.png">slash</a> missing`; `no_template_holds_a_handler_the_policy_blocks` failed on `templates/ask.html`
+
+not verified: a real stream failure (the fallback was fired by `htmx.trigger`); an answer of a real LLM
+decisions needed: none
+- A blank alt text made of a space keeps the space before the URL (`<a> https://…</a>`): shown the same.

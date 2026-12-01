@@ -469,8 +469,7 @@ async fn a_question_is_answered_at_once_with_its_running_exchange() {
         "hx-ext=\"sse\"",
         "sse-connect=\"/ask/questions/1/events\"",
         "sse-close=\"answer\"",
-        "hx-on::sse-error=\"event.detail.source.close(); this.removeAttribute('sse-connect'); \
-         htmx.ajax('GET', '/ask/questions/1', {target: this, swap: 'outerHTML'})\"",
+        "data-fallback=\"/ask/questions/1\"",
         "<ol class=\"steps\" sse-swap=\"step\" hx-swap=\"beforeend\"></ol>",
         "sse-swap=\"answer\" hx-target=\"closest article\" hx-swap=\"outerHTML\"",
     ] {
@@ -484,13 +483,6 @@ async fn a_question_is_answered_at_once_with_its_running_exchange() {
     );
     let form = &page[page.find("<form class=\"ask\"").expect(&page)..];
     assert!(form.contains("<button type=\"submit\" disabled>"), "{form}");
-    assert!(
-        page.contains(
-            "hx-on::after-settle=\"document.querySelector('form.ask button').disabled = \
-             this.querySelector('.running') !== null\""
-        ),
-        "{page}"
-    );
 }
 
 /// The events of a stream: their name and data, in order.

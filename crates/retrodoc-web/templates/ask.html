@@ -5,7 +5,7 @@
 <h1>{{ t.ask.link }}</h1>
 <p class="muted">{{ t.ask.intro }}</p>
 {% if let Some(settled) = settling %}<p class="settling">{{ t.settle.settling }} <a href="{{ settled.href }}">{{ settled.name }}</a></p>
-{% endif %}<div id="exchanges" hx-on::after-settle="document.querySelector('form.ask button').disabled = this.querySelector('.running') !== null">
+{% endif %}<div id="exchanges">
 {% for exchange in exchanges %}{% include "exchange.html" %}
 {% endfor %}
 {% if let Some(running) = running %}{% include "running.html" %}{% endif %}
@@ -13,7 +13,7 @@
 {% if !suggestions.is_empty() %}<ul class="suggestions" aria-label="{{ t.ask.suggested }}" hidden>
 {% for suggestion in suggestions %}  <li><button type="button" class="secondary suggestion" data-question="{{ suggestion }}">{{ suggestion }}</button></li>
 {% endfor %}</ul>
-{% endif %}<form class="ask" method="post" action="/ask" hx-post="/ask" hx-target="#exchanges" hx-swap="beforeend" hx-indicator="find .indicator" hx-disabled-elt="find button" hx-on::after-request="if (event.detail.successful) this.reset()">
+{% endif %}<form class="ask" method="post" action="/ask" hx-post="/ask" hx-target="#exchanges" hx-swap="beforeend" hx-indicator="find .indicator" hx-disabled-elt="find button">
   <label class="field"><span class="field-label">{{ t.ask.question }}</span> <textarea name="question" rows="1" enterkeyhint="send" required></textarea></label>
   <p class="form-error" id="ask-error" role="alert"></p>
   <div class="actions"><button type="submit"{% if running.is_some() %} disabled{% endif %}>{{ t.ask.send }}</button> <span class="indicator" role="status">{{ t.sending }}</span> <span class="keys muted">{{ t.ask.keys }}</span></div>

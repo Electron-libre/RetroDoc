@@ -152,8 +152,12 @@ fn render(markdown: &str, flavour: Flavour) -> (String, Option<String>) {
     let mut title = None;
     let mut open = OpenLinks::default();
     for (event, range) in Parser::new_ext(markdown, options).into_offset_iter() {
-        if !matches!(event, Event::End(TagEnd::Image)) {
-            open.text_seen();
+        if let Event::Text(text) | Event::Code(text) | Event::Html(text) | Event::InlineHtml(text) =
+            &event
+        {
+            if !text.trim().is_empty() {
+                open.text_seen();
+            }
         }
         let event = match event {
             Event::Start(Tag::Heading {
@@ -226,11 +230,22 @@ enum ImageEnd<'a> {
 }
 
 impl<'a> OpenLinks<'a> {
-    /// Some text of the innermost image: its alt text is not blank.
+    /// Some text shown: the alt text of each open remote image is not blank.
     fn text_seen(&mut self) {
-        if let Some(ImageEnd::Remote { blank, .. }) = self.images.last_mut() {
-            *blank = false;
+        for end in &mut self.images {
+            if let ImageEnd::Remote { blank, .. } = end {
+                *blank = false;
+            }
         }
+    }
+
+    /// Whether a link is open around this point: a kept link, or a remote image shown as one.
+    fn in_link(&self) -> bool {
+        self.links.contains(&true)
+            || self
+                .images
+                .iter()
+                .any(|end| matches!(end, ImageEnd::Remote { in_link: false, .. }))
     }
 
     /// The start of a link or an image as it is shown, `None` when it is shown as its text alone.
@@ -242,7 +257,16 @@ impl<'a> OpenLinks<'a> {
                 title,
                 id,
             } => {
-                let dest_url = led(&dest_url, link_type, flavour);
+                // A link inside a remote image shown as a link would nest one link in another.
+                let dest_url = if self
+                    .images
+                    .iter()
+                    .any(|end| matches!(end, ImageEnd::Remote { in_link: false, .. }))
+                {
+                    None
+                } else {
+                    led(&dest_url, link_type, flavour)
+                };
                 self.links.push(dest_url.is_some());
                 Some(Tag::Link {
                     link_type,
@@ -257,11 +281,8 @@ impl<'a> OpenLinks<'a> {
                 title,
                 id,
             } if remote(&dest_url) => {
-                let in_link = self.links.contains(&true)
-                    || self
-                        .images
-                        .iter()
-                        .any(|end| matches!(end, ImageEnd::Remote { in_link: false, .. }));
+                let in_link = self.in_link();
+                let dest_url = remote_href(dest_url);
                 self.images.push(ImageEnd::Remote {
                     url: dest_url.clone(),
                     in_link,
@@ -403,6 +424,20 @@ fn remote(url: &str) -> bool {
         .filter(|c| matches!(c, '/' | '\\'))
         .count()
         == 2
+}
+
+/// The link a remote image leads to: its URL, a `\\` of the two that open a URL of the scheme of the
+/// page written `/`, as a browser reads it (the writer of the HTML would escape it to a local path).
+fn remote_href(url: CowStr<'_>) -> CowStr<'_> {
+    if scheme(&url).is_some() || !url.contains('\\') {
+        return url;
+    }
+    let start = url.trim_start_matches(|c: char| c.is_ascii_whitespace() || c.is_control());
+    let rest = start
+        .strip_prefix(['/', '\\'])
+        .and_then(|rest| rest.strip_prefix(['/', '\\']))
+        .unwrap_or(start);
+    CowStr::from(format!("//{rest}"))
 }
 
 /// A relative URL, or one of the schemes `http`, `https` and `mailto`. The

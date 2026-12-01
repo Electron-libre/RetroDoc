@@ -37,6 +37,8 @@ const BADGES: &str = "\
 ![cdn](//cdn.example/a.png) ![slash](/\\cdn.example/b.png) ![tab](\t//cdn.example/c.png)
 
 ![diagram](img/flow.png) ![root](/img/root.png)
+
+![see [the docs](/u)](https://ci.example/nested.svg) ![ ](https://ci.example/space.svg)
 ";
 
 fn collected() -> Vec<ExistingDoc> {
@@ -189,7 +191,9 @@ async fn a_remote_image_is_shown_as_a_link_with_its_alt_text() {
         "<a href=\"HTTP://ci.example/blank.svg\">HTTP://ci.example/blank.svg</a>",
         "<a href=\"https://cov.example/job\">coverage</a>",
         "<a href=\"//cdn.example/a.png\">cdn</a>",
-        "<a href=\"/%5Ccdn.example/b.png\">slash</a>",
+        "<a href=\"//cdn.example/b.png\">slash</a>",
+        "<a href=\"https://ci.example/nested.svg\">see the docs</a>",
+        "<a href=\"https://ci.example/space.svg\"> https://ci.example/space.svg</a>",
         "<a href=\"//cdn.example/c.png\">tab</a>",
         "<img src=\"img/flow.png\" alt=\"diagram\" />",
         "<img src=\"/img/root.png\" alt=\"root\" />",

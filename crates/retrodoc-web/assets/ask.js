@@ -5,6 +5,10 @@
 // button to start over shows once the conversation holds an exchange (WAK-46); a suggested question
 // fills the field without sending it (WAK-44): they show only with this script, and go once a
 // question is sent. On a touch device Enter breaks the line: its keyboard has no Shift+Enter.
+// The form resets once its question is sent, its button stays disabled while a question runs,
+// and a stream that fails is closed and its exchange asked once from its `data-fallback`: here,
+// not in `hx-on` attributes, which `htmx` compiles with `new Function` and the
+// Content-Security-Policy of the pages blocks (WEB-127).
 (function () {
   "use strict";
 
@@ -68,8 +72,20 @@
   });
 
   // The form resets once its question is sent: the field shrinks back.
-  document.addEventListener("htmx:afterRequest", function () {
+  document.addEventListener("htmx:afterRequest", function (event) {
+    if (event.detail.successful && event.target.matches("form.ask")) {
+      event.target.reset();
+    }
     grow(field());
+  });
+
+  // A stream that fails is closed at its first error, so the extension does not connect it again,
+  // and the exchange is asked once.
+  document.addEventListener("htmx:sseError", function (event) {
+    const running = event.target;
+    event.detail.source.close();
+    running.removeAttribute("sse-connect");
+    htmx.ajax("GET", running.getAttribute("data-fallback"), { target: running, swap: "outerHTML" });
   });
 
   let waiting = false;
@@ -78,6 +94,10 @@
     const exchanges = document.getElementById("exchanges");
     if (!exchanges) {
       return;
+    }
+    const button = document.querySelector("form.ask button");
+    if (button) {
+      button.disabled = exchanges.querySelector(".running") !== null;
     }
     const reset = document.querySelector("form.ask-reset");
     if (exchanges.querySelector("article.exchange")) {

@@ -185,10 +185,12 @@ web interface, the MCP server and the CLI read is in `retrodoc-docs`: `docs/crat
   running exchange follows it with the SSE extension of `htmx` (`assets/htmx-ext-sse.min.js`):
   `/ask/questions/{n}/events` replays the steps from the first (`step.html`), then the exchange (`exchange.html`, its
   steps under a `<details>`), then ends, a comment every 15 s keeping it alive, and `/ask/questions/{n}` waits for
-  the end and gives the exchange, the fallback of a stream that fails (`hx-on::sse-error` closes the stream at its
-  first error, so the extension does not connect it again, and asks once); both answer 404 for a question not of the session of the
-  cookie. The button of the form stays disabled while a running exchange is on the page (`hx-on::after-settle` of
-  `#exchanges`). The settling of a section (`ask/settle.rs`, `specs/section-settle.md`, ADR 0057) shares the
+  the end and gives the exchange, the fallback of a stream that fails (`assets/ask.js`, on `htmx:sseError`, closes the
+  stream at its first error, so the extension does not connect it again, and asks once the `data-fallback` of the
+  running exchange); both answer 404 for a question not of the session of the
+  cookie. The button of the form stays disabled while a running exchange is on the page, and the form resets once
+  its question is sent (`assets/ask.js`, on `htmx:afterSettle` and `htmx:afterRequest`: no `hx-on` attribute, which
+  `htmx` compiles with `new Function` and the policy of WEB-127 blocks). The settling of a section (`ask/settle.rs`, `specs/section-settle.md`, ADR 0057) shares the
   sessions with the pages through `ask::Probe`, the second field of `LiveSite`, empty without `--ask`: the review
   of a section page (and the form a refused save answers) gets the button of `Probe::settle_button`, a `form.settle`
   under the form of the section that asks a confirmation when the session holds an exchange or a running question;
