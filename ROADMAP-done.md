@@ -414,3 +414,22 @@ The released milestones, moved out of the roadmap by `release`, oldest first.
   - [readers_name_features_no_domain_publishes](issues/done/readers_name_features_no_domain_publishes.md)
   - [pending_context_keeps_its_domain](issues/done/pending_context_keeps_its_domain.md)
   - [split_the_web_ui_spec](issues/done/split_the_web_ui_spec.md)
+
+## A web interface that reads first and reviews fast
+
+- Goal: the pages of a section show its content before its review form, the debt is reviewed from its own page one
+  item after the other, the long lists (debt, rules) scan at a glance, and the controls meet the contrast of WCAG 2.1
+  AA.
+- Why: a design review of the shots of every page (2026-12-08, 97bd7d0a, a linkding run) found the review form above
+  the content of every section page, a round trip per debt item to review it, rules several screens long, and the
+  edges of the fields at a contrast of 1.35:1.
+- State: done
+- Released: v0.16.0
+- Issues:
+  - [web_ui_review_panel_beside_the_content](issues/done/web_ui_review_panel_beside_the_content.md)
+  - [web_debt_rows_one_layout](issues/done/web_debt_rows_one_layout.md)
+  - [web_debt_triage_in_place](issues/done/web_debt_triage_in_place.md)
+  - [web_ui_compact_business_rules](issues/done/web_ui_compact_business_rules.md)
+  - [web_ui_contrast_of_the_controls](issues/done/web_ui_contrast_of_the_controls.md)
+  - [web_ui_show_only_the_exceptions](issues/done/web_ui_show_only_the_exceptions.md)
+  - [web_ui_navigation_and_mobile_tree](issues/done/web_ui_navigation_and_mobile_tree.md)

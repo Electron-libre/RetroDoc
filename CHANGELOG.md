@@ -4,6 +4,30 @@ The notable changes of each version, newest first ([Keep a Changelog](https://ke
 [Semantic Versioning](https://semver.org/)). Each section is written by `cardinal run release <version>` from the commits,
 then reread before the release is committed.
 
+## [0.16.0] - 2026-12-08
+
+### Milestones
+
+- A web interface that reads first and reviews fast
+
+### Added
+
+- show the review form of a section in a panel after its content
+- give every row of the debt list one layout
+- offer only the kinds of the run in the debt filter
+- review the debt in place, item after item
+- show the rules of a section as rows grouped by kind
+- show the scores that need attention, on one legend
+- fold the header into menus and the tree on a narrow window
+
+### Fixed
+
+- keep the content readable beside the review panel
+- name the Open action of a debt row and hide its gauge
+- say a save on the debt page above its list
+- frame the fields at a 3:1 contrast and no text under 12 px
+- keep the grids wide and every confidence badge on its level
+
 ## [0.15.0] - 2026-12-01
 
 ### Milestones
