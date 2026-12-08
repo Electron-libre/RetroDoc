@@ -8,6 +8,7 @@
   {% call m::filter_fields(page.filters) %}{% endcall %}
   <span class="indicator" role="status">{{ t.loading }}</span>
 </form>
+{% call m::notice(saved, t.review.saved) %}{% endcall %}
 {% include "debt_list.html" %}
 {% if let Some((review, edit_form)) = panel %}{% include "section_form.html" %}{% endif %}
 {% endblock %}

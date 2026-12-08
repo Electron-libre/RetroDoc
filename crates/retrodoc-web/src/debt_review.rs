@@ -18,7 +18,7 @@ use crate::view::Site;
 pub fn debt_address(filter: &DebtFilter) -> String {
     let pairs: Vec<String> = [("kind", &filter.kind), ("domain", &filter.domain)]
         .into_iter()
-        .filter_map(|(name, value)| Some(format!("{name}={}", encoded(value.as_deref()?))))
+        .filter_map(|(name, value)| Some(format!("{name}={}", encoded(value.as_deref()?, b""))))
         .collect();
     if pairs.is_empty() {
         "/debt".to_string()
@@ -37,7 +37,10 @@ fn with(address: &str, parameter: &str) -> String {
 /// open (SFM-7, DRV-1), without its `#review`, which the link adds.
 #[must_use]
 pub fn review_href(filter: &DebtFilter, section_href: &str) -> String {
-    with(&debt_address(filter), &format!("review={section_href}"))
+    with(
+        &debt_address(filter),
+        &format!("review={}", encoded(section_href, b"/")),
+    )
 }
 
 /// Whether `back` names the debt page, with or without a query (DRV-4).
@@ -82,21 +85,20 @@ pub fn place_of(docs: &GeneratedDocs, href: &str) -> Option<Place> {
 }
 
 /// The review and the form of the section whose page is `href`, as its page shows them, to open
-/// on the debt page of `filter` (DRV-1): a save sends that page back; `saved` when the page says a
-/// save came back to it (SFM-8). `None` for a page of no section of the run.
+/// on the debt page of `filter` (DRV-1): a save sends that page back. `None` for a page of no
+/// section of the run.
 pub(crate) fn panel(
     site: &Site,
     probe: &Probe,
     headers: &HeaderMap,
     docs: &GeneratedDocs,
-    (filter, href, saved): (&DebtFilter, &str, bool),
+    (filter, href): (&DebtFilter, &str),
 ) -> Option<(ReviewView, EditFormView)> {
     let place = place_of(docs, href)?;
     let subject = (place.name_in(docs)?, place.href());
     let loaded = review::load(docs);
     let review = ReviewView::of(docs, &loaded, &place);
     let review = ReviewView {
-        saved: saved && review.error.is_none(),
         back: Some(debt_address(filter)),
         subject: Some(subject),
         ..review
@@ -139,18 +141,21 @@ pub fn next_after(before: &[String], after: &[String], saved: &str) -> Option<St
 pub fn after_save(filter: &DebtFilter, next: Option<&str>) -> String {
     let saved = with(&debt_address(filter), "saved=1");
     match next {
-        Some(next) => format!("{}#review", with(&saved, &format!("review={next}"))),
+        Some(next) => format!(
+            "{}#review",
+            with(&saved, &format!("review={}", encoded(next, b"/")))
+        ),
         None => saved,
     }
 }
 
-/// `value` as a value of a query: its letters, digits and `-_.~` kept, every other byte
-/// percent-encoded.
-fn encoded(value: &str) -> String {
+/// `value` as a value of a query: its letters, digits, `-_.~` and the bytes of `kept` as they
+/// are, every other byte percent-encoded.
+fn encoded(value: &str, kept: &[u8]) -> String {
     value
         .bytes()
         .map(|byte| {
-            if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) || kept.contains(&byte) {
                 char::from(byte).to_string()
             } else {
                 format!("%{byte:02X}")
@@ -189,6 +194,10 @@ mod tests {
         };
         assert_eq!(debt_address(&filter), "/debt?kind=stale&domain=a%26b%20c");
         assert_eq!(debt_address(&DebtFilter::default()), "/debt");
+        assert_eq!(
+            review_href(&DebtFilter::default(), "/domains/a&b/c#d"),
+            "/debt?review=/domains/a%26b/c%23d"
+        );
         assert_eq!(
             filter_of(&debt_address(&filter)).domain.as_deref(),
             Some("a&b c")

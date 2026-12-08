@@ -178,6 +178,9 @@ struct DebtTemplate<'a> {
     page: DebtPage,
     /// The review and the form of the section the query names, opened beside the list (DRV-1).
     panel: Option<(ReviewView, EditFormView)>,
+    /// Whether a save came back to the page, said above its list rather than in the form of the
+    /// next item (DRV-2).
+    saved: bool,
 }
 
 /// The list alone, swapped under the form by `htmx`.
@@ -563,9 +566,9 @@ pub async fn debt(
     // The stale items read the cited files.
     let built = blocking(&site, move |site| {
         site.docs().map(|docs| {
-            let panel = review.as_deref().and_then(|href| {
-                debt_review::panel(site, &probe, &asking, docs, (&filter, href, saved))
-            });
+            let panel = review
+                .as_deref()
+                .and_then(|href| debt_review::panel(site, &probe, &asking, docs, (&filter, href)));
             (debt_page(docs, &filter, site.texts()), panel)
         })
     })
@@ -585,6 +588,7 @@ pub async fn debt(
                 shell,
                 page,
                 panel,
+                saved,
             },
         ),
         Err(err) => read_failed(&err),

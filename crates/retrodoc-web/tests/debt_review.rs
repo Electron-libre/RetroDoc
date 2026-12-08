@@ -143,7 +143,14 @@ async fn a_save_on_the_debt_page_opens_the_next_item_until_none_is_left() {
         redirect,
         format!("/debt?domain=billing&saved=1&review={card}#review")
     );
-    let page = debt(root, "/debt?domain=billing").await;
+    let page = debt(root, &format!("/debt?domain=billing&saved=1&review={card}")).await;
+    let notice = "<p class=\"notice\" role=\"status\">Saved.</p>";
+    let list = page.find("id=\"debt-list\"").unwrap();
+    assert!(page[..list].contains(notice), "said above the list: {page}");
+    assert!(
+        !page[list..].contains(notice),
+        "not in the next form: {page}"
+    );
     assert!(page.contains("1 of 3 settled"), "{page}");
     assert_eq!(reviewed(&page), [card.clone(), refund.clone()]);
 

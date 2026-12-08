@@ -82,3 +82,13 @@ settled" above the list; the panel names its section.
 
 red: DRV-1, DRV-2, DRV-3, DRV-4: the rows linked `<section>#review` and the save answered `<section>?saved=1#review`.
 not verified: the GIFs and stills of `docs/review-walkthrough.md` (a paid settle run).
+
+## Review of the whole issue (high, `b2d1df92..HEAD`)
+Code review: 3 findings.
+- fixed: the "Saved." notice showed in the form of the next item, and nowhere after the last one; now above the list
+  (DRV-2 amended, tested).
+- fixed: the `review=` path is percent-encoded but for `/`.
+- not fixed: "n of m settled" counts fixed sections with the items left, as DRV-3 states; the kinds no review
+  settles (set apart, undocumented, stale) keep it under m. Not filed: no real case shows it misleads.
+
+Issue done: both deliverables and the review fixes committed.

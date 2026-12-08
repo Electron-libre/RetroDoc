@@ -21,7 +21,8 @@ how much of it is settled.
   and the filters of the query kept by its links; a `review` naming no such page shows no form.
 - **DRV-2** (deterministic) A save of the form shown on the debt page must answer, once saved, as `specs/section-form.md` SFM-9 does but
   naming the debt page with the same filters, `saved=1` and `review=` the first item after the saved section in the
-  list as the filters keep it once saved that offers a form, the list read again, or no `review` when none is left.
+  list as the filters keep it once saved that offers a form, the list read again, or no `review` when none is left;
+  the debt page then says above its list that the save was done, not in the form of the next item.
 - **DRV-3** (deterministic) The debt page must say, above its list, how many of the items the filters keep are
   settled: the rows of its list of fixed sections (`specs/debt-fixed.md`) the filters keep, out of those plus the
   items listed.
