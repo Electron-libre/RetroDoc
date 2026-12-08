@@ -41,7 +41,10 @@ async fn a_row_shows_its_priority_as_a_gauge_its_parts_folded() {
         let priority = &row[start..start + at(&row[start..], "</details>")];
         let summary = &priority[..at(priority, "</summary>")];
         assert!(summary.contains("Priority "), "{priority}");
-        assert!(summary.contains("<meter min=\"0\" max=\""), "{priority}");
+        assert!(
+            summary.contains("<meter aria-hidden=\"true\" min=\"0\" max=\""),
+            "{priority}"
+        );
         assert!(!summary.contains("weight"), "{priority}");
         let parts = &priority[at(priority, "</summary>")..];
         assert!(parts.contains("weight "), "{priority}");
@@ -63,7 +66,7 @@ async fn an_item_with_a_page_and_no_form_offers_to_open_it() {
         .unwrap_or_else(|| panic!("no rule in {page}"));
     assert!(
         rule.contains(
-            "<a class=\"button secondary\" href=\"/domains/billing/pay-invoice#rule-pay-invoice-1\">Open</a>"
+            "<a class=\"button secondary\" href=\"/domains/billing/pay-invoice#rule-pay-invoice-1\" aria-label=\"Open Paid within 30 days\">Open</a>"
         ),
         "{rule}"
     );

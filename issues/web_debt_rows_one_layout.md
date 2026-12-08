@@ -53,6 +53,8 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
    DBT-27, DBT-40 (about 350 lines). (autonomous)
 2. [x] The kinds the run has: the kind filter built from the items of the run with their counts, plus the kind
    asked; verified by a debt page test; makes true DBT-10 (about 150 lines). (autonomous)
+3. [x] Fixes of the `high` review: the Open link named by its item, the meter hidden from screen readers;
+   verified by `tests/debt_rows.rs`. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -82,4 +84,8 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
   even with no item; `specs/debt-view.md` accepted.
 - checks: the DBT-10 test of `debt_page.rs` rewritten, all green; lint clean; docs updated.
 - red: DBT-10: the form offered "Low confidence" without its count, and the kinds the run lacks.
+- `high` review of the issue: the Open link named by its item (`aria-label`) and the meter hidden from screen
+  readers (the summary says its value), fixed in a last deliverable; the counts of the kinds stay those of the run
+  (DBT-10): the form is not swapped when the domain changes (`hx-target="#debt-list"`), so counts per domain would
+  go stale.
 
