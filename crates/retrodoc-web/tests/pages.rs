@@ -465,7 +465,10 @@ async fn the_header_groups_its_links_under_read_and_look_up_with_titles() {
             ("Audit", &["/debt"][..]),
         ] {
             let nav = between(header, &format!("aria-label=\"{group}\""), "</nav>");
-            assert!(nav.contains(&format!(">{group}<")), "{path}: {nav}");
+            assert!(
+                header.contains(&format!("<summary>{group}</summary>")),
+                "{path}: {header}"
+            );
             for href in hrefs {
                 let link = between(nav, &format!("href=\"{href}\""), "</a>");
                 assert!(link.contains(" title=\""), "{path}: {link}");
@@ -524,7 +527,7 @@ async fn the_scripts_stylesheet_and_images_come_from_the_interface_itself() {
                 .filter_map(move |attribute| attribute_value(tag, attribute))
         })
         .collect();
-    assert_eq!(loaded.len(), 7, "{loaded:?}");
+    assert_eq!(loaded.len(), 8, "{loaded:?}");
     for link in &loaded {
         assert!(link.starts_with("/assets/"), "{link} in {page}");
         let (status, body, content_type) = get(load(repo.path()), link).await;

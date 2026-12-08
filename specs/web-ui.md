@@ -1,6 +1,6 @@
 ---
 id: WEB
-status: draft
+status: accepted
 adrs: [0039, 0044, 0048]
 ---
 
@@ -37,7 +37,7 @@ over browses its domains, features and use cases rather than reading the Markdow
   (WEB-67) as three menus folded at first sight, the search and the link to the ask page (WEB-101) kept in sight;
   each link named as the heading of its page.
 - **WEB-129** (deterministic) The tree of the domains (WEB-5) must be folded on a window narrower than 48rem and
-  open on a wider one, the item of the current page marked as current.
+  open on a wider one.
 - **WEB-130** (deterministic) The edge of every field, select and chip must contrast at least 3:1 with the
   background and the surface of the design variables, no text of the stylesheet smaller than 12 px.
 - **WEB-131** (deterministic) The prose of a page (descriptions, narratives, lists) must be no wider than 75

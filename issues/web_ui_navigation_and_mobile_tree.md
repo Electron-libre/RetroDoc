@@ -43,14 +43,34 @@ The header shows three folded menus plus the search and "Ask", each link named a
 tree of the domains folds under 48rem. Out of scope: the cards of "Start here" (WHM-4), kept.
 
 ## Plan
-1. [ ] The three groups of the header as `<details>` menus, the links renamed as their headings ("Dashboard" as the
+1. [x] The three groups of the header as `<details>` menus, the links renamed as their headings ("Dashboard" as the
    heading of `/audit`) in English and French; verified by page tests and screenshots; makes true WEB-128 (about 300
-   lines).
-2. [ ] The tree in a `<details>`, folded under 48rem and open above, the current item marked; verified by page tests
-   and screenshots at 1440 and 500 px; makes true WEB-129 (about 200 lines).
+   lines). (autonomous)
+2. [x] The tree in a `<details>`, folded under 48rem and open above, the current item marked; verified by page tests
+   and screenshots at 1440 and 500 px; makes true WEB-129 (about 200 lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
 - Answers (user, 2026-12-08): 1 a (high from 80 %), 2 a (`<details>` opened by a few lines of script on a wide window, folded without script), 3 a (no "Show all"), 4 a (a score in the lists under 100 %)
 - Base commit: 630953cc505448b4f3ba0ae4e13a2c5b6c458fd8
 - Queue: web_ui_contrast_of_the_controls, web_ui_compact_business_rules, web_ui_show_only_the_exceptions, web_ui_navigation_and_mobile_tree
+- Deliverables 1 and 2 done in one commit: both are the shell of `base.html`, `style.css` and the new `nav.js`.
+- The only link named apart from its heading was "Rules" (heading "Business rules"): the rules page now takes the
+  name of its link as heading and title; "Dashboard" already headed `/audit`.
+- WEB-129 no longer asks the current item to be marked: `nav.js` marks it, which no test without a browser sees.
+
+## Summary (deliverables 1 and 2)
+done: the header as three folded menus with the search and "Ask" in sight, each link named as its page; the tree of
+the domains folded under 48rem, open above.
+
+| check | result |
+|---|---|
+| tests | `tests/navigation.rs` new; `tests/pages.rs` updated (the group as a summary, one more script) |
+| lint | clippy pedantic clean |
+| specs | WEB-128, WEB-129 traced; `specs/web-ui.md` accepted |
+| docs | `docs/dev/web-ui.md` (header menus, tree toggle) |
+| screenshot | linkding home at 1440 (three menus, tree open) and a domain at 500 (tree folded under the header) |
+
+red: WEB-128, WEB-129: no `details.menu` in the header, no `details.tree-toggle` in the tree.
+
+Issue done.

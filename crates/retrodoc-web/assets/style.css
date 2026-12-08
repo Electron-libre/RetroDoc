@@ -76,9 +76,20 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .brand .product .doc { color: var(--gold); }
 .brand .project { font-weight: 600; color: var(--text); padding-left: var(--space-2); border-left: 1px solid var(--border); }
 .brand:hover .project { color: var(--gold-light); }
-.top .links { display: flex; align-items: baseline; gap: 0.8rem; }
-.top .group { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.top .links + .links { padding-left: 1rem; border-left: 1px solid var(--border); }
+/* The groups of the header as menus folded at first sight (WEB-128). */
+.top details.menu { position: relative; }
+.top details.menu > summary { cursor: pointer; list-style: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.top details.menu > summary::-webkit-details-marker { display: none; }
+.top details.menu > summary::after { content: " ▾"; color: var(--text-muted); }
+.top details.menu[open] > summary { background: var(--surface-2); }
+.top details.menu .links { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: 20; display: flex; flex-direction: column; gap: var(--space-1); min-width: 11rem; padding: var(--space-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.5); }
+.top details.menu .links a { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.top details.menu .links a:hover { background: var(--surface-2); }
+/* The tree of the domains: its toggle shown only on a narrow window, where it folds (WEB-129). */
+.tree-toggle > summary { display: none; }
+/* Folded on a wide window only without the script: its summary then opens it. */
+.tree-toggle:not([open]) > summary { display: list-item; cursor: pointer; font-weight: 600; }
+.tree a[aria-current="page"] { color: var(--gold-light); }
 .purpose { font-size: 1.1rem; color: var(--text-muted); max-width: 48rem; }
 .main-action { margin: var(--space-3) 0 var(--space-5); }
 .layout { display: flex; flex: 1; }
@@ -91,7 +102,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   font-size: 0.9rem;
 }
 .tree ul { list-style: none; margin: 0; padding-left: 0.9rem; }
-.tree > ul { padding-left: 0; }
+.tree > ul, .tree-toggle > ul { padding-left: 0; }
 .tree summary { cursor: pointer; }
 main { flex: 1; padding: 1rem 2rem; min-width: 0; }
 .muted { color: var(--text-muted); }
@@ -489,13 +500,12 @@ form.ask .keys { font-size: 0.85em; margin-left: auto; }
 @media (max-width: 48rem) {
   .top { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
   .brand { margin-right: 0; }
-  .top .links { flex-wrap: wrap; }
-  .top .links + .links { padding-left: 0; border-left: none; }
   .top form.search { margin-left: 0; width: 100%; }
   .top form.search input { width: 100%; min-width: 0; }
   .search-panel { width: 100%; }
   .layout { flex-direction: column; }
   .tree { flex: none; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+  .tree-toggle > summary { display: list-item; cursor: pointer; font-weight: 600; }
   main { padding: var(--space-4); }
   .debt .why-line { margin-left: 0; }
 }

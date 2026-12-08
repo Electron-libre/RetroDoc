@@ -10,23 +10,24 @@
   <script src="/assets/htmx.min.js" defer></script>
   <script src="/assets/forms.js" defer></script>
   <script src="/assets/search.js" defer></script>
+  <script src="/assets/nav.js" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body>
   <header class="top">
     <a class="brand" href="/"><img src="/assets/retrodoc.svg" alt="" width="32" height="32"><span class="product">Retro<span class="doc">Doc</span></span><span class="project">{{ shell.name }}</span></a>
-    <nav class="links" aria-label="{{ t.read }}">
-      <span class="group">{{ t.read }}</span>
-      {% for page in shell.read %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}
-    </nav>
-    <nav class="links" aria-label="{{ t.look_up }}">
-      <span class="group">{{ t.look_up }}</span>
-      {% for page in shell.look_up %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}
-    </nav>
-    <nav class="links" aria-label="{{ t.audit }}">
-      <span class="group">{{ t.audit }}</span>
-      {% for page in shell.audit %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}
-    </nav>
+    <details class="menu" name="top-menu">
+      <summary>{{ t.read }}</summary>
+      <nav class="links" aria-label="{{ t.read }}">{% for page in shell.read %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}</nav>
+    </details>
+    <details class="menu" name="top-menu">
+      <summary>{{ t.look_up }}</summary>
+      <nav class="links" aria-label="{{ t.look_up }}">{% for page in shell.look_up %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}</nav>
+    </details>
+    <details class="menu" name="top-menu">
+      <summary>{{ t.audit }}</summary>
+      <nav class="links" aria-label="{{ t.audit }}">{% for page in shell.audit %}<a href="{{ page.href }}" title="{{ page.hint }}">{{ page.name }}</a>{% endfor %}</nav>
+    </details>
     {% if shell.ask %}<a class="ask-link" href="/ask" title="{{ t.ask.hint }}">{{ t.ask.link }}</a>{% endif %}
     <form class="search" role="search" action="/search" method="get">
       <input type="search" name="q" value="{% block query %}{% endblock %}" placeholder="{{ t.search_docs }}" aria-label="{{ t.search_docs }}" role="combobox" aria-autocomplete="list" aria-controls="search-panel" aria-expanded="false" autocomplete="off" hx-get="/search" hx-trigger="input changed delay:300ms, search" hx-sync="this:replace" hx-target="#search-panel" hx-indicator="next .indicator">
@@ -36,6 +37,8 @@
   </header>
   <div class="layout">
     <nav class="tree" aria-label="{{ t.tree_label }}">
+      <details class="tree-toggle">
+      <summary>{{ t.tree_label }}</summary>
       {% if shell.tree.is_empty() %}
       <p class="muted">{{ t.no_domain_yet }}</p>
       {% else %}
@@ -63,6 +66,7 @@
         {% endfor %}
       </ul>
       {% endif %}
+      </details>
     </nav>
     <main>
       <p class="page-error" id="page-error" role="alert" hidden></p>

@@ -21,6 +21,7 @@ const DIAGRAMS: &str = include_str!("../assets/diagrams.js");
 const FORMS: &str = include_str!("../assets/forms.js");
 /// The search box as a combobox over its hits panel: `/`, the arrows, Enter, Escape.
 const SEARCH: &str = include_str!("../assets/search.js");
+const NAV: &str = include_str!("../assets/nav.js");
 /// The composer of the ask page: the keys, the growth of the field, the focus after an answer.
 const ASK: &str = include_str!("../assets/ask.js");
 const STYLE: &str = include_str!("../assets/style.css");
@@ -62,6 +63,7 @@ pub async fn serve(Path(name): Path<String>, headers: HeaderMap) -> Response {
         "forms.js" => (JAVASCRIPT, FORMS),
         "ask.js" => (JAVASCRIPT, ASK),
         "search.js" => (JAVASCRIPT, SEARCH),
+        "nav.js" => (JAVASCRIPT, NAV),
         "style.css" => ("text/css; charset=utf-8", STYLE),
         "logo-mark.svg" => ("image/svg+xml", LOGO),
         "retrodoc.svg" => ("image/svg+xml", RETRODOC_ICON),

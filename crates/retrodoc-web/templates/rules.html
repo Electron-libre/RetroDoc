@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}{{ t.doc.business_rules }}{% endblock %}
+{% block title %}{{ t.page_name("/rules") }}{% endblock %}
 {% block content %}
-<h1>{{ t.doc.business_rules }}</h1>
+<h1>{{ t.page_name("/rules") }}</h1>
 <form class="filters" action="/rules" method="get" hx-get="/rules" hx-target="#rule-list" hx-swap="outerHTML" hx-trigger="change" hx-push-url="true" hx-indicator="find .indicator">
   {% call m::filter_fields(page.filters) %}{% endcall %}
   <span class="indicator" role="status">{{ t.loading }}</span>
