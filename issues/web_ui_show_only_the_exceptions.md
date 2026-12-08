@@ -31,3 +31,24 @@ A web interface that reads first and reviews fast
 
 # Resources
 * `crates/retrodoc-web/templates/feature.html`, `domain.html`, `macros.html`, `assets/style.css`.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-08
+
+## Understanding
+A score shows in the lists only when under 100 %, the badges take three levels with a legend, the prose
+is bounded to 75 characters. Out of scope: the scores of the pages of the items, kept in full.
+
+## Plan
+1. [ ] The lists of features and use cases show a score only under 100 %; verified by page tests; makes true WIT-29
+   (about 200 lines).
+2. [ ] Three levels of confidence with a legend; verified by page tests; makes true WIT-30 (about 250 lines).
+3. [ ] The prose bounded to 75ch; verified by a stylesheet test and screenshots; makes true WEB-131 (about 60
+   lines).
+
+## Decisions
+- Mode: autonomous
+- Answers (user, 2026-12-08): 1 a (high from 80 %), 2 a (`<details>` opened by a few lines of script on a wide window, folded without script), 3 a (no "Show all"), 4 a (a score in the lists under 100 %)
+- Base commit: 630953cc505448b4f3ba0ae4e13a2c5b6c458fd8
+- Queue: web_ui_contrast_of_the_controls, web_ui_compact_business_rules, web_ui_show_only_the_exceptions, web_ui_navigation_and_mobile_tree

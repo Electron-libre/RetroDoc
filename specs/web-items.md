@@ -1,6 +1,6 @@
 ---
 id: WIT
-status: accepted
+status: draft
 adrs: [0039]
 ---
 
@@ -43,6 +43,15 @@ page, each a link away from the items above and beside it.
 - **WIT-8** (deterministic) The page of a use case must show its narrative, and the narrative the last run
   generated for its edit (WIT-22), rendered from Markdown by the rules of a collected doc: its raw HTML shown as
   text (WCD-16), a link or an image whose URL has an unsafe scheme shown as its text alone (WCD-17).
+- **WIT-28** (deterministic) The business rules a page of a domain, a feature or a use case shows (WIT-1 to WIT-3)
+  must be grouped under one sub-heading per kind that has rules, in the order validation, permission, computation,
+  state transition, each with its count; each rule shown as one row of its confidence and its statement, its
+  feature or use case, entities and evidence folded under it.
+- **WIT-29** (deterministic) In the lists of features of a domain page and of use cases of a feature page, a
+  confidence must be shown, with its rationale, only when it is under 100 %; the page of the item keeps it in full.
+- **WIT-30** (deterministic) A confidence badge must show one of three levels, low (under
+  `LOW_CONFIDENCE_THRESHOLD`), medium (under 80 %) and high, each with
+  its own colour, every page that shows one holding a legend naming the three levels and their bounds.
 
 ### Contract
 
@@ -138,6 +147,12 @@ page, each a link away from the items above and beside it.
   (`<ada@example.org>`), then it stays a `mailto:` link.
 - (WIT-27) Given a run with no reconciliation of the collected docs, then the links still resolve from the docs dir
   of the config.
+
+- (WIT-28) Given a feature with rules of two kinds, then its page shows two sub-headings with their counts, and a
+  rule's evidence only once its row is unfolded.
+- (WIT-29) Given a feature whose use cases score 100 % but one at 88 %, then its list shows the score and reason of
+  that one only.
+- (WIT-30) Given a score exactly at a bound, then it takes the higher level.
 
 ## Non-goals
 

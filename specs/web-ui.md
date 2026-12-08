@@ -1,6 +1,6 @@
 ---
 id: WEB
-status: accepted
+status: draft
 adrs: [0039, 0044, 0048]
 ---
 
@@ -33,6 +33,15 @@ over browses its domains, features and use cases rather than reading the Markdow
   of every page (headings, labels, links, titles of the links, the placeholder of the search box, the messages of the
   empty and not-found pages, but not the credit line of WEB-69) must be the French one; with no language or any other
   language, the English one.
+- **WEB-128** (deterministic) The header of every page must show its links of "Read", "Look up" and "Audit"
+  (WEB-67) as three menus folded at first sight, the search and the link to the ask page (WEB-101) kept in sight;
+  each link named as the heading of its page.
+- **WEB-129** (deterministic) The tree of the domains (WEB-5) must be folded on a window narrower than 48rem and
+  open on a wider one, the item of the current page marked as current.
+- **WEB-130** (deterministic) The edge of every field, select and chip must contrast at least 3:1 with the
+  background and the surface of the design variables, no text of the stylesheet smaller than 12 px.
+- **WEB-131** (deterministic) The prose of a page (descriptions, narratives, lists) must be no wider than 75
+  characters; tables and diagrams keep the width of the content.
 - **WEB-101** (deterministic) The header of every page must link to the ask page, `/ask` (`specs/web-ask.md`), when
   `retrodoc ui` was started with `--ask`, and only then.
 - **WEB-124** (deterministic) Every page must show the RetroDoc logo then the name "RetroDoc" before the name of
@@ -227,6 +236,11 @@ every citation resolves.
 - (WEB-127) Given a page, an asset, the not-found page or a refused request, then its response carries the policy.
 - (WEB-127) Given a template, then it holds no `hx-on` attribute: `htmx` compiles its handler with `new Function`,
   which the policy blocks; the handlers of the ask page are listeners of `assets/ask.js`.
+
+- (WEB-128) Given a page, then its header holds every link of WEB-67 inside three closed menus, the search and "Ask"
+  outside them.
+- (WEB-129) Given a 40rem window, then the tree is folded until its toggle is opened.
+- (WEB-130) Given the design variables, then the border of a control on `--bg` and on `--surface` is at least 3:1.
 
 ## Non-goals
 

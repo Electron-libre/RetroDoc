@@ -32,3 +32,23 @@ A web interface that reads first and reviews fast
 # Resources
 * `crates/retrodoc-web/templates/feature.html`, `domain.html`, `use_case.html`, `macros.html`, `src/view.rs`,
   `src/rules.rs`.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-08
+
+## Understanding
+The rules of a section read as one row each (confidence, statement), grouped by kind with counts, their
+feature or use case, entities and evidence folded. Out of scope: the rules page `/rules` (WRL).
+
+## Plan
+1. [ ] One row per rule with its evidence in a `<details>`, on the domain, feature and use case pages; verified by
+   page tests; makes true WIT-28 for the row (about 300 lines).
+2. [ ] The rules grouped by kind under sub-headings with counts; verified by page tests and screenshots at 1440 and
+   500 px; makes true WIT-28 (about 250 lines).
+
+## Decisions
+- Mode: autonomous
+- Answers (user, 2026-12-08): 1 a (high from 80 %), 2 a (`<details>` opened by a few lines of script on a wide window, folded without script), 3 a (no "Show all"), 4 a (a score in the lists under 100 %)
+- Base commit: 630953cc505448b4f3ba0ae4e13a2c5b6c458fd8
+- Queue: web_ui_contrast_of_the_controls, web_ui_compact_business_rules, web_ui_show_only_the_exceptions, web_ui_navigation_and_mobile_tree

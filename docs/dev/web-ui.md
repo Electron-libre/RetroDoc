@@ -50,7 +50,9 @@ GIFs under 2 MB each (880 px wide, 10 fps, 64 colours, as `lib.mjs` encodes them
 `:root` of `crates/retrodoc-web/assets/style.css` holds the colours of the charter (dark surfaces, gold as the one
 accent, kept rare, silver beside it only for the brand; `--gold-dark` never for text; `diagrams.js` copies the colours, keep them in sync), the
 spacing steps `--space-1` to `--space-6`, the radius `--radius-sm`, `--radius`, `--radius-pill`, the type scale
-`--text-xs` to `--text-2xl` and `--control-height`. A component uses them rather than a literal value.
+`--text-xs` to `--text-2xl` and `--control-height`. A component uses them rather than a literal value. `--border`
+frames panels and cards; `--border-control` edges the fields, selects and chips, at least 3:1 on `--bg`, `--surface`
+and `--surface-2`, and no text is under 12 px (WEB-130): `tests/contrast.rs` computes both from the stylesheet.
 
 ## Components
 
