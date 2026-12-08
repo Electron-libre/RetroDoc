@@ -33,6 +33,9 @@ Shoot `just screenshots` before and after.
 * `specs/section-form.md`: SFM-1, SFM-6 (where the form and its entry sit), SFM-H1.
 * `specs/web-items.md`: WIT-1, WIT-2, WIT-3 (the order of the page), WIT-6.
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/templates/section_form.html`, `domain.html`, `feature.html`, `use_case.html`, `macros.html`
   (`section_actions`).

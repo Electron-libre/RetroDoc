@@ -26,6 +26,9 @@ its evidence folded under it, and group the rules by kind, so that the reader sc
 * `specs/web-rules.md` and `specs/web-items.md`: the requirements that list the rules of a section (amend their
   shape, keep what they show).
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/templates/feature.html`, `domain.html`, `use_case.html`, `macros.html`, `src/view.rs`,
   `src/rules.rs`.

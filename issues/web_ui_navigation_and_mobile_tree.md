@@ -27,6 +27,9 @@ Shoot `just screenshots` before and after, both widths.
 * `specs/web-ui.md`: WEB-5, WEB-67 (the groups of the header), WEB-37, WEB-44, WEB-52 (each page linked).
 * `specs/web-home.md`: the cards of "Start here".
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/templates/base.html`, `home.html`, `assets/style.css`, `src/texts.rs` (the labels, in English
   and French, WEB-77).

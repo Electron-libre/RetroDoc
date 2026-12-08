@@ -29,5 +29,8 @@ priority, one action), keep the formula one hover or one fold away, and shorten 
 * `specs/debt-view.md`: DBT-1, DBT-10, DBT-27 (where the figures show).
 * `specs/web-ui.md`: WEB-107 (the kinds of the filter).
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/templates/debt_list.html`, `src/debt.rs`, `assets/style.css`, `docs/dev/web-ui.md` (filter).

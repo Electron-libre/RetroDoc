@@ -24,6 +24,9 @@ edges of the controls to 3:1 at least and no text under 12 px.
 3. A check of the contrasts of the design variables in a test or a script, so that a change of the charter keeps
    them.
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/assets/style.css`, `assets/diagrams.js` (copies the colours), `docs/dev/web-ui.md` (design
   variables).

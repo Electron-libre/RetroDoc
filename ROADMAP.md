@@ -44,3 +44,21 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [settling_proposes_within_its_first_question](issues/done/settling_proposes_within_its_first_question.md)
   - [what_a_review_status_means_once_corrected](issues/done/what_a_review_status_means_once_corrected.md)
   - [settling_proposal_refusals](issues/done/settling_proposal_refusals.md)
+
+## A web interface that reads first and reviews fast
+
+- Goal: the pages of a section show its content before its review form, the debt is reviewed from its own page one
+  item after the other, the long lists (debt, rules) scan at a glance, and the controls meet the contrast of WCAG 2.1
+  AA.
+- Why: a design review of the shots of every page (2026-12-08, 97bd7d0a, a linkding run) found the review form above
+  the content of every section page, a round trip per debt item to review it, rules several screens long, and the
+  edges of the fields at a contrast of 1.35:1.
+- State: in issues
+- Issues:
+  - [web_ui_review_panel_beside_the_content](issues/web_ui_review_panel_beside_the_content.md)
+  - [web_debt_rows_one_layout](issues/web_debt_rows_one_layout.md)
+  - [web_debt_triage_in_place](issues/web_debt_triage_in_place.md)
+  - [web_ui_compact_business_rules](issues/web_ui_compact_business_rules.md)
+  - [web_ui_contrast_of_the_controls](issues/web_ui_contrast_of_the_controls.md)
+  - [web_ui_show_only_the_exceptions](issues/web_ui_show_only_the_exceptions.md)
+  - [web_ui_navigation_and_mobile_tree](issues/web_ui_navigation_and_mobile_tree.md)

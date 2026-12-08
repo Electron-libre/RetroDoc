@@ -27,6 +27,9 @@ saved, and see how far they are.
 * `specs/debt-view.md`: DBT-1, DBT-12, new requirements for the progress and the in-place review.
 * `specs/section-form.md`: SFM-7, SFM-H3.
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/src/debt.rs`, `templates/debt.html`, `templates/debt_list.html`, `src/section_form.rs`,
   `assets/forms.js`.

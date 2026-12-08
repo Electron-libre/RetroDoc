@@ -26,5 +26,8 @@ it falls under its threshold, give the badges one scale with a legend, and bound
 # Specs
 * `specs/web-items.md`: WIT-9, WIT-11 (every score shown with its reason: amend for the lists).
 
+# Milestone
+A web interface that reads first and reviews fast
+
 # Resources
 * `crates/retrodoc-web/templates/feature.html`, `domain.html`, `macros.html`, `assets/style.css`.
