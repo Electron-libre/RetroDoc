@@ -45,3 +45,29 @@ A web interface that reads first and reviews fast
 * Tests find forms by their exact markup (`docs/dev/web-ui.md`): add a class after the existing attributes.
 * The settle flow (`specs/section-settle.md`) fills this form from the ask page: the link "Fill the form" must still
   land on an open form.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-08
+
+## Understanding
+The form of a section moves after the whole content of its page, in a panel `aside#review` shown only while the
+address targets `#review` (beside the content when wide, over it when narrow), a close link in it; under the heading,
+a bar: the status badge (or "not reviewed"), its outdated mark and "Review". Out of scope: the debt page (DRV).
+
+## Plan
+1. [ ] Review bar and panel: the bar under the heading of the three section pages, the form moved to the end of the
+   content in `aside#review` with its close link, the `:target` panel styles (wide and narrow), a save answering
+   `?saved=1#review`; verified by page tests of the order of the page, the bar, the panel, the redirect, and
+   `just screenshots` before and after; makes true SFM-6, SFM-9, SFM-19, WIT-6 (about 400 lines).
+
+## Decisions
+- Mode: autonomous
+- Answers (user, 2026-12-08): 1 a (`:target` panel), 2 a (`specs/debt-review.md`), 3 a (no keys), 4 a (close each issue once done)
+- Base commit: 2d5d8059e09e53d0934a731100383188ceed70bd
+- Queue: web_ui_review_panel_beside_the_content, web_debt_rows_one_layout, web_debt_triage_in_place
+- Rests on: SFM-6, SFM-8, SFM-9, SFM-15, SFM-19, WIT-1, WIT-2, WIT-3, WIT-6; `templates/section_form.html`,
+  `domain.html`, `feature.html`, `use_case.html`, `macros.html`, `src/section_form.rs`, `assets/style.css`,
+  `docs/dev/web-ui.md`.
+- File size: `src/texts.rs` (1,452) and `tests/item_pages.rs` (947) are over the limit: the new labels go in
+  `src/texts/review.rs`, the tests in a new `tests/review_panel.rs`.

@@ -34,3 +34,30 @@ A web interface that reads first and reviews fast
 
 # Resources
 * `crates/retrodoc-web/templates/debt_list.html`, `src/debt.rs`, `assets/style.css`, `docs/dev/web-ui.md` (filter).
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-08
+
+## Understanding
+Every debt row gets one layout (kind badge, what and name, feature and domain, priority as a value and gauge with its
+parts folded, one action: Review, Open or none, then its score or reason on its own line); the kind filter offers only
+the kinds the run has, each with its count. Out of scope: reviewing in place (DRV).
+
+## Plan
+1. [ ] One row layout: the row template, "Open" for an item with a page and no form, the priority gauge with its
+   parts in `details`, the styles; verified by debt page tests of the order of a row and its action; makes true
+   DBT-27, DBT-40 (about 350 lines).
+2. [ ] The kinds the run has: the kind filter built from the items of the run with their counts, plus the kind
+   asked; verified by a debt page test; makes true DBT-10 (about 150 lines).
+
+## Decisions
+- Mode: autonomous
+- Answers (user, 2026-12-08): 1 a (`:target` panel), 2 a (`specs/debt-review.md`), 3 a (no keys), 4 a (close each issue once done)
+- Base commit: 2d5d8059e09e53d0934a731100383188ceed70bd
+- Queue: web_ui_review_panel_beside_the_content, web_debt_rows_one_layout, web_debt_triage_in_place
+- Rests on: DBT-1, DBT-10, DBT-27, DBT-40, SFM-7, WEB-107, WEB-108; `templates/debt_list.html`, `templates/macros.html`,
+  `src/debt.rs`, `src/view.rs` (`Filter`), `src/texts.rs`, `assets/style.css`.
+- File size: `src/texts.rs`, `src/view.rs` and `tests/debt_page.rs` are over the limit: the counts of the kinds are
+  built in `src/debt.rs` (no change to `Filter`), the new label in a new `src/texts/debt.rs`, the tests in a new
+  `tests/debt_rows.rs`.

@@ -1,6 +1,6 @@
 ---
 id: SFM
-status: accepted
+status: draft
 adrs: [0039, 0044, 0045, 0058]
 ---
 
@@ -32,10 +32,11 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
   it asks for a confirmation (its `data-confirm`, read by `forms.js`) in a text that says the edit is removed, then
   removes the edit of the section (SED-16) and writes the review as sent (SFM-3).
 - **SFM-6** (deterministic) The page of a domain, a feature or a use case must show, right under its heading, one
-  primary button "Review" that links to its form (`#review`).
+  primary button "Review" that links to its form (`#review`), beside the status of its review as a badge, or a muted
+  "not reviewed" when it has none, and its outdated mark (WIT-20).
 - **SFM-7** (deterministic) Each item of the debt page whose section is a domain, a feature or a use case of the run
-  must offer one action "Review", a link to the form of that section as SFM-6 gives it, labelled with the name of the
-  section; an item of a rule, a folder or a section the run does not have offers none.
+  must offer one action "Review", a link that opens the form of that section on the debt page (`specs/debt-review.md` DRV-1), labelled with
+  the name of the section; an item of a rule, a folder or a section the run does not have offers none.
 - **SFM-8** (deterministic) The page of a section asked with `?saved=1` must show in its form a notice that says the
   section is saved (`role="status"`); another value of `saved`, or none, shows no notice, nor does a form whose
   reviews cannot be read (WIT-19).
@@ -44,6 +45,10 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
   checkbox `confirm` that says, in the language of the interface, that the edited text still holds over the new
   generated text; a save with it checked writes the edit as sent confirmed (SED-36), an edit equal to the former one
   included; the form of a section whose edit is not outdated, or that has none, holds no such checkbox.
+- **SFM-19** (deterministic) The page of a domain, a feature or a use case must hold its form after the whole content
+  of the section (its description, scores, lists, rules, narrative, steps and docs), in a panel, `aside#review`, that
+  the page shows only while its address targets `#review`, beside the content on a wide window and over it on a narrow
+  one, with a link that closes it.
 - **SFM-18** (deterministic) The group of the statuses of the form must hold, under its choices, a hint in the
   language of the interface that says what each status means for the section as saved with the form (ADR 0058):
   validated, right with the corrections of the form; wrong, a claim of it wrong and not corrected, which the next
@@ -52,8 +57,9 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
 ### Contract
 
 - **SFM-9** (deterministic) The form must send its fields by a `POST` to the URL of the page, and a save be
-  answered, with the header `HX-Request`, with the header `HX-Redirect` naming the page followed by `?saved=1`, so
-  that the whole page shows what was saved, and without it, with a redirect `303` to the same URL.
+  answered, with the header `HX-Request`, with the header `HX-Redirect` naming the page followed by
+  `?saved=1#review`, so that the whole page shows what was saved with its panel open, and without it, with a redirect
+  `303` to the same URL; a save sent from the debt page answers as `specs/debt-review.md` DRV-2 says instead.
 - **SFM-10** (deterministic) A field of the text the form sends must be cleaned: its surrounding whitespace trimmed
   and the carriage return of each line end a browser sends (CR LF) dropped; the comment trimmed.
 - **SFM-11** (deterministic) An edit written by a save (SFM-3) must leave out (SED-2) a field sent empty or equal,
@@ -76,14 +82,16 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
 
 ## Scenarios
 
-- **SFM-H1** (happy; SFM-1, SFM-3, SFM-6, SFM-8) Given a feature with no review, when the reader follows "Review",
-  chooses "validated" and saves, then the feature is reviewed validated, its edit unchanged, and the page says it is
-  saved.
+- **SFM-H1** (happy; SFM-1, SFM-3, SFM-6, SFM-8, SFM-19) Given a feature with no review, when the reader reads its
+  page, its description and use cases come first; when they follow "Review", the panel of the form opens beside them;
+  they choose "validated" and save, then the feature is reviewed validated, its edit unchanged, and the page says it
+  is saved, its panel open.
 - **SFM-H2** (happy; SFM-2, SFM-3, SFM-4) Given a use case with no review, when the reader chooses "validated",
   writes the comment "the customer pays, not the clerk", corrects its description in the fields the choice unfolded
   and saves once, then the use case holds the edit and the review `validated`, and the review is not outdated.
-- **SFM-H3** (happy; SFM-7, SFM-3) Given a debt item of low confidence, when the reader follows its "Review", chooses
-  "to review" with a comment and saves, then the section is left to review and its text unchanged.
+- **SFM-H3** (happy; SFM-7, SFM-3) Given a debt item of low confidence, when the reader follows its
+  "Review", the form of its section opens on the debt page; they choose "to review" with a comment and save, then the
+  section is left to review, its text unchanged, and the debt page opens the form of the next item.
 - (SFM-3, SFM-4) Given a feature validated by A, when B corrects its name, the status `validated` kept as the form
   shows it, and saves, then the review is written again, validated by B, and not outdated.
 - (SFM-3) Given a section whose edit is outdated, when the reader validates it without touching its fields, then the
@@ -116,6 +124,8 @@ save. It writes the review (`specs/section-review.md`) and the human edit (`spec
 - (SFM-8) Given a section with no review, when its page is asked with `?saved=1`, then the form shows the notice and
   no review.
 - (SFM-4) Given an outdated review, when the form saves the same status again, then the review is no longer outdated.
+- (SFM-19) Given a page of a use case, then its form comes after its steps and its docs, and the page holds no
+  form before its description.
 - (SFM-18) Given the form of a use case, then under its statuses it says that a section saved wrong is written again
   by the next `generate`, and in French on a French interface.
 

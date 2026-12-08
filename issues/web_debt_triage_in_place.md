@@ -37,3 +37,30 @@ A web interface that reads first and reviews fast
 # Hints
 * A save answers with a redirect to `?saved=1` today (SFM-8): the in-place save needs a fragment answer instead.
 * The debt list is read again at each request (DBT-34): a saved item may leave the filtered list.
+
+# Tracking
+
+Plan: validated by Cedric Brancourt <cedric.brancourt@gmail.com> on 2026-12-08
+
+## Understanding
+On the debt page, "Review" opens the form of the item's section in the panel of SFM-19 beside the list
+(`/debt?<filters>&review=<path>#review`); a save from there reloads the debt page with the same filters and the form of
+the next item; a line says how many items are settled. Out of scope: keyboard keys (a non-goal of `specs/debt-review.md`).
+
+## Plan
+1. [ ] The form on the debt page: `review=<path>` renders the section form of that path in the panel, the rows'
+   "Review" pointing there; verified by debt page tests; makes true DRV-1, SFM-7 (about 450 lines).
+2. [ ] Save and next: the form sends the debt address back, the save answers with the debt page and the next item,
+   other addresses ignored; the settled line; verified by save tests through the router; makes true DRV-2, DRV-3,
+   DRV-4 (about 450 lines).
+
+## Decisions
+- Mode: autonomous
+- Answers (user, 2026-12-08): 1 a (`:target` panel), 2 a (`specs/debt-review.md`), 3 a (no keys), 4 a (close each issue once done)
+- Base commit: 2d5d8059e09e53d0934a731100383188ceed70bd
+- Queue: web_ui_review_panel_beside_the_content, web_debt_rows_one_layout, web_debt_triage_in_place
+- Rests on: DRV-1 to DRV-4, SFM-7, SFM-9, SFM-19, DBT-40, FIX-*; `src/debt.rs`, `src/section_form.rs`, `src/pages.rs`,
+  `src/lib.rs` (routes), `templates/debt.html`, `templates/debt_list.html`, `templates/section_form.html`,
+  `assets/style.css`.
+- File size: `src/texts.rs` and `tests/debt_page.rs` are over the limit: the labels go in `src/texts/debt.rs`, the
+  tests in a new `tests/debt_review.rs`.

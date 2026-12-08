@@ -1,6 +1,6 @@
 ---
 id: DBT
-status: accepted
+status: draft
 adrs: [0039, 0044]
 ---
 
@@ -57,8 +57,9 @@ from top to bottom.
   section; the undocumented items most entry points first), the not scored, set apart, stale and contradicted ones in
   the order of the run, a stale feature before its use cases, the reviewed sections as the reviews are saved (REV-15),
   the folders of DBT-21 by path.
-- **DBT-10** (deterministic) The debt page must show a form whose choices are the kinds and the domains of the run,
-  the ones of the query selected, in the shape of WEB-107, that asks the page again with them.
+- **DBT-10** (deterministic) The debt page must show a form whose choices are the kinds that at least one item of the
+  run has, each with its number of items, plus the kind of the query, and the domains of the run, the ones of the
+  query selected, in the shape of WEB-107, that asks the page again with them.
 - **DBT-11** (deterministic) The debt page must say no section needs a human when the run has no item and is scored
   (DBT-3 says the rest), and that no item matches when the filters keep none.
 - **DBT-12** (deterministic) A debt request must be answered, with the header `HX-Request` and without
@@ -96,7 +97,8 @@ from top to bottom.
   files of the code evidence of a rule, the files of the entries of a folder.
 - **DBT-26** (deterministic) The entry points of an item must be those of its feature or use case, the number of
   entry points of a doc item (DBT-16), the number of entry points of a folder of DBT-19, and 0 for a folder of DBT-20.
-- **DBT-27** (deterministic) Each item must show its priority and its weight, weakness, commits and entry points.
+- **DBT-27** (deterministic) Each item must show its priority as a value and a gauge, its weight, weakness, commits
+  and entry points folded under it (`details`).
 - **DBT-28** (deterministic) When the repository has no readable git history, the page must say the commits are
   unknown, and every item counts 0 commits.
 - **DBT-29** (deterministic) The weight of an item must be 1 for the kinds whose section the run or a human suspects
@@ -121,12 +123,16 @@ from top to bottom.
   of the run whose human edit is outdated (`specs/section-edit.md` SED-34, SED-35), with its reasons as DBT-37 says;
   its weight (DBT-29) is 0.5, a section left to check.
 
+- **DBT-40** (deterministic) Each item must show, in this order, its kind as a badge, what its section is and its name,
+  its feature and its domain, its priority (DBT-27), and one action at its end: "Review" (SFM-7) for a section the
+  form covers, "Open", a link to its page, for an item that has a page and no form, none for the others; then its
+  score or reason on a line of its own.
+
 ## Scenarios
 
 - **DBT-H1** (happy; DBT-1, DBT-9, DBT-23, DBT-31) Given a run with use cases of low confidence and a feature left
   to review, when the auditor opens `/debt`, then each is listed with its kind, its domain and a link to its section,
   the highest priority first, and `?kind=to_review` keeps the feature alone.
-
 - (DBT-1) Given a use case whose feature is not in the run (artifacts of an older run), then it is listed without a
   link and no `?domain=` keeps it.
 - (DBT-2) Given a feature below the threshold that has use cases, then it is not listed: its use cases explain it.
@@ -166,6 +172,10 @@ from top to bottom.
   an edit of a section the run no longer holds lists no item (SED-24).
 - (DBT-19, DBT-20) Given a run with no saved behaviour coverage (not a `surface` run), then no item of the kinds
   "entry point without a feature" and "reached by no behaviour" is listed, and the page does not say so.
+- (DBT-40) Given an item of a rule, then it offers "Open", a link to the page of its feature, and no "Review"; an
+  item of a folder offers no action.
+- (DBT-10) Given a run whose items are all of the kind "undocumented", when the query asks `kind=stale`, then the
+  kinds offered are "All", "Undocumented" with its count, and "Stale" checked.
 
 ## Non-goals
 

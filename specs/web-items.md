@@ -1,6 +1,6 @@
 ---
 id: WIT
-status: accepted
+status: draft
 adrs: [0039]
 ---
 
@@ -34,9 +34,9 @@ page, each a link away from the items above and beside it.
   home page and to each level above the page.
 - **WIT-5** (deterministic) The page of a use case must link to the previous and the next use case of its feature, in
   the order of the run, each labelled with its name; the first has no previous link and the last no next one.
-- **WIT-6** (deterministic) The page of a domain, a feature or a use case must show, after its confidence, the review
-  of its section (REV-1): its status as a badge, its comment, its author and its date; with no review, that it is not
-  reviewed.
+- **WIT-6** (deterministic) The page of a domain, a feature or a use case must show the review of its section
+  (REV-1): its status as a badge under its heading (SFM-6), and its status, comment, author and date atop its form
+  (SFM-19); with no review, that it is not reviewed.
 - **WIT-7** (deterministic) The page of an edited domain, feature or use case (`specs/section-edit.md`) must say,
   before its review, that the section holds a human edit: the fields it changes, its author when it has one and its
   date; a section with no edit shows none.
