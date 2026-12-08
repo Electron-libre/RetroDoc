@@ -1,6 +1,6 @@
 {%- import "macros.html" as m -%}
-<aside class="review-panel" id="review" aria-label="{{ t.review.heading }}">
-<a class="close" href="#">{{ t.review.close }}</a>
+<aside class="review-panel" id="review" tabindex="-1" aria-label="{{ t.review.heading }}">
+<a class="close" href="#review-bar">{{ t.review.close }}</a>
 <section class="review">
 {% if let Some(error) = review.error %}
 <p><strong>{{ t.review.heading }}</strong> <span class="badge low">{{ error }}</span></p>

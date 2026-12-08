@@ -323,7 +323,7 @@ async fn a_section_page_shows_its_action_under_its_heading() {
         let actions = &actions[..actions.find("</nav>").unwrap()];
         assert!(
             actions.starts_with(
-                "<nav class=\"section-actions\" aria-label=\"Actions on this section\">\
+                "<nav class=\"section-actions\" id=\"review-bar\" aria-label=\"Actions on this section\">\
                  <a class=\"button\" href=\"#review\">Review</a>"
             ),
             "{actions}"

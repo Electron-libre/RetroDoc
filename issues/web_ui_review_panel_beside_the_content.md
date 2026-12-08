@@ -60,6 +60,10 @@ a bar: the status badge (or "not reviewed"), its outdated mark and "Review". Out
    content in `aside#review` with its close link, the `:target` panel styles (wide and narrow), a save answering
    `?saved=1#review`; verified by page tests of the order of the page, the bar, the panel, the redirect, and
    `just screenshots` before and after; makes true SFM-6, SFM-9, SFM-19, WIT-6 (about 400 lines). (autonomous)
+2. [x] Fixes of the `high` review of the issue: the content narrowed beside the panel only from 72rem (it was
+   crushed between 48rem and 72rem), the error of an unreadable `reviews.json` in the bar (WIT-19), the close link
+   back to the bar (`#review-bar`) rather than the top, the panel focused when opened (`tabindex="-1"`); verified by
+   `tests/review_panel.rs` and a shot at 1000 px. (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -82,4 +86,8 @@ a bar: the status badge (or "not reviewed"), its outdated mark and "Review". Out
 - red: SFM-19, SFM-6, WIT-6: no `aside.review-panel` in the page; the bar held no badge of the review.
 - screenshots: `after-review-panel` beside `design-review-97bd7d0a`; the panel open checked by hand at 1440 and 500 px.
 - not verified: the GIFs and stills of `docs/review-walkthrough.md` are not shot again (they need a paid settle run).
+## Summary of deliverable 2
+- done: the four findings of the `high` review fixed; `docs/dev/web-ui.md` updated.
+- red: WIT-19, SFM-19: the bar held no error badge; the panel had no `tabindex` and closed to `#`.
+- Code review: low on the fixes, see the commit.
 

@@ -49,7 +49,11 @@ async fn the_panel_holds_a_link_that_closes_it() {
     let page = get(dir.path(), "/domains/billing/pay-invoice").await;
     let panel = &page[page.find("<aside class=\"review-panel\"").unwrap()..];
     assert!(
-        panel.contains("<a class=\"close\" href=\"#\">Close</a>"),
+        panel.contains("<a class=\"close\" href=\"#review-bar\">Close</a>"),
+        "{panel}"
+    );
+    assert!(
+        panel.starts_with("<aside class=\"review-panel\" id=\"review\" tabindex=\"-1\""),
         "{panel}"
     );
     let style = get(dir.path(), "/assets/style.css").await;
@@ -80,4 +84,17 @@ async fn the_bar_under_the_heading_shows_the_status_of_the_review() {
 
     let page = get(root, "/domains/billing").await;
     assert!(bar(&page).contains("Not reviewed"), "{page}");
+}
+
+// spec: WIT-19, SFM-6
+#[tokio::test]
+async fn the_bar_names_a_reviews_file_that_cannot_be_read() {
+    let dir = generated_repo();
+    let root = dir.path();
+    std::fs::write(retrodoc_docs::reviews::reviews_path(root), "{ not json").unwrap();
+
+    let page = get(root, "/domains/billing/pay-invoice").await;
+    let actions = bar(&page);
+    assert!(actions.contains("<span class=\"badge low\">"), "{actions}");
+    assert!(actions.contains("reviews.json"), "{actions}");
 }
