@@ -1,6 +1,7 @@
 {%- import "macros.html" as m -%}
 <aside class="review-panel" id="review" tabindex="-1" aria-label="{{ t.review.heading }}">
-<a class="close" href="#review-bar">{{ t.review.close }}</a>
+{% if let Some(back) = review.back %}<a class="close" href="{{ back }}">{{ t.review.close }}</a>{% else %}<a class="close" href="#review-bar">{{ t.review.close }}</a>{% endif %}
+{% if let Some((name, href)) = review.subject %}<p class="subject"><a href="{{ href }}">{{ name }}</a></p>{% endif %}
 <section class="review">
 {% if let Some(error) = review.error %}
 <p><strong>{{ t.review.heading }}</strong> <span class="badge low">{{ error }}</span></p>
@@ -32,6 +33,7 @@
   <input type="hidden" name="shown_name" value="{{ edit_form.shown.name.as_deref().unwrap_or_default() }}">
   <input type="hidden" name="shown_description" value="{{ edit_form.shown.description.as_deref().unwrap_or_default() }}">
   {% if let Some(narrative) = edit_form.shown.narrative %}<input type="hidden" name="shown_narrative" value="{{ narrative }}">{% endif %}
+  {% if let Some(back) = review.back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
   {% if review.proposed %}<p class="proposed" role="status">{{ t.settle.filled }}</p>{% endif %}
   {% call m::form_error(review.form_error) %}{% endcall %}
   {% call m::notice(review.saved, t.review.saved) %}{% endcall %}

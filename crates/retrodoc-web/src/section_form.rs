@@ -18,6 +18,7 @@ use serde::Deserialize;
 
 use crate::ask::Probe;
 use crate::collected::NarrativeLinks;
+use crate::debt_review::{after_save, filter_of, is_debt_address, next_after, sections_to_review};
 use crate::edit::is_edited;
 use crate::edit_form::{is_outdated, shown_in, EditFormView};
 use crate::pages::{blocking, form_answer, not_found, read_failed};
@@ -47,6 +48,16 @@ pub struct SectionForm {
     /// `revert` for the button that brings the generated text back (SFM-5).
     #[serde(default)]
     action: String,
+    /// The debt page the form was shown on, which a save comes back to (DRV-2); ignored unless it
+    /// is the debt page (DRV-4).
+    back: Option<String>,
+}
+
+impl SectionForm {
+    /// The debt page a save comes back to, when `back` names one (DRV-4).
+    fn debt_back(&self) -> Option<&str> {
+        self.back.as_deref().filter(|back| is_debt_address(back))
+    }
 }
 
 /// The review and the form of a section, answered to `htmx` when a save is refused or fails,
@@ -264,12 +275,39 @@ async fn save(
     let (at, sent) = (place.clone(), form.clone());
     let saved = blocking(&site, move |site| {
         match site.docs().filter(|docs| at.in_docs(docs)) {
-            None => Saved::NotFound,
-            Some(docs) => write(site, docs, &at, &sent),
+            None => (Saved::NotFound, None),
+            Some(docs) => {
+                let back = sent.debt_back().map(filter_of);
+                let before = back
+                    .as_ref()
+                    .map(|filter| sections_to_review(docs, filter, site.texts()));
+                let saved = write(site, docs, &at, &sent);
+                let target = match (&saved, back, before) {
+                    (Saved::Done, Some(filter), Some(before)) => {
+                        let after = site
+                            .docs()
+                            .map(|docs| sections_to_review(docs, &filter, site.texts()))
+                            .unwrap_or_default();
+                        let next = next_after(&before, &after, &at.href());
+                        Some(after_save(&filter, next.as_deref()))
+                    }
+                    _ => None,
+                };
+                (saved, target)
+            }
         }
     })
     .await;
+    let back = form.debt_back().map(str::to_string);
+    let subject = back
+        .as_ref()
+        .and_then(|_| Some((place.name_in(site.docs()?)?, place.href())));
     let refused = |code, review: ReviewView, edit_form| {
+        let review = ReviewView {
+            back,
+            subject,
+            ..review
+        };
         if htmx {
             let fragment = FormFragment {
                 t: site.texts(),
@@ -282,25 +320,25 @@ async fn save(
         }
     };
     match saved {
-        Ok(Saved::Done) if htmx => {
-            (StatusCode::OK, [("HX-Redirect", place.saved_href())]).into_response()
+        Ok((Saved::Done, target)) => {
+            let to = target.unwrap_or_else(|| place.saved_href());
+            if htmx {
+                (StatusCode::OK, [("HX-Redirect", to)]).into_response()
+            } else {
+                (StatusCode::SEE_OTHER, [(header::LOCATION, to)]).into_response()
+            }
         }
-        Ok(Saved::Done) => (
-            StatusCode::SEE_OTHER,
-            [(header::LOCATION, place.saved_href())],
-        )
-            .into_response(),
         // The form to `htmx`, which swaps an error it names the swap of; the not-found page
         // otherwise.
-        Ok(Saved::NotFound) if htmx => {
+        Ok((Saved::NotFound, _)) if htmx => {
             let error = site.texts().errors.no_section.to_string();
             let sent = review_view::parse(form.status.trim()).flatten();
             let review = ReviewView::absent(&place, error, sent, form.comment.trim().into());
             let edit_form = sent_form(&site, &place, &form, (false, false), Fields::default());
             refused(StatusCode::NOT_FOUND, review, edit_form)
         }
-        Ok(Saved::NotFound) => not_found(State(Arc::clone(&site))).await,
-        Ok(Saved::Refused(code, form)) => {
+        Ok((Saved::NotFound, _)) => not_found(State(Arc::clone(&site))).await,
+        Ok((Saved::Refused(code, form), _)) => {
             let (review, edit_form) = *form;
             let (review, edit_form) = probe.form(
                 headers,

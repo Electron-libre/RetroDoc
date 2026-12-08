@@ -70,17 +70,30 @@ impl Place {
     /// Whether `docs` hold it at that place: a feature in its domain, a use case in its feature.
     #[must_use]
     pub fn in_docs(&self, docs: &GeneratedDocs) -> bool {
+        self.name_in(docs).is_some()
+    }
+
+    /// Its name in `docs`, when they hold it at that place.
+    #[must_use]
+    pub fn name_in(&self, docs: &GeneratedDocs) -> Option<String> {
         match self {
-            Self::Domain(slug) => docs.domains().iter().any(|d| &d.slug == slug),
-            Self::Feature { domain, slug } => find_feature(docs, domain, slug).is_some(),
+            Self::Domain(slug) => docs
+                .domains()
+                .iter()
+                .find(|d| &d.slug == slug)
+                .map(|d| d.name.clone()),
+            Self::Feature { domain, slug } => {
+                find_feature(docs, domain, slug).map(|f| f.name.clone())
+            }
             Self::UseCase {
                 domain,
                 feature,
                 slug,
-            } => {
-                find_feature(docs, domain, feature).is_some()
-                    && docs.use_cases_of(feature).any(|u| &u.slug == slug)
-            }
+            } => find_feature(docs, domain, feature).and_then(|_| {
+                docs.use_cases_of(feature)
+                    .find(|u| &u.slug == slug)
+                    .map(|u| u.name.clone())
+            }),
         }
     }
 }
@@ -222,6 +235,11 @@ pub struct ReviewView {
     pub settle: Option<crate::ask::SettleButton>,
     /// Whether the form is filled with a verdict the agent proposed, which it says (STL-8).
     pub proposed: bool,
+    /// The debt page the form is shown on, with its filters, which a save comes back to (DRV-2).
+    pub back: Option<String>,
+    /// The name and the page of the section, set with `back` on the debt page, where the panel names what it
+    /// reviews (DRV-5).
+    pub subject: Option<(String, String)>,
 }
 
 impl ReviewView {
@@ -268,6 +286,8 @@ impl ReviewView {
             outdated: outdated.as_ref().map(OutdatedView::of),
             settle: None,
             proposed: false,
+            back: None,
+            subject: None,
         }
     }
 

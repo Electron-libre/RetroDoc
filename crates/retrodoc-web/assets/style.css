@@ -429,6 +429,7 @@ section.review > p:first-child { margin-top: 0; }
 }
 .review-panel:target section.review { margin-top: var(--space-2); }
 .review-panel .close { display: block; text-align: right; color: var(--text-muted); }
+.review-panel .subject { margin: 0; font-weight: 600; }
 /* The content narrowed beside the panel only where both hold; over the content under it. */
 @media (min-width: 72rem) {
   main:has(.review-panel:target) { padding-right: calc(var(--panel-width) + var(--space-6)); }

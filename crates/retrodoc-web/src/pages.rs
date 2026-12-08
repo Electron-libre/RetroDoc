@@ -17,6 +17,7 @@ use crate::audit::{audit_page, AuditPage};
 use crate::code::{code_page, Asked, CodePage};
 use crate::collected::{collected_page, CollectedPage, NarrativeLinks};
 use crate::debt::{debt_page, DebtFilter, DebtPage};
+use crate::debt_review;
 use crate::edit::EditView;
 use crate::edit_form::EditFormView;
 use crate::files::FilesPage;
@@ -175,6 +176,8 @@ struct DebtTemplate<'a> {
     t: &'static WebTexts,
     shell: &'a Shell,
     page: DebtPage,
+    /// The review and the form of the section the query names, opened beside the list (DRV-1).
+    panel: Option<(ReviewView, EditFormView)>,
 }
 
 /// The list alone, swapped under the form by `htmx`.
@@ -546,6 +549,7 @@ pub async fn rules(
 
 pub async fn debt(
     State(site): State<Arc<Site>>,
+    State(probe): State<Probe>,
     headers: HeaderMap,
     RawQuery(query): RawQuery,
 ) -> Response {
@@ -554,10 +558,16 @@ pub async fn debt(
         kind: asked("kind"),
         domain: asked("domain"),
     };
+    let (review, saved) = (asked("review"), AfterSave::of(query.as_deref()).saved);
+    let asking = headers.clone();
     // The stale items read the cited files.
     let built = blocking(&site, move |site| {
-        site.docs()
-            .map(|docs| debt_page(docs, &filter, site.texts()))
+        site.docs().map(|docs| {
+            let panel = review.as_deref().and_then(|href| {
+                debt_review::panel(site, &probe, &asking, docs, (&filter, href, saved))
+            });
+            (debt_page(docs, &filter, site.texts()), panel)
+        })
     })
     .await;
     match built {
@@ -566,14 +576,15 @@ pub async fn debt(
             &headers,
             site.texts().debt.no_run,
             built,
-            |page| DebtList {
+            |(page, _)| DebtList {
                 t: site.texts(),
                 page,
             },
-            |shell, page| DebtTemplate {
+            |shell, (page, panel)| DebtTemplate {
                 t: site.texts(),
                 shell,
                 page,
+                panel,
             },
         ),
         Err(err) => read_failed(&err),

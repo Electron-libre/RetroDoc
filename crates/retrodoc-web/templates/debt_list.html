@@ -1,6 +1,7 @@
 {% import "macros.html" as m %}
 <section id="debt-list">
   {% call m::active_filters(page.active(), "/debt") %}{% endcall %}
+  {% if let Some((settled, all)) = page.settled %}<p class="settled">{{ (t.debt_row.settled)(**settled, **all) }}</p>{% endif %}
   {% if page.no_score %}
   <p class="muted">{{ t.debt.no_score|safe }}</p>
   {% endif %}
@@ -32,7 +33,7 @@
       {% if let Some(feature) = item.feature %}<span class="muted">{{ t.feature }}{{ t.colon }} {{ feature }}</span>{% endif %}
       {% if let Some(domain) = item.domain %}<span class="muted">{{ t.domain }}{{ t.colon }} {{ domain }}</span>{% endif %}
       <details class="priority"><summary>{{ t.debt_row.priority }} {{ item.priority.value }} <meter aria-hidden="true" min="0" max="{{ item.priority.gauge.1 }}" value="{{ item.priority.gauge.0 }}"></meter></summary><span class="muted">{{ item.priority.parts }}</span></details>
-      {% if item.actions %}{% if let Some(href) = item.href %}{% call m::section_actions(href, item.name, true) %}{% endcall %}{% endif %}{% else if let Some(href) = item.href %}<a class="button secondary" href="{{ href }}" aria-label="{{ t.debt_row.open }} {{ item.name }}">{{ t.debt_row.open }}</a>{% endif %}
+      {% if let Some(href) = item.review_href %}{% call m::section_actions(href, item.name, true) %}{% endcall %}{% else if let Some(href) = item.href %}<a class="button secondary" href="{{ href }}" aria-label="{{ t.debt_row.open }} {{ item.name }}">{{ t.debt_row.open }}</a>{% endif %}
       </div>
       <div class="why-line">
       {% if let Some(score) = item.score %}{% call m::badge(score) %}{% endcall %}{% endif %}

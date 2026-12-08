@@ -48,11 +48,11 @@ On the debt page, "Review" opens the form of the item's section in the panel of 
 the next item; a line says how many items are settled. Out of scope: keyboard keys (a non-goal of `specs/debt-review.md`).
 
 ## Plan
-1. [ ] The form on the debt page: `review=<path>` renders the section form of that path in the panel, the rows'
-   "Review" pointing there; verified by debt page tests; makes true DRV-1, SFM-7 (about 450 lines).
-2. [ ] Save and next: the form sends the debt address back, the save answers with the debt page and the next item,
+1. [x] The form on the debt page: `review=<path>` renders the section form of that path in the panel, the rows'
+   "Review" pointing there; verified by debt page tests; makes true DRV-1, SFM-7 (about 450 lines). (autonomous)
+2. [x] Save and next: the form sends the debt address back, the save answers with the debt page and the next item,
    other addresses ignored; the settled line; verified by save tests through the router; makes true DRV-2, DRV-3,
-   DRV-4 (about 450 lines).
+   DRV-4 (about 450 lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -64,3 +64,21 @@ the next item; a line says how many items are settled. Out of scope: keyboard ke
   `assets/style.css`.
 - File size: `src/texts.rs` and `tests/debt_page.rs` are over the limit: the labels go in `src/texts/debt.rs`, the
   tests in a new `tests/debt_review.rs`.
+- Deliverables 1 and 2 done in one commit: the row link of 1 and the `back` of 2 share the same files and tests.
+- DRV-5 added during the work: the panel on the debt page named no section and closed to `#review-bar`, which the
+  debt page lacks (seen on a screenshot of the linkding run); it now names the section and closes to the list.
+
+## Summary (deliverables 1 and 2)
+done: "Review" on a debt row opens the section form beside the list; a save comes back to the next item; "n of m
+settled" above the list; the panel names its section.
+
+| check | result |
+|---|---|
+| tests | `cargo test -p retrodoc-web` green |
+| lint | clippy pedantic clean |
+| specs | `specs/debt-review.md` accepted, DRV-1 to DRV-5 traced |
+| docs | `docs/crates/render-mcp-cli.md`, `docs/dev/web-ui.md` |
+| screenshot | linkding run, 1440 wide: panel beside the list |
+
+red: DRV-1, DRV-2, DRV-3, DRV-4: the rows linked `<section>#review` and the save answered `<section>?saved=1#review`.
+not verified: the GIFs and stills of `docs/review-walkthrough.md` (a paid settle run).

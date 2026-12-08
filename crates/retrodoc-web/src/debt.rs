@@ -40,6 +40,9 @@ pub struct DebtPage {
     pub items: Vec<DebtRow>,
     /// The sections a human settled the filters keep, the newest first (FIX-1, FIX-7).
     pub fixed: Vec<FixedRow>,
+    /// How many of the items the filters keep are settled, out of how many (DRV-3); `None` when
+    /// they keep none.
+    pub settled: Option<(usize, usize)>,
 }
 
 /// A section a human settled (FIX-3, FIX-4).
@@ -75,6 +78,9 @@ pub struct DebtRow {
     /// Whether the item offers the form of the page of its section (SFM-7): a
     /// domain, a feature or a use case of the run, not a rule.
     pub actions: bool,
+    /// The debt page with the filters of the query and the form of its section open, for an item
+    /// that offers the form (SFM-7, DRV-1).
+    pub review_href: Option<String>,
     pub score: Option<Confidence>,
     pub rationale: Option<String>,
     pub reasons: Vec<&'static str>,
@@ -140,6 +146,20 @@ pub fn debt_page(docs: &GeneratedDocs, filter: &DebtFilter, texts: &WebTexts) ->
         .iter()
         .filter(|item| filter.keeps(item))
         .map(|item| row(docs, item, highest, texts))
+        .map(|row| DebtRow {
+            review_href: row
+                .href
+                .as_deref()
+                .filter(|_| row.actions)
+                .map(|href| crate::debt_review::review_href(filter, href)),
+            ..row
+        })
+        .collect::<Vec<_>>();
+    let fixed: Vec<FixedRow> = list
+        .fixed
+        .iter()
+        .filter(|fixed| filter.keeps_fixed(fixed))
+        .map(|fixed| fixed_row(docs, fixed, texts))
         .collect();
     DebtPage {
         filters: filters(docs, filter, &list.items, texts),
@@ -149,13 +169,10 @@ pub fn debt_page(docs: &GeneratedDocs, filter: &DebtFilter, texts: &WebTexts) ->
         reviews_note: reviews.is_err().then_some(texts.debt.reviews_unreadable),
         history_note: (docs.churn().is_none() && !list.items.is_empty())
             .then_some(texts.debt.no_history),
+        settled: (!items.is_empty() || !fixed.is_empty())
+            .then(|| (fixed.len(), fixed.len() + items.len())),
         items,
-        fixed: list
-            .fixed
-            .iter()
-            .filter(|fixed| filter.keeps_fixed(fixed))
-            .map(|fixed| fixed_row(docs, fixed, texts))
-            .collect(),
+        fixed,
     }
 }
 
@@ -283,6 +300,7 @@ fn row(docs: &GeneratedDocs, item: &DebtItem, highest: f64, texts: &WebTexts) ->
         feature: named.feature,
         href: named.href,
         actions,
+        review_href: None,
         score: item
             .score
             .map(|value| Confidence::of(Some(&ConfidenceScore::new(value, None)))),

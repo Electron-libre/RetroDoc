@@ -19,6 +19,7 @@ pub mod audit;
 pub mod code;
 pub mod collected;
 pub mod debt;
+pub mod debt_review;
 pub mod edit;
 pub mod edit_form;
 pub mod files;

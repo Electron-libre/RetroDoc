@@ -621,7 +621,7 @@ async fn each_item_of_a_section_offers_to_review_it() {
         );
         assert!(
             actions.ends_with(&format!(
-                "><a class=\"button secondary\" href=\"{href}#review\">Review</a>"
+                "><a class=\"button secondary\" href=\"/debt?review={href}#review\">Review</a>"
             )),
             "{actions}"
         );
@@ -631,7 +631,7 @@ async fn each_item_of_a_section_offers_to_review_it() {
     let refund = items(&page)[0];
     assert!(
         actions(refund)
-            .is_some_and(|a| a.contains("href=\"/domains/billing/pay-invoice/refund#review\"")),
+            .is_some_and(|a| a.contains("href=\"/debt?kind=contradicted&#38;review=/domains/billing/pay-invoice/refund#review\"")),
         "{refund}"
     );
     let page = uncovered_page(repo.path(), "/debt?kind=undocumented").await;
@@ -675,6 +675,7 @@ async fn a_debt_item_is_left_to_review_through_its_one_action() {
     assert_eq!(actions.matches("<a ").count(), 1, "{actions}");
     let link = &actions[actions.find("href=\"").unwrap() + "href=\"".len()..];
     let href = &link[..link.find("#review\"").unwrap()];
+    let href = &href[href.find("review=").unwrap() + "review=".len()..];
 
     let request = Request::post(href)
         .header("host", "127.0.0.1:8730")

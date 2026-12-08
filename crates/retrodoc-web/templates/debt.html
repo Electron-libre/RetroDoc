@@ -9,4 +9,5 @@
   <span class="indicator" role="status">{{ t.loading }}</span>
 </form>
 {% include "debt_list.html" %}
+{% if let Some((review, edit_form)) = panel %}{% include "section_form.html" %}{% endif %}
 {% endblock %}
