@@ -20,11 +20,20 @@
 {% endif %}
 {% if !page.rules.is_empty() %}
 <h2>{{ t.doc.business_rules }}</h2>
+{% for group in page.rules %}
+<h3 class="rule-kind">{{ t.doc.kind(*group.kind) }} <span class="counts">{{ group.rules.len() }}</span></h3>
 <ul class="rules">
-  {% for rule in page.rules %}
-  <li>{{ rule.statement }} <span class="muted">({{ t.doc.kind(*rule.kind) }}, {% call m::badge_why(rule.confidence) %}{% endcall %})</span> — <a href="{{ rule.feature.href }}">{{ rule.feature.name }}</a></li>
+  {% for rule in group.rules %}
+  <li><details class="rule">
+    <summary>{% call m::badge(rule.confidence) %}{% endcall %} {{ rule.statement }}</summary>
+    <ul>
+      {% if let Some(why) = rule.confidence.rationale %}<li class="muted">{{ why }}</li>{% endif %}
+      <li>{{ t.feature }}{{ t.colon }} <a href="{{ rule.feature.href }}">{{ rule.feature.name }}</a></li>
+    </ul>
+  </details></li>
   {% endfor %}
 </ul>
+{% endfor %}
 {% endif %}
 {% call m::existing_docs(page.docs) %}{% endcall %}
 {% include "section_form.html" %}

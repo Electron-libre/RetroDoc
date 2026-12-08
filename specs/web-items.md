@@ -44,8 +44,8 @@ page, each a link away from the items above and beside it.
   generated for its edit (WIT-22), rendered from Markdown by the rules of a collected doc: its raw HTML shown as
   text (WCD-16), a link or an image whose URL has an unsafe scheme shown as its text alone (WCD-17).
 - **WIT-28** (deterministic) The business rules a page of a domain, a feature or a use case shows (WIT-1 to WIT-3)
-  must be grouped under one sub-heading per kind that has rules, in the order validation, permission, computation,
-  state transition, each with its count; each rule shown as one row of its confidence and its statement, its
+  must be grouped under one sub-heading per kind that has rules, in the order validation, permission, state
+  transition, limit, computation, each with its count; each rule shown as one row of its confidence and its statement, its
   feature or use case, entities and evidence folded under it.
 - **WIT-29** (deterministic) In the lists of features of a domain page and of use cases of a feature page, a
   confidence must be shown, with its rationale, only when it is under 100 %; the page of the item keeps it in full.

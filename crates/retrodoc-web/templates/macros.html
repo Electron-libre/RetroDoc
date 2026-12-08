@@ -56,14 +56,17 @@
 
 {% macro evidence(evidence) %}{{ t.evidence(*evidence.kind) }} {% if let Some(href) = evidence.code %}<a href="{{ href }}"><code>{{ evidence.text }}</code></a>{% else %}“{{ evidence.text }}”{% endif %}{% if let Some(source) = evidence.source %} (<code>{{ source }}</code>){% endif %}{% endmacro %}
 
-{% macro rules(rules) %}
-{% if !rules.is_empty() %}
+{% macro rules(groups) %}
+{% if !groups.is_empty() %}
 <h2>{{ t.doc.business_rules }}</h2>
+{% for group in groups %}
+<h3 class="rule-kind">{{ t.doc.kind(*group.kind) }} <span class="counts">{{ group.rules.len() }}</span></h3>
 <ul class="rules">
-  {% for rule in rules %}
-  <li id="{{ rule.anchor }}">
-    {{ rule.statement }} <span class="muted">({{ t.doc.kind(*rule.kind) }}, {% call badge_why(rule.confidence) %}{% endcall %})</span>
+  {% for rule in group.rules %}
+  <li id="{{ rule.anchor }}"><details class="rule">
+    <summary>{% call badge(rule.confidence) %}{% endcall %} {{ rule.statement }}</summary>
     <ul>
+      {% if let Some(why) = rule.confidence.rationale %}<li class="muted">{{ why }}</li>{% endif %}
       {% if !rule.entities.is_empty() %}<li>{{ t.doc.entities }} {{ rule.entities|join(", ") }}</li>{% endif %}
       {% if !rule.use_cases.is_empty() %}<li>{{ t.doc.rule_use_cases }} {% for link in rule.use_cases %}<a href="{{ link.href }}">{{ link.name }}</a>{% if !loop.last %}, {% endif %}{% endfor %}</li>{% endif %}
       {% for evidence in rule.evidence %}
@@ -73,9 +76,10 @@
       <li>{{ t.doc.existing_doc }} {% call doc_link(doc) %}{% endcall %}</li>
       {% endfor %}
     </ul>
-  </li>
+  </details></li>
   {% endfor %}
 </ul>
+{% endfor %}
 {% endif %}
 {% endmacro %}
 

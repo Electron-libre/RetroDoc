@@ -118,6 +118,11 @@ code { color: inherit; background: var(--surface-2); padding: 0 0.25rem; border-
 .crumbs { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem; }
 .score { margin: 0.3rem 0; }
 .items li, .rules li, .docs li { margin: 0.25rem 0; }
+/* A rule in one row, its confidence then its statement, its evidence folded under it (WIT-28). */
+ul.rules { list-style: none; padding-left: 0; }
+details.rule > summary { cursor: pointer; }
+details.rule > ul { margin: var(--space-1) 0 var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
+h3.rule-kind { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-base); }
 .badge.set-apart { background: var(--surface-2); }
 /* The debt page: one line per item, its kind first, why it needs a human under it. */
 .debt { list-style: none; padding-left: 0; }

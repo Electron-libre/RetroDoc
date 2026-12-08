@@ -311,10 +311,10 @@ async fn the_domain_page_shows_its_sections_in_the_order_of_the_markdown_page() 
             "<h2>Administration and technical</h2>",
             "href=\"/domains/billing/refund-tool\"",
             "<h2>Business rules</h2>",
-            "An invoice is paid within 30 days",
             "Limit",
             "class=\"badge low\"",
             "30%",
+            "An invoice is paid within 30 days",
             "href=\"/domains/billing/pay-invoice\"",
             "<h2>Existing documentation</h2>",
         ],
@@ -391,9 +391,9 @@ async fn the_feature_page_shows_its_sections_in_the_order_of_the_markdown_page()
             "<h2>Administration and technical</h2>",
             "href=\"/domains/billing/pay-invoice/retry-job\"",
             "<h2>Business rules</h2>",
-            "An invoice is paid within 30 days",
             "Limit",
             "30%",
+            "An invoice is paid within 30 days",
             "Invoice",
             "href=\"/domains/billing/pay-invoice/pay-by-card\"",
             "app/invoice.rb:4-9",
@@ -755,8 +755,8 @@ async fn a_rule_is_shown_with_the_rationale_of_its_confidence() {
         assert_in_order(
             main_of(&page),
             &[
-                "An invoice is paid within 30 days",
                 "30%",
+                "An invoice is paid within 30 days",
                 "backed by code alone",
             ],
         );

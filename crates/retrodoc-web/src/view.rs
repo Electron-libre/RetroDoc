@@ -469,7 +469,7 @@ pub struct DomainPage {
     pub features: Vec<ItemRow>,
     /// The back-office features, set apart.
     pub back_office: Vec<ItemRow>,
-    pub rules: Vec<DomainRule>,
+    pub rules: Vec<RuleGroup<DomainRule>>,
     pub docs: Vec<DocItem>,
 }
 
@@ -596,7 +596,7 @@ pub fn domain_page(
     let features: Vec<&Feature> = docs.features_of(slug).collect();
     let (back_office, business): (Vec<&Feature>, Vec<&Feature>) =
         features.iter().partition(|f| f.back_office);
-    let rules = features
+    let rules: Vec<DomainRule> = features
         .iter()
         .flat_map(|f| {
             docs.rules()
@@ -626,7 +626,7 @@ pub fn domain_page(
             .into_iter()
             .map(|f| feature_row(docs, f, reviews))
             .collect(),
-        rules,
+        rules: by_kind(rules, |r: &DomainRule| r.kind),
         docs: doc_items(links, &ItemRef::Domain(slug.to_string())),
     })
 }
@@ -706,6 +706,45 @@ impl Evidence {
 }
 
 /// A rule on the page of its feature or of a use case it applies to.
+/// The rules of one kind a page shows, under a sub-heading with their count (WIT-28).
+pub struct RuleGroup<T> {
+    pub kind: RuleKind,
+    pub rules: Vec<T>,
+}
+
+/// The kinds of the rules, in the order of their groups on a page (WIT-28).
+pub const RULE_KINDS: [RuleKind; 5] = [
+    RuleKind::Validation,
+    RuleKind::Permission,
+    RuleKind::StateTransition,
+    RuleKind::Limit,
+    RuleKind::Computation,
+];
+
+/// `rules` grouped by their kind, in the order of [`RULE_KINDS`], each group in the order of
+/// `rules`; a kind with no rule has no group (WIT-28).
+pub fn by_kind<T>(
+    rules: impl IntoIterator<Item = T>,
+    kind: impl Fn(&T) -> RuleKind,
+) -> Vec<RuleGroup<T>> {
+    let mut groups: Vec<RuleGroup<T>> = RULE_KINDS
+        .iter()
+        .map(|&kind| RuleGroup {
+            kind,
+            rules: Vec::new(),
+        })
+        .collect();
+    for rule in rules {
+        let at = RULE_KINDS
+            .iter()
+            .position(|k| *k == kind(&rule))
+            .unwrap_or(0);
+        groups[at].rules.push(rule);
+    }
+    groups.retain(|group| !group.rules.is_empty());
+    groups
+}
+
 pub struct RuleView {
     /// The `id` of its item: `rule-<slug>`, what a search hit links to.
     pub anchor: String,
@@ -758,7 +797,7 @@ pub struct FeaturePage {
     pub use_cases: Vec<ItemRow>,
     /// The use cases `UseCase::is_technical` sets apart.
     pub technical: Vec<ItemRow>,
-    pub rules: Vec<RuleView>,
+    pub rules: Vec<RuleGroup<RuleView>>,
     pub docs: Vec<DocItem>,
     pub source_files: Vec<CodeLink>,
     pub entry_points: Vec<String>,
@@ -837,12 +876,13 @@ pub fn feature_page(
         no_use_case: use_cases.is_empty(),
         use_cases: business.iter().map(row).collect(),
         technical: technical.iter().map(row).collect(),
-        rules: docs
-            .rules()
-            .iter()
-            .filter(|r| r.belongs_to_feature(slug))
-            .map(|r| rule_view(r, feature, &use_cases, links))
-            .collect(),
+        rules: by_kind(
+            docs.rules()
+                .iter()
+                .filter(|r| r.belongs_to_feature(slug))
+                .map(|r| rule_view(r, feature, &use_cases, links)),
+            |r| r.kind,
+        ),
         docs: doc_items(links, &ItemRef::Feature(slug.to_string())),
         source_files: feature
             .source_paths
@@ -894,7 +934,7 @@ pub struct UseCasePage {
     /// The confidence pass judged the narrative unsupported by the cited code.
     pub unbacked: bool,
     pub unbacked_rationale: Option<String>,
-    pub rules: Vec<RuleView>,
+    pub rules: Vec<RuleGroup<RuleView>>,
     pub steps: Vec<StepView>,
     pub diagram: Option<String>,
     pub docs: Vec<DocItem>,
@@ -952,12 +992,13 @@ pub(crate) fn use_case_page(
             .and_then(|text| narrative_html(text, narrative_links)),
         unbacked: unbacked.is_some(),
         unbacked_rationale: unbacked.and_then(|check| Confidence::of(Some(check)).rationale),
-        rules: docs
-            .rules()
-            .iter()
-            .filter(|r| r.belongs_to_feature(feature) && r.use_cases.contains(&use_case.slug))
-            .map(|r| rule_view(r, owner, &[], links))
-            .collect(),
+        rules: by_kind(
+            docs.rules()
+                .iter()
+                .filter(|r| r.belongs_to_feature(feature) && r.use_cases.contains(&use_case.slug))
+                .map(|r| rule_view(r, owner, &[], links)),
+            |r| r.kind,
+        ),
         steps: use_case.steps.iter().map(StepView::of).collect(),
         diagram: use_case
             .diagram_mermaid
