@@ -56,7 +56,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 - State: in issues
 - Issues:
   - [web_ui_review_panel_beside_the_content](issues/done/web_ui_review_panel_beside_the_content.md)
-  - [web_debt_rows_one_layout](issues/web_debt_rows_one_layout.md)
+  - [web_debt_rows_one_layout](issues/done/web_debt_rows_one_layout.md)
   - [web_debt_triage_in_place](issues/web_debt_triage_in_place.md)
   - [web_ui_compact_business_rules](issues/web_ui_compact_business_rules.md)
   - [web_ui_contrast_of_the_controls](issues/web_ui_contrast_of_the_controls.md)
