@@ -89,15 +89,28 @@ export async function type(page, sel, text, delay = 45) {
   await pause(300);
 }
 
-/** Scrolls smoothly so that `el` sits in the upper third of the window, when it is not in view already. */
+/** Scrolls smoothly so that `el` sits in the upper third of the window, when it is not in view already. Scrolls the
+ * box that holds it when one does (the review panel), else the window. */
 export async function scrollIntoView(page, el, force = false) {
   const box = await el.boundingBox();
   if (!force && box && box.y > 70 && box.y + Math.min(box.height, 200) < H - 40) return;
-  const target = await page.evaluate(e => {
+  await page.evaluate((e, ms) => new Promise(done => {
+    let box = e.parentElement;
+    while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
     const r = e.getBoundingClientRect();
-    return Math.max(0, window.scrollY + r.top - window.innerHeight / 4);
-  }, el);
-  await smoothScroll(page, target);
+    const y0 = box ? box.scrollTop : window.scrollY;
+    const top = box ? box.getBoundingClientRect().top : 0;
+    const target = Math.max(0, y0 + r.top - top - window.innerHeight / 4);
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), k = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const y = y0 + (target - y0) * k;
+      box ? box.scrollTo(0, y) : window.scrollTo(0, y);
+      t < 1 ? requestAnimationFrame(step) : done();
+    };
+    requestAnimationFrame(step);
+  }), el, 700);
+  await pause(250);
 }
 
 export async function smoothScroll(page, target, ms = 700) {

@@ -38,11 +38,13 @@ cd scripts/doc-captures && npm install
 DEEPSEEK_API_KEY=... retrodoc ui --ask --path <copy of a linkding run> --bind 127.0.0.1:8741
 rm -f <copy>/.retrodoc/reviews.json <copy>/.retrodoc/edits.json        # start from no review
 OUT=<dir> node tour.mjs                                   # every sequence but settle, no LLM call
-OUT=<dir> CLIPS=settle,save-settled,after node tour.mjs   # settle calls the LLM (a few cents)
+OUT=<dir> CLIPS=settle node tour.mjs                      # settle calls the LLM (a few cents)
 OUT=<dir> node stills.mjs                                 # the cropped stills, once the reviews are saved
 ```
 
-`tour.mjs` names the linkding sections it reviews: another run, or another application, needs its paths. Keep the
+`tour.mjs` names the linkding sections it reviews (those of `doc-captures-linkding`, the copy of a linkding run kept in the runs directory):
+another run, or another application, needs its paths. Its `scrollIntoView` scrolls the box that holds an element
+(the review panel) before the window, so that a click reaches a button under the fold of the panel. Keep the
 GIFs under 2 MB each (880 px wide, 10 fps, 64 colours, as `lib.mjs` encodes them).
 
 ## Design variables
