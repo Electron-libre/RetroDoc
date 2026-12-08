@@ -142,7 +142,7 @@ pub fn debt_page(docs: &GeneratedDocs, filter: &DebtFilter, texts: &WebTexts) ->
         .map(|item| row(docs, item, highest, texts))
         .collect();
     DebtPage {
-        filters: filters(docs, filter, texts),
+        filters: filters(docs, filter, &list.items, texts),
         none_in_run: list.items.is_empty(),
         no_score: list.no_score,
         no_docs: list.no_docs,
@@ -408,16 +408,34 @@ fn section_row(docs: &GeneratedDocs, section: &Section) -> Named {
     }
 }
 
-fn filters(docs: &GeneratedDocs, filter: &DebtFilter, texts: &WebTexts) -> Vec<Filter> {
+/// The filters of the debt page: the kinds the items of the run have, each with its count, and
+/// the one the query asks (DBT-10), then the domains of the run.
+fn filters(
+    docs: &GeneratedDocs,
+    filter: &DebtFilter,
+    items: &[DebtItem],
+    texts: &WebTexts,
+) -> Vec<Filter> {
+    let kinds: Vec<(&str, String)> = DebtKind::ALL
+        .iter()
+        .filter_map(|kind| {
+            let count = items.iter().filter(|item| item.kind == *kind).count();
+            let label = texts.debt_kind(*kind);
+            if count > 0 {
+                Some((kind.key(), format!("{label} ({count})")))
+            } else {
+                (filter.kind.as_deref() == Some(kind.key()))
+                    .then(|| (kind.key(), label.to_string()))
+            }
+        })
+        .collect();
     vec![
         Filter::new(
             "kind",
             texts.kind,
             true,
             filter.kind.as_deref(),
-            DebtKind::ALL
-                .iter()
-                .map(|kind| (kind.key(), texts.debt_kind(*kind))),
+            kinds.iter().map(|(key, label)| (*key, label.as_str())),
         ),
         Filter::new(
             "domain",

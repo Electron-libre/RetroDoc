@@ -161,33 +161,31 @@ async fn the_debt_page_keeps_the_items_of_the_kind_and_the_domain_asked() {
 
 // spec: DBT-10
 #[tokio::test]
-async fn the_debt_form_offers_the_kinds_and_the_domains_with_the_asked_ones_selected() {
+async fn the_debt_form_offers_the_kinds_of_the_run_and_the_domains_with_the_asked_ones_selected() {
     let repo = generated_repo();
-    let page = debt(repo.path(), "/debt?kind=stale&domain=shipping").await;
+    let page = debt(repo.path(), "/debt?kind=contradicted&domain=shipping").await;
     let form = between(&page, "<form class=\"filters\"", "</form>");
     assert!(form.contains("hx-get=\"/debt\""), "{form}");
-    for kind in [
-        "low_confidence",
-        "not_scored",
-        "unbacked_narrative",
-        "technical_language",
-        "set_apart",
-        "contradicted",
-        "undocumented",
-        "entry_point_without_feature",
-        "no_domain",
-        "no_behaviour",
-        "not_analysed",
+    for (kind, label) in [
+        ("low_confidence", "Low confidence (1)"),
+        ("not_scored", "Not scored (1)"),
+        ("stale", "Stale (2)"),
     ] {
         assert!(
             form.contains(&format!(
-                "<input type=\"radio\" name=\"kind\" value=\"{kind}\">"
+                "<input type=\"radio\" name=\"kind\" value=\"{kind}\"> {label}</label>"
             )),
             "{kind}: {form}"
         );
     }
+    for absent in ["undocumented", "no_domain", "not_analysed"] {
+        assert!(
+            !form.contains(&format!("value=\"{absent}\"")),
+            "{absent}: {form}"
+        );
+    }
     assert!(
-        form.contains("<input type=\"radio\" name=\"kind\" value=\"stale\" checked>"),
+        form.contains("<input type=\"radio\" name=\"kind\" value=\"contradicted\" checked> Contradicted</label>"),
         "{form}"
     );
     assert!(!form.contains("value=\"\" checked"), "{form}");

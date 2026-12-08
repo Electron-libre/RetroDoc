@@ -128,7 +128,7 @@ web interface, the MCP server and the CLI read is in `retrodoc-docs`: `docs/crat
   or its reasons and a link to its page, an item marked wrong or to review with why its review is outdated, an outdated edit with why (the
   `outdated` macro of `macros.html`, `review::OutdatedView`, `OutdatedView::of_edit` saying "since the edit"), a doc item with its kind or the sections that contradict it
   (linked to `/docs/`), a folder with its files or entry points folded under it (linked to `/code/`), an item of a domain, a feature or a use case of the run with the one action of its page, "Review" (`DebtRow::actions`, `m::section_actions` labelled with the name of the section, SFM-7), an item with a page and no form (a rule) "Open", a link to it, kept by
-  `?kind=` and `?domain=` (`debt::DebtFilter`; a folder has no domain); then, under "Fixed" (`#debt-fixed`, shown
+  `?kind=` and `?domain=` (`debt::DebtFilter`; a folder has no domain; the form offers only the kinds the run has, each with its count, and the one asked, DBT-10); then, under "Fixed" (`#debt-fixed`, shown
   only when the filters keep one; `specs/debt-fixed.md`), the sections a human settled (`DebtList::fixed`,
   `debt::FixedRow`): the verdict badge, the link, the comment, the author and date of the review, the edit saved after
   it, the kinds it took out, kept by the same filters (`DebtFilter::keeps_fixed`: its domain, a kind it took out) and

@@ -51,8 +51,8 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
 1. [x] One row layout: the row template, "Open" for an item with a page and no form, the priority gauge with its
    parts in `details`, the styles; verified by debt page tests of the order of a row and its action; makes true
    DBT-27, DBT-40 (about 350 lines). (autonomous)
-2. [ ] The kinds the run has: the kind filter built from the items of the run with their counts, plus the kind
-   asked; verified by a debt page test; makes true DBT-10 (about 150 lines).
+2. [x] The kinds the run has: the kind filter built from the items of the run with their counts, plus the kind
+   asked; verified by a debt page test; makes true DBT-10 (about 150 lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -76,4 +76,10 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
 - checks: `tests/debt_rows.rs` new, the priority test of `debt_page.rs` updated, all green; lint clean; docs
   `docs/dev/web-ui.md`, `docs/crates/render-mcp-cli.md`; shots at 1440 and 500 px checked.
 - red: DBT-40, DBT-27: no `details.priority` in a row; a rule offered no action.
+
+## Summary of deliverable 2
+- done: `debt::filters` offers the kinds the items of the run have, labelled with their count, and the kind asked
+  even with no item; `specs/debt-view.md` accepted.
+- checks: the DBT-10 test of `debt_page.rs` rewritten, all green; lint clean; docs updated.
+- red: DBT-10: the form offered "Low confidence" without its count, and the kinds the run lacks.
 
