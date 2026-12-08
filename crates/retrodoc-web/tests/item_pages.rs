@@ -312,7 +312,7 @@ async fn the_domain_page_shows_its_sections_in_the_order_of_the_markdown_page() 
             "href=\"/domains/billing/refund-tool\"",
             "<h2>Business rules</h2>",
             "Limit",
-            "class=\"badge low\"",
+            "class=\"badge low conf-low\"",
             "30%",
             "An invoice is paid within 30 days",
             "href=\"/domains/billing/pay-invoice\"",

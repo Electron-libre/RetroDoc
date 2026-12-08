@@ -14,9 +14,11 @@ use retrodoc_render::Texts;
 use crate::code::CiterKind;
 use crate::view::{EvidenceKind, Group, ReferencePage};
 
+mod confidence;
 mod debt;
 mod review;
 
+pub use confidence::ConfidenceTexts;
 pub use debt::DebtRowTexts;
 pub use review::{OutdatedTexts, ReviewTexts};
 
@@ -181,6 +183,8 @@ pub struct WebTexts {
     pub history_page: HistoryTexts,
     pub review: ReviewTexts,
     pub debt_row: DebtRowTexts,
+    /// The levels of a confidence badge and their legend (WIT-30).
+    pub confidence_levels: ConfidenceTexts,
     pub edit: EditTexts,
     pub ask: AskTexts,
     pub settle: crate::settle_texts::SettleTexts,
@@ -736,6 +740,7 @@ impl WebTexts {
         },
         review: ReviewTexts::ENGLISH,
         debt_row: DebtRowTexts::ENGLISH,
+        confidence_levels: ConfidenceTexts::ENGLISH,
         errors: ErrorTexts {
             unknown_status: "Unknown review status.",
             no_section: "The last run has no such section.",
@@ -1129,6 +1134,7 @@ impl WebTexts {
         },
         review: ReviewTexts::FRENCH,
         debt_row: DebtRowTexts::FRENCH,
+        confidence_levels: ConfidenceTexts::FRENCH,
         errors: ErrorTexts {
             unknown_status: "Statut de relecture inconnu.",
             no_section: "Le dernier run n'a pas cette section.",

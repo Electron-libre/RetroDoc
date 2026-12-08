@@ -1,6 +1,6 @@
 ---
 id: WIT
-status: draft
+status: accepted
 adrs: [0039]
 ---
 

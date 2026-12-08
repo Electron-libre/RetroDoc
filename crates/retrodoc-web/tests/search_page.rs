@@ -251,7 +251,10 @@ async fn each_hit_shows_its_title_and_confidence_with_a_link() {
     assert!(feature.contains(">Pay an invoice</a>"), "{feature}");
     assert!(feature.contains("80%"), "{feature}");
     let use_case = hit(found, "/domains/billing/pay-invoice/by-card");
-    assert!(use_case.contains("class=\"badge low\""), "{use_case}");
+    assert!(
+        use_case.contains("class=\"badge low conf-low\""),
+        "{use_case}"
+    );
     let concept = hit(found, "/glossary#invoice-line");
     assert!(concept.contains(">Invoice Line</a>"), "{concept}");
     assert!(!concept.contains("badge"), "{concept}");

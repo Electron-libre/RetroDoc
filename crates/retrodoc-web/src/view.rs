@@ -341,11 +341,18 @@ pub fn tree(docs: &GeneratedDocs) -> Vec<TreeDomain> {
         .collect()
 }
 
+/// The confidence from which a badge shows high (WIT-30).
+pub const HIGH_CONFIDENCE: f32 = 0.8;
+
 /// A confidence score as a badge: `80%`, or `None` not scored, flagged low under
 /// [`LOW_CONFIDENCE_THRESHOLD`], with why the model gave it.
 pub struct Confidence {
     pub percent: Option<String>,
     pub low: bool,
+    /// Its level, 0 low, 1 medium (under [`HIGH_CONFIDENCE`]), 2 high; `None` not scored (WIT-30).
+    pub level: Option<usize>,
+    /// Shown as 100 %: a list leaves it out (WIT-29).
+    pub full: bool,
     pub rationale: Option<String>,
 }
 
@@ -356,11 +363,21 @@ impl Confidence {
             None => Self {
                 percent: None,
                 low: false,
+                level: None,
+                full: false,
                 rationale: None,
             },
             Some(s) => Self {
                 percent: Some(format!("{:.0}%", s.value * 100.0)),
                 low: s.value < LOW_CONFIDENCE_THRESHOLD,
+                level: Some(if s.value < LOW_CONFIDENCE_THRESHOLD {
+                    0
+                } else if s.value < HIGH_CONFIDENCE {
+                    1
+                } else {
+                    2
+                }),
+                full: s.value >= 0.995,
                 rationale: s
                     .rationale
                     .as_deref()

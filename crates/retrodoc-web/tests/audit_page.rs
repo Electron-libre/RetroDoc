@@ -294,7 +294,8 @@ async fn the_figures_the_run_has_are_shown_and_the_missing_ones_say_how_to_get_t
     let confidence = between(&page, "id=\"audit-confidence\"", "</section>");
     // The mean of 30% and 90%.
     assert!(
-        confidence.contains("<span class=\"badge\">60%</span>"),
+        confidence
+            .contains("<span class=\"badge conf-medium\" title=\"medium confidence\">60%</span>"),
         "{confidence}"
     );
     let stale = between(&page, "id=\"audit-stale\"", "</section>");
@@ -320,7 +321,8 @@ async fn an_overall_confidence_below_the_threshold_is_flagged_low() {
 
     let confidence = between(&page, "id=\"audit-confidence\"", "</section>");
     assert!(
-        confidence.contains("<span class=\"badge low\">20%</span>"),
+        confidence
+            .contains("<span class=\"badge low conf-low\" title=\"low confidence\">20%</span>"),
         "{confidence}"
     );
 }

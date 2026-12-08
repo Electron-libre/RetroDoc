@@ -114,6 +114,10 @@ td.count { text-align: right; }
 }
 /* Low confidence and stale are warnings, not failures: no red, the label carries the meaning. */
 .badge.low, .badge.stale { color: var(--gold-light); border-color: var(--gold-dark); }
+/* The three levels of a confidence (WIT-30): low in gold, medium muted, high in silver. */
+.badge.conf-low { color: var(--gold-light); border-color: var(--gold-dark); }
+.badge.conf-high { color: var(--silver); border-color: var(--border-control); }
+.credit .legend { margin: 0 0 var(--space-2); color: var(--text-muted); }
 code { color: inherit; background: var(--surface-2); padding: 0 0.25rem; border-radius: 0.2rem; }
 .crumbs { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem; }
 .score { margin: 0.3rem 0; }
@@ -182,6 +186,8 @@ table.trends th[scope="row"], table.trends-debt th[scope="row"] { font-weight: n
 .trend-point { fill: var(--gold-chart); stroke: var(--surface); stroke-width: 2; }
 .trend-value { fill: var(--text); font-size: 12px; }
 .narrative { font-size: 1.05rem; }
+/* The prose no wider than a readable line; tables and diagrams keep the width of the content (WEB-131). */
+main :is(p, ul, ol, dl, .narrative) { max-width: 75ch; }
 .steps li { margin: 0.4rem 0; }
 .cited { font-size: 0.85rem; color: var(--text-muted); }
 pre { background: var(--surface); border: 1px solid var(--border); padding: 0.6rem; overflow-x: auto; }

@@ -41,14 +41,34 @@ A score shows in the lists only when under 100 %, the badges take three levels w
 is bounded to 75 characters. Out of scope: the scores of the pages of the items, kept in full.
 
 ## Plan
-1. [ ] The lists of features and use cases show a score only under 100 %; verified by page tests; makes true WIT-29
-   (about 200 lines).
-2. [ ] Three levels of confidence with a legend; verified by page tests; makes true WIT-30 (about 250 lines).
-3. [ ] The prose bounded to 75ch; verified by a stylesheet test and screenshots; makes true WEB-131 (about 60
-   lines).
+1. [x] The lists of features and use cases show a score only under 100 %; verified by page tests; makes true WIT-29
+   (about 200 lines). (autonomous)
+2. [x] Three levels of confidence with a legend; verified by page tests; makes true WIT-30 (about 250 lines). (autonomous)
+3. [x] The prose bounded to 75ch; verified by a stylesheet test and screenshots; makes true WEB-131 (about 60
+   lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
 - Answers (user, 2026-12-08): 1 a (high from 80 %), 2 a (`<details>` opened by a few lines of script on a wide window, folded without script), 3 a (no "Show all"), 4 a (a score in the lists under 100 %)
 - Base commit: 630953cc505448b4f3ba0ae4e13a2c5b6c458fd8
 - Queue: web_ui_contrast_of_the_controls, web_ui_compact_business_rules, web_ui_show_only_the_exceptions, web_ui_navigation_and_mobile_tree
+- Deliverables 1 to 3 done in one commit: they share the confidence badge, its macro and its tests.
+- The classes of the levels are `conf-low`, `conf-medium`, `conf-high`: `level-n` already names the cells of the
+  heatmap, whose background a first try took.
+- The legend sits in the footer of every page, the level of a badge in its `title`.
+
+## Summary (deliverables 1 to 3)
+done: the lists show a score only under 100 %, a badge shows its level with a legend at the foot of the page, the
+prose is at most 75ch wide.
+
+| check | result |
+|---|---|
+| tests | `tests/score_exceptions.rs` new; `audit_page`, `search_page`, `item_pages` updated for the classes of the levels |
+| lint | clippy pedantic clean |
+| specs | WIT-29, WIT-30, WEB-131 traced; `specs/web-items.md` accepted; `specs/web-ui.md` draft until WEB-128, WEB-129 |
+| docs | `docs/dev/web-ui.md` (badge, prose) |
+| screenshot | linkding "Bookmark CRUD Operations" at 1440: 11 of 12 use cases without score, the line under 75ch |
+
+red: WIT-29, WIT-30: every row showed its score and no badge named a level.
+
+Issue done.

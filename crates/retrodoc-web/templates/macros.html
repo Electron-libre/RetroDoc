@@ -1,4 +1,4 @@
-{% macro badge(confidence) %}<span class="badge{% if confidence.low %} low{% endif %}">{{ t.confidence(confidence.percent.as_ref()) }}</span>{% endmacro %}
+{% macro badge(confidence) %}<span class="badge{% if confidence.low %} low{% endif %}{% if let Some(level) = confidence.level %} conf-{{ ["low", "medium", "high"][*level] }}" title="{{ t.confidence_levels.levels[*level] }}{% endif %}">{{ t.confidence(confidence.percent.as_ref()) }}</span>{% endmacro %}
 
 {% macro badge_why(confidence) %}{% call badge(confidence) %}{% endcall %}{% if let Some(why) = confidence.rationale %} <span class="muted">{{ why }}</span>{% endif %}{% endmacro %}
 
@@ -31,7 +31,7 @@
 {% macro items(rows) %}
 <ul class="items">
   {% for row in rows %}
-  <li><a href="{{ row.href }}">{{ row.name }}</a> {% call badge_why(row.confidence) %}{% endcall %}{% call review_badge(row.review) %}{% endcall %}{% call edited_badge(row.edited) %}{% endcall %}{% if !row.description.is_empty() %}: {{ row.description }}{% endif %}</li>
+  <li><a href="{{ row.href }}">{{ row.name }}</a>{% if !row.confidence.full %} {% call badge_why(row.confidence) %}{% endcall %}{% endif %}{% call review_badge(row.review) %}{% endcall %}{% call edited_badge(row.edited) %}{% endcall %}{% if !row.description.is_empty() %}: {{ row.description }}{% endif %}</li>
   {% endfor %}
 </ul>
 {% endmacro %}
