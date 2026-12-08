@@ -407,10 +407,16 @@ async fn each_item_shows_its_priority_and_its_parts_from_the_history() {
     let page = debt_with_history(repo.path()).await;
     let items = items(&page);
 
+    // The value in the summary of the gauge, the parts folded under it (DBT-27).
     let shows = |at: usize, kind: &str, priority: &str| {
         let item: &str = items[at];
         assert!(item.contains(kind), "{item}");
-        assert!(item.contains(priority), "{item}");
+        let (value, parts) = priority.split_once(": ").unwrap();
+        assert!(item.contains(&format!("<summary>{value} <meter")), "{item}");
+        assert!(
+            item.contains(&format!("<span class=\"muted\">{parts}</span>")),
+            "{item}"
+        );
     };
     // 1 × 1 × (1 + ln 2): the one commit of the file its steps cite.
     shows(

@@ -21,24 +21,28 @@
   <ul class="debt">
     {% for item in page.items %}
     <li class="debt-item">
+      <div class="row-head">
       <span class="badge kind">{{ item.kind }}</span>
       {% if let Some(folder) = item.folder %}
       <code>{{ folder.path }}</code>
-      <details class="folder"><summary>{{ folder.count }}</summary><ul>{% for entry in folder.entries %}<li>{% if let Some(href) = entry.href %}<a href="{{ href }}">{{ entry.name }}</a>{% else %}{{ entry.name }}{% endif %}</li>{% endfor %}</ul></details>
       {% else %}
       {% if let Some(kind) = item.item_kind %}<span class="muted">{{ kind }}</span>{% endif %}
       {% if let Some(href) = item.href %}<a href="{{ href }}">{{ item.name }}</a>{% else %}{{ item.name }} <span class="muted">({{ t.not_in_the_run }})</span>{% endif %}
       {% endif %}
       {% if let Some(feature) = item.feature %}<span class="muted">{{ t.feature }}{{ t.colon }} {{ feature }}</span>{% endif %}
       {% if let Some(domain) = item.domain %}<span class="muted">{{ t.domain }}{{ t.colon }} {{ domain }}</span>{% endif %}
+      <details class="priority"><summary>{{ t.debt_row.priority }} {{ item.priority.value }} <meter min="0" max="{{ item.priority.gauge.1 }}" value="{{ item.priority.gauge.0 }}"></meter></summary><span class="muted">{{ item.priority.parts }}</span></details>
+      {% if item.actions %}{% if let Some(href) = item.href %}{% call m::section_actions(href, item.name, true) %}{% endcall %}{% endif %}{% else if let Some(href) = item.href %}<a class="button secondary" href="{{ href }}">{{ t.debt_row.open }}</a>{% endif %}
+      </div>
+      <div class="why-line">
       {% if let Some(score) = item.score %}{% call m::badge(score) %}{% endcall %}{% endif %}
       {% if let Some(why) = item.rationale %}<span class="why">{{ why }}</span>{% endif %}
       {% call m::outdated(item.outdated) %}{% endcall %}
       {% if !item.reasons.is_empty() %}<span class="why">{{ t.debt.set_apart_for }} {% for reason in item.reasons %}{{ reason }}{% if !loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
-      <span class="muted priority">{{ item.priority }}</span>
-      {% if item.actions %}{% if let Some(href) = item.href %}{% call m::section_actions(href, item.name, true) %}{% endcall %}{% endif %}{% endif %}
+      {% if let Some(folder) = item.folder %}<details class="folder"><summary>{{ folder.count }}</summary><ul>{% for entry in folder.entries %}<li>{% if let Some(href) = entry.href %}<a href="{{ href }}">{{ entry.name }}</a>{% else %}{{ entry.name }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
       {% for c in item.contradictions %}<span class="why"><a href="{{ c.section.href }}">{{ c.section.name }}</a> {{ t.debt.doc_states }}{{ t.colon }} {{ c.doc_states }}; {{ t.debt.docs_state }}{{ t.colon }} {{ c.item_states }}</span>{% endfor %}
       {% if !item.changed.is_empty() %}<span class="why">{{ t.changed_since_the_run }} {% for file in item.changed %}<code>{{ file.path }}</code> ({% if file.deleted %}{{ t.deleted }}{% else %}{{ t.modified }}{% endif %}){% if !loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>

@@ -84,10 +84,21 @@ pub struct DebtRow {
     pub outdated: Option<OutdatedView>,
     /// What a doc item is: a domain, a feature, a use case or a rule.
     pub item_kind: Option<&'static str>,
-    /// Its priority and its parts, its entry points among them.
-    pub priority: String,
+    /// Its priority and its parts, its entry points among them (DBT-27).
+    pub priority: PriorityView,
     pub contradictions: Vec<ContradictionView>,
     pub folder: Option<FolderView>,
+}
+
+/// The priority of an item: its value on a gauge whose end is the highest priority of the run,
+/// and its parts, folded under it (DBT-27).
+pub struct PriorityView {
+    /// `1.69`.
+    pub value: String,
+    /// The value and the end of the gauge, unrounded.
+    pub gauge: (f64, f64),
+    /// `weight 1.00, weakness 1.00, 1 commit, 0 entry points`.
+    pub parts: String,
 }
 
 /// A section of the project's docs that contradicts an item.
@@ -119,11 +130,16 @@ pub struct FolderEntry {
 pub fn debt_page(docs: &GeneratedDocs, filter: &DebtFilter, texts: &WebTexts) -> DebtPage {
     let reviews = crate::review::load(docs);
     let list = debt(docs, reviews.as_ref().unwrap_or(&Reviews::default()));
+    let highest = list
+        .items
+        .iter()
+        .map(|item| item.priority.value())
+        .fold(0.0, f64::max);
     let items = list
         .items
         .iter()
         .filter(|item| filter.keeps(item))
-        .map(|item| row(docs, item, texts))
+        .map(|item| row(docs, item, highest, texts))
         .collect();
     DebtPage {
         filters: filters(docs, filter, texts),
@@ -207,7 +223,7 @@ impl DebtFilter {
     }
 }
 
-fn row(docs: &GeneratedDocs, item: &DebtItem, texts: &WebTexts) -> DebtRow {
+fn row(docs: &GeneratedDocs, item: &DebtItem, highest: f64, texts: &WebTexts) -> DebtRow {
     let named = match &item.subject {
         Subject::Section(section) => section_row(docs, section),
         Subject::Domain(slug) => domain_row(docs, slug),
@@ -295,7 +311,11 @@ fn row(docs: &GeneratedDocs, item: &DebtItem, texts: &WebTexts) -> DebtRow {
                 OutdatedView::of
             }),
         item_kind,
-        priority: texts.priority(&item.priority),
+        priority: PriorityView {
+            value: format!("{:.2}", item.priority.value()),
+            gauge: (item.priority.value(), highest),
+            parts: texts.priority(&item.priority),
+        },
         contradictions,
         folder,
     }

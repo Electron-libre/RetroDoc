@@ -48,9 +48,9 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
 0. [x] Move the run of the debt tests (`generated_repo`, `uncovered_docs`, the router helpers) from
    `tests/debt_page.rs` to `tests/debt_run/mod.rs`, no change, so that `tests/debt_rows.rs` and the tests of
    `web_debt_triage_in_place` share it; verified by the debt tests unchanged and green. (autonomous)
-1. [ ] One row layout: the row template, "Open" for an item with a page and no form, the priority gauge with its
+1. [x] One row layout: the row template, "Open" for an item with a page and no form, the priority gauge with its
    parts in `details`, the styles; verified by debt page tests of the order of a row and its action; makes true
-   DBT-27, DBT-40 (about 350 lines).
+   DBT-27, DBT-40 (about 350 lines). (autonomous)
 2. [ ] The kinds the run has: the kind filter built from the items of the run with their counts, plus the kind
    asked; verified by a debt page test; makes true DBT-10 (about 150 lines).
 
@@ -68,3 +68,12 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
   section templates; no impact on the rows of the debt.
 - Added deliverable 0, a move with no change: the tests of the rows need the run with an undocumented rule that
   only `tests/debt_page.rs` built, and that file is over the size limit.
+
+## Summary of deliverable 1
+- done: `debt_list.html` rows as `div.row-head` (kind, section, feature, domain, `details.priority` with a gold
+  `<meter>` against the highest priority of the run and the parts folded, one action: Review or "Open") then
+  `div.why-line`; `debt::PriorityView`; the parts-only `priority` text and `texts/debt.rs` (`Priority`, `Open`).
+- checks: `tests/debt_rows.rs` new, the priority test of `debt_page.rs` updated, all green; lint clean; docs
+  `docs/dev/web-ui.md`, `docs/crates/render-mcp-cli.md`; shots at 1440 and 500 px checked.
+- red: DBT-40, DBT-27: no `details.priority` in a row; a rule offered no action.
+

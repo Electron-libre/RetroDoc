@@ -123,11 +123,11 @@ web interface, the MCP server and the CLI read is in `retrodoc-docs`: `docs/crat
   that resets them (`view::active_filters`, the `active_filters` macro), refreshed with it. The debt page, `/debt` (`debt::debt_page`, `debt.html`, under the "Audit" group of the header and
   counted in "Start here"; `specs/debt-view.md`), lists the items of `retrodoc_docs::debt::debt` (the stale ones judged
   at each request, off the async workers, with the reviews read then: a `reviews.json` that can't be read is said, and
-  the debt listed as if no section was reviewed), highest priority first, each with its priority and its parts (weight,
+  the debt listed as if no section was reviewed), highest priority first, each row in one layout (DBT-40: its kind, its section, feature and domain, its priority, its one action, then its score or reason on a line of its own) with its priority on a `<meter>` whose end is the highest priority of the run and its parts folded under it (`debt::PriorityView`, DBT-27: weight,
   weakness, commits, entry points; the page says when the git history could not be read), its kind, the names of its section, feature and domain, its score
   or its reasons and a link to its page, an item marked wrong or to review with why its review is outdated, an outdated edit with why (the
   `outdated` macro of `macros.html`, `review::OutdatedView`, `OutdatedView::of_edit` saying "since the edit"), a doc item with its kind or the sections that contradict it
-  (linked to `/docs/`), a folder with its files or entry points folded under it (linked to `/code/`), an item of a domain, a feature or a use case of the run with the one action of its page, "Review" (`DebtRow::actions`, `m::section_actions` labelled with the name of the section, SFM-7), kept by
+  (linked to `/docs/`), a folder with its files or entry points folded under it (linked to `/code/`), an item of a domain, a feature or a use case of the run with the one action of its page, "Review" (`DebtRow::actions`, `m::section_actions` labelled with the name of the section, SFM-7), an item with a page and no form (a rule) "Open", a link to it, kept by
   `?kind=` and `?domain=` (`debt::DebtFilter`; a folder has no domain); then, under "Fixed" (`#debt-fixed`, shown
   only when the filters keep one; `specs/debt-fixed.md`), the sections a human settled (`DebtList::fixed`,
   `debt::FixedRow`): the verdict badge, the link, the comment, the author and date of the review, the edit saved after

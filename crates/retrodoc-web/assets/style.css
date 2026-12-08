@@ -122,6 +122,20 @@ code { color: inherit; background: var(--surface-2); padding: 0 0.25rem; border-
 .debt .muted { margin-left: 0.5rem; font-size: 0.9rem; }
 .debt .badge.kind { min-width: 9rem; text-align: center; margin-right: 0.4rem; }
 .debt .why { display: block; margin-top: 0.2rem; font-size: 0.9rem; color: var(--text-muted); }
+/* One layout per row (DBT-40): its kind, its name, where it is, its priority, then its one action
+   at the right; its score or reason on a line of its own under it. */
+.debt .row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.debt .row-head .muted { margin-left: 0; }
+.debt .row-head details.priority { margin-left: auto; font-size: var(--text-sm); color: var(--text-muted); }
+.debt details.priority summary { cursor: pointer; white-space: nowrap; }
+.debt details.priority meter { width: 4rem; height: 0.5rem; vertical-align: middle; }
+.debt details.priority meter::-webkit-meter-bar { background: var(--surface-2); border: none; border-radius: var(--radius-pill); }
+.debt details.priority meter::-webkit-meter-optimum-value { background: var(--gold-chart); border-radius: var(--radius-pill); }
+.debt details.priority meter::-moz-meter-bar { background: var(--gold-chart); }
+.debt details.priority[open] > span { display: block; }
+.debt .row-head .section-actions, .debt .row-head > .button { margin: 0; }
+.debt .why-line { margin-left: calc(9rem + var(--space-2)); }
+.debt .why-line .why:first-child { margin-top: 0; }
 /* The audit page: the figures in a grid, then the heatmap of the debt. One hue, the gold, from
    the surface to gold-light in 4 steps 15 apart in OKLab; the count is written in every cell
    above 0, in the text colour on the 2 dark steps and the background colour on the 2 bright ones
@@ -468,4 +482,5 @@ form.ask .keys { font-size: 0.85em; margin-left: auto; }
   .layout { flex-direction: column; }
   .tree { flex: none; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
   main { padding: var(--space-4); }
+  .debt .why-line { margin-left: 0; }
 }

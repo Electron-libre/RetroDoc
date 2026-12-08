@@ -14,8 +14,10 @@ use retrodoc_render::Texts;
 use crate::code::CiterKind;
 use crate::view::{EvidenceKind, Group, ReferencePage};
 
+mod debt;
 mod review;
 
+pub use debt::DebtRowTexts;
 pub use review::{OutdatedTexts, ReviewTexts};
 
 /// The kind of a hit of the search panel, one per kind of entry of the index.
@@ -178,6 +180,7 @@ pub struct WebTexts {
     pub audit_page: AuditTexts,
     pub history_page: HistoryTexts,
     pub review: ReviewTexts,
+    pub debt_row: DebtRowTexts,
     pub edit: EditTexts,
     pub ask: AskTexts,
     pub settle: crate::settle_texts::SettleTexts,
@@ -260,9 +263,8 @@ pub struct DebtTexts {
     pub item_kinds: [&'static str; 4],
     /// `entry point`, `entry points`, `file`, `files`.
     pub counted: [&'static str; 4],
-    /// The priority of an item and its parts: `Priority 0.52: weight 0.25, weakness 1.00, 2 commits, 0
-    /// entry points`.
-    pub priority: fn(f64, f32, f32, String, String) -> String,
+    /// The parts of the priority of an item: `weight 0.25, weakness 1.00, 2 commits, 0 entry points`.
+    pub priority: fn(f32, f32, String, String) -> String,
     /// `commit`, `commits`.
     pub commits: [&'static str; 2],
     /// The git history could not be read: no item counts a commit.
@@ -628,11 +630,8 @@ impl WebTexts {
                 undocumented. Name the docs in <code>existing_docs_paths</code> of <code>retrodoc.toml</code>.",
             item_kinds: ["domain", "feature", "use case", "rule"],
             counted: ["entry point", "entry points", "file", "files"],
-            priority: |value, weight, weakness, commits, entry_points| {
-                format!(
-                    "Priority {value:.2}: weight {weight:.2}, weakness {weakness:.2}, {commits}, \
-                     {entry_points}"
-                )
+            priority: |weight, weakness, commits, entry_points| {
+                format!("weight {weight:.2}, weakness {weakness:.2}, {commits}, {entry_points}")
             },
             commits: ["commit", "commits"],
             no_history: "The git history could not be read: every item counts 0 commits.",
@@ -736,6 +735,7 @@ impl WebTexts {
             business_language: "Business language",
         },
         review: ReviewTexts::ENGLISH,
+        debt_row: DebtRowTexts::ENGLISH,
         errors: ErrorTexts {
             unknown_status: "Unknown review status.",
             no_section: "The last run has no such section.",
@@ -1022,11 +1022,8 @@ impl WebTexts {
                 contredit ou non documenté. Nommez les docs dans <code>existing_docs_paths</code> de <code>retrodoc.toml</code>.",
             item_kinds: ["domaine", "fonctionnalité", "cas d'usage", "règle"],
             counted: ["point d'entrée", "points d'entrée", "fichier", "fichiers"],
-            priority: |value, weight, weakness, commits, entry_points| {
-                format!(
-                    "Priorité {value:.2} : poids {weight:.2}, faiblesse {weakness:.2}, {commits}, \
-                     {entry_points}"
-                )
+            priority: |weight, weakness, commits, entry_points| {
+                format!("poids {weight:.2}, faiblesse {weakness:.2}, {commits}, {entry_points}")
             },
             commits: ["commit", "commits"],
             no_history: "L'historique git n'a pas pu être lu : chaque élément compte 0 commit.",
@@ -1131,6 +1128,7 @@ impl WebTexts {
             business_language: "Langage métier",
         },
         review: ReviewTexts::FRENCH,
+        debt_row: DebtRowTexts::FRENCH,
         errors: ErrorTexts {
             unknown_status: "Statut de relecture inconnu.",
             no_section: "Le dernier run n'a pas cette section.",
@@ -1282,13 +1280,12 @@ impl WebTexts {
         self.debt.item_kinds[at]
     }
 
-    /// The priority of a debt item and its parts.
+    /// The parts of the priority of a debt item.
     #[must_use]
     pub fn priority(&self, priority: &Priority) -> String {
         let [commit, commits] = self.debt.commits;
         let [entry_point, entry_points] = [self.debt.counted[0], self.debt.counted[1]];
         (self.debt.priority)(
-            priority.value(),
             priority.weight,
             priority.weakness,
             self.count(
