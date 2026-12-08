@@ -45,6 +45,9 @@ parts folded, one action: Review, Open or none, then its score or reason on its 
 the kinds the run has, each with its count. Out of scope: reviewing in place (DRV).
 
 ## Plan
+0. [x] Move the run of the debt tests (`generated_repo`, `uncovered_docs`, the router helpers) from
+   `tests/debt_page.rs` to `tests/debt_run/mod.rs`, no change, so that `tests/debt_rows.rs` and the tests of
+   `web_debt_triage_in_place` share it; verified by the debt tests unchanged and green. (autonomous)
 1. [ ] One row layout: the row template, "Open" for an item with a page and no form, the priority gauge with its
    parts in `details`, the styles; verified by debt page tests of the order of a row and its action; makes true
    DBT-27, DBT-40 (about 350 lines).
@@ -61,3 +64,7 @@ the kinds the run has, each with its count. Out of scope: reviewing in place (DR
 - File size: `src/texts.rs`, `src/view.rs` and `tests/debt_page.rs` are over the limit: the counts of the kinds are
   built in `src/debt.rs` (no change to `Filter`), the new label in a new `src/texts/debt.rs`, the tests in a new
   `tests/debt_rows.rs`.
+- Stale plan check (after `web_ui_review_panel_beside_the_content`): it changed `assets/style.css` and the
+  section templates; no impact on the rows of the debt.
+- Added deliverable 0, a move with no change: the tests of the rows need the run with an undocumented rule that
+  only `tests/debt_page.rs` built, and that file is over the size limit.
