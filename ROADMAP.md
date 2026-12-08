@@ -53,7 +53,7 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
 - Why: a design review of the shots of every page (2026-12-08, 97bd7d0a, a linkding run) found the review form above
   the content of every section page, a round trip per debt item to review it, rules several screens long, and the
   edges of the fields at a contrast of 1.35:1.
-- State: in issues
+- State: done
 - Issues:
   - [web_ui_review_panel_beside_the_content](issues/done/web_ui_review_panel_beside_the_content.md)
   - [web_debt_rows_one_layout](issues/done/web_debt_rows_one_layout.md)
@@ -61,4 +61,4 @@ in `docs/findings.md` and the closed issues in `issues/done/`.
   - [web_ui_compact_business_rules](issues/done/web_ui_compact_business_rules.md)
   - [web_ui_contrast_of_the_controls](issues/done/web_ui_contrast_of_the_controls.md)
   - [web_ui_show_only_the_exceptions](issues/done/web_ui_show_only_the_exceptions.md)
-  - [web_ui_navigation_and_mobile_tree](issues/web_ui_navigation_and_mobile_tree.md)
+  - [web_ui_navigation_and_mobile_tree](issues/done/web_ui_navigation_and_mobile_tree.md)
