@@ -32,6 +32,8 @@ pub struct ReviewTexts {
     pub saved: &'static str,
     /// The action of a section that leads to its form (SFM-6).
     pub act: &'static str,
+    /// The link that closes the panel of the form (SFM-19).
+    pub close: &'static str,
     pub outdated: OutdatedTexts,
     /// Beside the badge of an outdated review in a list.
     pub outdated_badge: &'static str,
@@ -63,6 +65,7 @@ impl ReviewTexts {
         save: "Save",
         saved: "Saved.",
         act: "Review",
+        close: "Close",
         outdated: OutdatedTexts {
             heading: "Outdated review",
             rewritten: "section rewritten since the review",
@@ -86,6 +89,7 @@ impl ReviewTexts {
         save: "Enregistrer",
         saved: "Enregistré.",
         act: "Relire",
+        close: "Fermer",
         outdated: OutdatedTexts {
             heading: "Relecture périmée",
             rewritten: "section réécrite depuis la relecture",

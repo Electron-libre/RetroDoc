@@ -60,10 +60,11 @@ impl Place {
         }
     }
 
-    /// The page of the section, asked to say that its form saved it (SFM-8, SFM-9).
+    /// The page of the section, asked to say that its form saved it, its panel open (SFM-8,
+    /// SFM-9, SFM-19).
     #[must_use]
     pub fn saved_href(&self) -> String {
-        format!("{}?saved=1", self.href())
+        format!("{}?saved=1#review", self.href())
     }
 
     /// Whether `docs` hold it at that place: a feature in its domain, a use case in its feature.

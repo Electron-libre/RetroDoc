@@ -64,7 +64,7 @@ and the select by domain.
 ![From the home page to the debt page, filtered on "Low confidence"](images/review-walkthrough/find-the-debt.gif)
 
 Filtered on "Low confidence", one use case is left: "Show the close page", at 17%, with the reason of the score for
-each step it could not check. Its "Review" button opens the form of the section.
+each step it could not check. Its "Review" button, beside the status of its review, opens the form of the section in a panel beside its text.
 
 ![The debt filtered on low confidence: the use case "Show the close page" at 17%](images/review-walkthrough/02-debt-filtered.png)
 
@@ -98,7 +98,7 @@ the comment, and save.
 
 ![Marking the use case "Fill in missing favicons" wrong, with a comment, then saving](images/review-walkthrough/mark-wrong.gif)
 
-The review shows its status, its author and its date above the form.
+The review shows its status, its author and its date above the form, and its status beside "Review" under the heading.
 
 ![The saved review: Wrong, by Alex Reviewer, with its comment](images/review-walkthrough/05-marked-wrong.png)
 

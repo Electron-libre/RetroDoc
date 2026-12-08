@@ -4,13 +4,12 @@
 {% block content %}
 {% call m::crumbs(page.crumbs, page.name) %}{% endcall %}
 <h1>{{ page.name }}</h1>
-{% call m::section_actions("", t.section_actions, false) %}{% endcall %}
+{% include "review_bar.html" %}
 {% if page.back_office %}<p><span class="badge set-apart">{{ t.back_office }}</span> <span class="muted">{{ t.doc.technical_note }}</span></p>{% endif %}
 {% call m::stale(page.stale) %}{% endcall %}
 <p>{{ page.description }}</p>
 {% call m::score(t.doc.confidence, page.confidence) %}{% endcall %}
 {% include "edit.html" %}
-{% include "section_form.html" %}
 <h2>{{ t.doc.use_cases }}</h2>
 {% if page.no_use_case %}
 <p>{{ t.doc.no_use_case }}</p>
@@ -33,4 +32,5 @@
 <h2>{{ t.entry_points }}</h2>
 <ul>{% for id in page.entry_points %}<li><code>{{ id }}</code></li>{% endfor %}</ul>
 {% endif %}
+{% include "section_form.html" %}
 {% endblock %}

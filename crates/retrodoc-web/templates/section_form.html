@@ -1,5 +1,7 @@
 {%- import "macros.html" as m -%}
-<section class="review" id="review">
+<aside class="review-panel" id="review" aria-label="{{ t.review.heading }}">
+<a class="close" href="#">{{ t.review.close }}</a>
+<section class="review">
 {% if let Some(error) = review.error %}
 <p><strong>{{ t.review.heading }}</strong> <span class="badge low">{{ error }}</span></p>
 {% else if review.absent %}
@@ -11,7 +13,7 @@
 {% else %}
 <p><strong>{{ t.review.heading }}</strong> <span class="muted">{{ t.review.not_reviewed }}</span></p>
 {% endif %}
-<form class="section-form" method="post" action="{{ review.action }}" hx-post="{{ review.action }}" hx-target="closest section" hx-swap="outerHTML" hx-indicator="find .indicator" hx-disabled-elt="#review button">
+<form class="section-form" method="post" action="{{ review.action }}" hx-post="{{ review.action }}" hx-target="#review" hx-swap="outerHTML" hx-indicator="find .indicator" hx-disabled-elt="#review button">
   <fieldset class="chips status"><legend class="field-label">{{ t.review.status_label }}</legend>
     {% for option in review.options(t.review) %}<label class="chip"><input type="radio" name="status" value="{{ option.key }}"{% if option.selected %} checked{% endif %}> {{ option.label }}</label>
     {% endfor %}
@@ -44,3 +46,4 @@
   <button type="submit" class="secondary"{% if settle.confirm %} data-confirm="{{ t.settle.confirm }}"{% endif %}>{{ t.settle.button }}</button>
 </form>{% endif %}
 </section>
+</aside>

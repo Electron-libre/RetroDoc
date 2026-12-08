@@ -212,7 +212,10 @@ async fn every_section_page_holds_one_form_of_its_review_and_its_text() {
     for path in PAGES {
         let page = get(dir.path(), path).await;
         let block = form_block(&page);
-        assert!(block.contains("id=\"review\""), "{block}");
+        assert!(
+            page.contains("<aside class=\"review-panel\" id=\"review\""),
+            "{page}"
+        );
         assert!(
             block.contains(&format!(
                 "method=\"post\" action=\"{path}\" hx-post=\"{path}\""
@@ -292,13 +295,13 @@ async fn validating_a_section_records_its_review_and_writes_no_edit() {
     assert_eq!(answer.status, StatusCode::OK, "{}", answer.body);
     assert_eq!(
         answer.redirect.as_deref(),
-        Some("/domains/billing/pay-invoice?saved=1")
+        Some("/domains/billing/pay-invoice?saved=1#review")
     );
     let answer = post(root, FEATURE, "status=validated", false).await;
     assert_eq!(answer.status, StatusCode::SEE_OTHER, "{}", answer.body);
     assert_eq!(
         answer.location.as_deref(),
-        Some("/domains/billing/pay-invoice?saved=1")
+        Some("/domains/billing/pay-invoice?saved=1#review")
     );
     assert_eq!(
         reviews_saved(root),
@@ -430,7 +433,10 @@ async fn a_refused_htmx_save_answers_the_form_as_sent_with_its_error() {
     assert_eq!(answer.status, StatusCode::BAD_REQUEST);
     assert_eq!(answer.reswap.as_deref(), Some("outerHTML"));
     let body = &answer.body;
-    assert!(body.starts_with("<section class=\"review\""), "{body}");
+    assert!(
+        body.starts_with("<aside class=\"review-panel\" id=\"review\""),
+        "{body}"
+    );
     let (above, form) = body.split_at(body.find("<form").unwrap());
     assert!(above.contains(">Wrong</span>"), "{body}");
     assert!(above.contains("Misses refunds"), "{body}");
@@ -475,7 +481,7 @@ async fn validating_and_fixing_in_one_save_keeps_the_review_up_to_date() {
     assert_eq!(answer.status, StatusCode::SEE_OTHER, "{}", answer.body);
     assert_eq!(
         answer.location.as_deref(),
-        Some("/domains/billing/pay-invoice/pay-by-card?saved=1")
+        Some("/domains/billing/pay-invoice/pay-by-card?saved=1#review")
     );
     let description = Fields {
         description: Some("The customer pays by card".into()),

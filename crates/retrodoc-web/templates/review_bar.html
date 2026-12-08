@@ -1,0 +1,3 @@
+{%- import "macros.html" as m -%}
+<nav class="section-actions" aria-label="{{ t.section_actions }}"><a class="button" href="#review">{{ t.review.act }}</a>
+<span class="review-state">{% if review.error.is_some() %}{% else if let Some(badge) = review.badge %}<span class="badge review {{ badge.class }}">{{ t.review.status(*badge.status) }}</span>{% if review.outdated.is_some() %} <span class="badge review outdated">{{ t.review.outdated_badge }}</span>{% endif %}{% else if !review.absent %}<span class="muted">{{ t.review.not_reviewed }}</span>{% endif %}</span></nav>

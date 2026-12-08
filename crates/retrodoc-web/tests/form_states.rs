@@ -321,10 +321,12 @@ async fn a_section_page_shows_its_action_under_its_heading() {
             "{actions}"
         );
         let actions = &actions[..actions.find("</nav>").unwrap()];
-        assert_eq!(
-            actions,
-            "<nav class=\"section-actions\" aria-label=\"Actions on this section\">\
-             <a class=\"button\" href=\"#review\">Review</a>"
+        assert!(
+            actions.starts_with(
+                "<nav class=\"section-actions\" aria-label=\"Actions on this section\">\
+                 <a class=\"button\" href=\"#review\">Review</a>"
+            ),
+            "{actions}"
         );
         assert!(page.contains("id=\"review\""), "{page}");
     }

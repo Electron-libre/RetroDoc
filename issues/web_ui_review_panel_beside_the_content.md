@@ -56,10 +56,10 @@ address targets `#review` (beside the content when wide, over it when narrow), a
 a bar: the status badge (or "not reviewed"), its outdated mark and "Review". Out of scope: the debt page (DRV).
 
 ## Plan
-1. [ ] Review bar and panel: the bar under the heading of the three section pages, the form moved to the end of the
+1. [x] Review bar and panel: the bar under the heading of the three section pages, the form moved to the end of the
    content in `aside#review` with its close link, the `:target` panel styles (wide and narrow), a save answering
    `?saved=1#review`; verified by page tests of the order of the page, the bar, the panel, the redirect, and
-   `just screenshots` before and after; makes true SFM-6, SFM-9, SFM-19, WIT-6 (about 400 lines).
+   `just screenshots` before and after; makes true SFM-6, SFM-9, SFM-19, WIT-6 (about 400 lines). (autonomous)
 
 ## Decisions
 - Mode: autonomous
@@ -71,3 +71,15 @@ a bar: the status badge (or "not reviewed"), its outdated mark and "Review". Out
   `docs/dev/web-ui.md`.
 - File size: `src/texts.rs` (1,452) and `tests/item_pages.rs` (947) are over the limit: the new labels go in
   `src/texts/review.rs`, the tests in a new `tests/review_panel.rs`.
+
+## Summary of deliverable 1
+- done: under the heading, `review_bar.html` (Review, the status badge or "Not reviewed", the outdated badge); the
+  form at the end of the content in `aside.review-panel#review`, shown by `:target` (fixed at the right, the content
+  narrowed by `main:has()`, full width under 48rem), a close link; a save redirects to `?saved=1#review`; the
+  refused fragment is the whole panel (`hx-target="#review"`); `stills.mjs` opens the panel to clip it.
+- checks: tests (`tests/review_panel.rs` new, `section_form.rs`, `form_states.rs` updated) green; lint clean;
+  specs SFM and WIT accepted; docs `docs/dev/web-ui.md`, `docs/crates/render-mcp-cli.md`, `docs/review-walkthrough.md`.
+- red: SFM-19, SFM-6, WIT-6: no `aside.review-panel` in the page; the bar held no badge of the review.
+- screenshots: `after-review-panel` beside `design-review-97bd7d0a`; the panel open checked by hand at 1440 and 500 px.
+- not verified: the GIFs and stills of `docs/review-walkthrough.md` are not shot again (they need a paid settle run).
+

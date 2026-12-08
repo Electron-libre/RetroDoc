@@ -34,6 +34,8 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --control-height: 2.25rem;
+  /* The width of the panel of the form of a section, beside the content. */
+  --panel-width: 32rem;
 }
 * { box-sizing: border-box; }
 body {
@@ -393,6 +395,28 @@ section.review {
   margin: var(--space-4) 0;
 }
 section.review > p:first-child { margin-top: 0; }
+/* The panel of the form of a section (SFM-19): after the content, shown only while the address
+   targets #review; fixed at the right of a wide window, the content narrowed beside it, over the
+   content on a narrow one. */
+.review-panel { display: none; }
+.review-panel:target {
+  display: block;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: min(var(--panel-width), 100vw);
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  box-shadow: -0.5rem 0 1.5rem rgb(0 0 0 / 0.5);
+}
+.review-panel:target section.review { margin-top: var(--space-2); }
+.review-panel .close { display: block; text-align: right; color: var(--text-muted); }
+main:has(.review-panel:target) { padding-right: calc(var(--panel-width) + var(--space-6)); }
+.section-actions { align-items: center; }
 section.review form.settle { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 /* The form of a section (specs/section-form.md): the status chips and the comment, then the fields
    of the text folded under them, unfolded on "wrong" (SFM-2). */
@@ -440,4 +464,5 @@ form.ask .keys { font-size: 0.85em; margin-left: auto; }
   .layout { flex-direction: column; }
   .tree { flex: none; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
   main { padding: var(--space-4); }
+  main:has(.review-panel:target) { padding-right: var(--space-4); }
 }
