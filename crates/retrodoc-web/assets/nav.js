@@ -25,7 +25,11 @@
   follow();
   wide.addEventListener("change", follow);
 
-  const here = tree.querySelector('a[href="' + window.location.pathname + '"]');
+  let path = window.location.pathname;
+  try { path = decodeURI(path); } catch (_) { /* a path that does not decode is matched as is */ }
+  const here = Array.from(tree.querySelectorAll("a")).find(function (link) {
+    return link.getAttribute("href") === path;
+  });
   if (here) {
     here.setAttribute("aria-current", "page");
     const domain = here.closest("li > details");

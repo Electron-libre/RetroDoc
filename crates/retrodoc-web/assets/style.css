@@ -198,7 +198,7 @@ table.trends th[scope="row"], table.trends-debt th[scope="row"] { font-weight: n
 .trend-value { fill: var(--text); font-size: 12px; }
 .narrative { font-size: 1.05rem; }
 /* The prose no wider than a readable line; tables and diagrams keep the width of the content (WEB-131). */
-main :is(p, ul, ol, dl, .narrative) { max-width: 75ch; }
+main :is(p, ul, ol, dl, .narrative):not(.start-links, .actor-features, .debt, .hits) { max-width: 75ch; }
 .steps li { margin: 0.4rem 0; }
 .cited { font-size: 0.85rem; color: var(--text-muted); }
 pre { background: var(--surface); border: 1px solid var(--border); padding: 0.6rem; overflow-x: auto; }

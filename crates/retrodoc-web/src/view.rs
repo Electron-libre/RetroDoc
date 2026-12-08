@@ -368,6 +368,7 @@ impl Confidence {
                 rationale: None,
             },
             Some(s) => Self {
+                full: format!("{:.0}%", s.value * 100.0) == "100%",
                 percent: Some(format!("{:.0}%", s.value * 100.0)),
                 low: s.value < LOW_CONFIDENCE_THRESHOLD,
                 level: Some(if s.value < LOW_CONFIDENCE_THRESHOLD {
@@ -377,7 +378,6 @@ impl Confidence {
                 } else {
                     2
                 }),
-                full: s.value >= 0.995,
                 rationale: s
                     .rationale
                     .as_deref()

@@ -74,7 +74,7 @@
     </main>
   </div>
   <footer class="credit">
-    <p class="legend">{{ t.confidence_levels.legend }} <span class="badge conf-low">&lt; 50 %</span> <span class="badge conf-medium">&lt; 80 %</span> <span class="badge conf-high">≥ 80 %</span></p>
+    <p class="legend">{{ t.confidence_levels.legend }} <span class="badge conf-low">{{ t.confidence_levels.bounds[0] }}</span> <span class="badge conf-medium">{{ t.confidence_levels.bounds[1] }}</span> <span class="badge conf-high">{{ t.confidence_levels.bounds[2] }}</span></p>
     <a href="https://meta-lambda.com"><img src="/assets/logo-mark.svg" alt="" width="20" height="20">Made by Meta Lambda</a>
   </footer>
 </body>

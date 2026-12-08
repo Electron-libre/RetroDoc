@@ -229,12 +229,12 @@ async fn every_page_shows_the_tree_of_domains_features_and_use_cases() {
     }
 }
 
-// spec: WIT-9
+// spec: WIT-9, WIT-30
 #[tokio::test]
 async fn a_confidence_under_the_threshold_is_flagged_low() {
     let repo = generated_repo();
     let page = home(repo.path()).await;
-    assert!(row(&page, "delivery").contains("class=\"badge low\""));
+    assert!(row(&page, "delivery").contains("class=\"badge low conf-low\""));
     assert!(!row(&page, "billing").contains("badge low"));
     assert!(!row(&page, "archive").contains("badge low"));
 }

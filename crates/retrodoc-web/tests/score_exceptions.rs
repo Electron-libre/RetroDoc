@@ -72,8 +72,10 @@ async fn a_badge_shows_its_level_a_bound_taking_the_higher_one() {
 fn the_prose_is_no_wider_than_seventy_five_characters() {
     let style = include_str!("../assets/style.css");
     assert!(
-        style.contains("main :is(p, ul, ol, dl, .narrative) { max-width: 75ch; }"),
-        "{style}"
+        style.contains(
+            "main :is(p, ul, ol, dl, .narrative):not(.start-links, .actor-features, .debt, .hits) { max-width: 75ch; }"
+        ),
+        "the prose, not the lists laid out as grids or rows: {style}"
     );
     assert!(
         !style.contains("table { max-width"),

@@ -7,17 +7,21 @@ pub struct ConfidenceTexts {
     pub levels: [&'static str; 3],
     /// The legend at the foot of every page.
     pub legend: &'static str,
+    /// The bounds the badges of the legend show, low, medium, high.
+    pub bounds: [&'static str; 3],
 }
 
 impl ConfidenceTexts {
     pub const ENGLISH: Self = Self {
         levels: ["low confidence", "medium confidence", "high confidence"],
         legend: "Confidence: low under 50 %, medium under 80 %, high from 80 %.",
+        bounds: ["< 50 %", "< 80 %", "≥ 80 %"],
     };
 
     pub const FRENCH: Self = Self {
         levels: ["confiance basse", "confiance moyenne", "confiance haute"],
         legend: "Confiance : basse sous 50 %, moyenne sous 80 %, haute à partir de 80 %.",
+        bounds: ["< 50 %", "< 80 %", "≥ 80 %"],
     };
 }
 
@@ -37,6 +41,11 @@ mod tests {
                     texts.legend.contains(&percent),
                     "{percent} in {}",
                     texts.legend
+                );
+                assert!(
+                    texts.bounds.iter().any(|b| b.contains(&percent)),
+                    "{percent} in {:?}",
+                    texts.bounds
                 );
             }
         }
